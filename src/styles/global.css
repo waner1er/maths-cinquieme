@@ -228,7 +228,7 @@ a { color: var(--accent); }
 .choix.ko { background: var(--rouge); border-color: var(--rouge); color: var(--surface); opacity: 1; }
 
 .retour-reponse:empty { display: none; }
-.retour-reponse { border-radius: 10px; padding: 0.8rem 1rem; border-left: 6px solid; }
+.retour-reponse { border-radius: 10px; padding: 0.8rem 1rem; border: 2px solid; }
 .retour-reponse p { margin: 0.4rem 0 0; }
 .retour-reponse.juste { background: var(--vert-clair); border-color: var(--vert); color: var(--vert); }
 .retour-reponse.faux { background: var(--rouge-clair); border-color: var(--rouge); }
