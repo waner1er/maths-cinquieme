@@ -1,0 +1,22 @@
+{
+  "name": "maths-cinquieme",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Exercices de maths de 5e générés aléatoirement : puissances et calcul littéral",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/inline.mjs",
+    "preview": "astro preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "astro": "^7.4.13"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

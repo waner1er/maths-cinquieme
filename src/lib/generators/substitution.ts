@@ -1,0 +1,123 @@
+import type { Generateur, Niveau, Question } from '../types';
+import { nb, nbp, termes, arrondi, MOINS } from '../format';
+import { entier, entierSauf, coef, parmi, decimal, verifNombre } from '../outils';
+
+type Terme = [number, number]; // [coefficient, degré]
+
+/** Terme après remplacement : 2 × 4², 3 × (−2), 5. */
+function remplace([c, d]: Terme, v: string): string {
+  const a = Math.abs(c);
+  if (d === 0) return nb(a);
+  const base = d === 2 ? `${v}²` : v;
+  return a === 1 ? base : `${nb(a)} × ${base}`;
+}
+
+function enchaine(morceaux: [number, string][]): string {
+  return morceaux
+    .map(([signe, s], i) => (i === 0 ? (signe < 0 ? MOINS : '') + s : (signe < 0 ? ` ${MOINS} ` : ' + ') + s))
+    .join('');
+}
+
+/** Question sur un polynôme écrit sous forme de somme de termes. */
+function depuisTermes(liste: Terme[], x: number): Question {
+  const v = nbp(x);
+  const valeurs = liste.map(([c, d]) => arrondi(Math.abs(c * x ** d)));
+  const total = arrondi(liste.reduce((s, [c, d]) => s + c * x ** d, 0));
+  const etapes = [`On remplace x par ${nb(x)} :`, enchaine(liste.map((t) => [Math.sign(t[0]), remplace(t, v)]))];
+  if (liste.some(([, d]) => d === 2)) {
+    etapes.push(
+      '= ' +
+        enchaine(
+          liste.map(([c, d]) => {
+            const a = Math.abs(c);
+            if (d !== 2) return [Math.sign(c), remplace([c, d], v)];
+            const carre = nb(arrondi(x * x));
+            return [Math.sign(c), a === 1 ? carre : `${nb(a)} × ${carre}`];
+          }),
+        ),
+    );
+    if (x < 0) etapes.push(`Rappel : ${v}² = ${v} × ${v} = ${nb(x * x)}, le carré est positif.`);
+  }
+  // valeurs des termes : attention au signe de x pour les termes de degré 1
+  const signes = liste.map(([c, d]) => Math.sign(c) * Math.sign(x ** d || 1));
+  etapes.push('= ' + enchaine(valeurs.map((val, i) => [signes[i], nb(val)])));
+  etapes.push(`= ${nb(total)}`);
+  return {
+    enonce: `Calcule la valeur de l’expression pour <strong>x = ${nb(x)}</strong>.`,
+    expression: termes(liste),
+    reponseAttendue: nb(total),
+    verifier: verifNombre(total),
+    correction: etapes,
+    variable: null,
+  };
+}
+
+/** k(x + b) */
+function factorisee(k: number, b: number, x: number): Question {
+  const s = arrondi(x + b);
+  const total = arrondi(k * s);
+  const inter = b < 0 ? `x ${MOINS} ${nb(-b)}` : `x + ${nb(b)}`;
+  const kTxt = k === -1 ? MOINS : nb(k);
+  return {
+    enonce: `Calcule la valeur de l’expression pour <strong>x = ${nb(x)}</strong>.`,
+    expression: `${kTxt}(${inter})`,
+    reponseAttendue: nb(total),
+    verifier: verifNombre(total),
+    correction: [
+      `On remplace x par ${nb(x)} :`,
+      `${nb(k)} × (${nb(x)}${b < 0 ? ` ${MOINS} ${nb(-b)}` : ` + ${nb(b)}`})`,
+      `On calcule d’abord la parenthèse : ${nb(k)} × ${nbp(s)}`,
+      `= ${nb(total)}`,
+    ],
+    variable: null,
+  };
+}
+
+function vert(): Question {
+  const x = entier(2, 10);
+  switch (entier(1, 3)) {
+    case 1:
+      return depuisTermes([[coef(9), 1], [entier(1, 20), 0]], x);
+    case 2:
+      return depuisTermes([[1, 2], [entier(1, 15), 0]], entier(2, 6));
+    default: {
+      const a = coef(9);
+      return depuisTermes([[a, 1], [-entier(1, a * x - 1), 0]], x);
+    }
+  }
+}
+
+function orange(): Question {
+  switch (entier(1, 4)) {
+    case 1:
+      return depuisTermes([[coef(5), 2], [entierSauf(-15, 15, [0]), 0]], entier(2, 5));
+    case 2:
+      return factorisee(coef(6), entierSauf(-8, 8, [0]), entier(2, 10));
+    case 3:
+      return depuisTermes([[1, 2], [-coef(6), 1]], -entier(1, 5));
+    default:
+      return depuisTermes([[coef(9), 1], [entierSauf(-15, 15, [0]), 0]], -entier(2, 9));
+  }
+}
+
+function rouge(): Question {
+  switch (entier(1, 5)) {
+    case 1:
+      return depuisTermes([[coef(5), 2], [coef(6, true), 1], [entierSauf(-10, 10, [0]), 0]], entierSauf(-4, 4));
+    case 2:
+      // piège : 2x² pour x = 3 ne vaut pas 6² = 36
+      return depuisTermes([[coef(4), 2]], entier(3, 6));
+    case 3:
+      return depuisTermes([[coef(6), 1], [entierSauf(-9, 9, [0]), 0]], parmi([0.5, 1.5, 2.5, 0.1, 0.2, decimal(1, 4)]));
+    case 4:
+      return depuisTermes([[coef(4), 2], [entier(1, 9), 0]], parmi([0.5, 1.5, 0.1, 0.3, 1.2]));
+    default:
+      return factorisee(coef(5, true), entierSauf(-6, 6, [0]), parmi([-3, -2, 0.5, 1.5, 2.5]));
+  }
+}
+
+export const substitution: Generateur = {
+  generate(niveau: Niveau) {
+    return niveau === 'vert' ? vert() : niveau === 'orange' ? orange() : rouge();
+  },
+};

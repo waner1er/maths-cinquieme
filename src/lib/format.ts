@@ -1,0 +1,65 @@
+/** Mise en forme française des nombres et des expressions. */
+
+export const MOINS = '−';
+export const FOIS = '×';
+
+/** Arrondit pour éviter les 0,30000000000000004. */
+export function arrondi(v: number): number {
+  return Math.round(v * 1e9) / 1e9;
+}
+
+/** 3.5 → « 3,5 », −2 → « −2 ». */
+export function nb(v: number): string {
+  const r = arrondi(v);
+  const s = String(Math.abs(r)).replace('.', ',');
+  return (r < 0 ? MOINS : '') + s;
+}
+
+/** Nombre entre parenthèses s'il est négatif : (−3). */
+export function nbp(v: number): string {
+  return arrondi(v) < 0 ? `(${nb(v)})` : nb(v);
+}
+
+const EXP = ['', '', '²', '³', '⁴', '⁵', '⁶'];
+export function exposant(e: number): string {
+  return EXP[e] ?? `^${e}`;
+}
+
+/** Monôme a·xᵈ, sans signe de tête si `premier` est faux (le signe est géré par l'appelant). */
+export function monome(coef: number, deg: number, v = 'x'): string {
+  const a = Math.abs(arrondi(coef));
+  if (deg === 0) return nb(a);
+  const lettre = v + exposant(deg);
+  return (a === 1 ? '' : nb(a)) + lettre;
+}
+
+/**
+ * Écrit une suite de termes [coef, degré] dans l'ordre donné :
+ * [[3,1],[-2,0]] → « 3x − 2 ». Les coefficients nuls sont ignorés.
+ */
+export function termes(liste: [number, number][], v = 'x'): string {
+  let s = '';
+  for (const [c, d] of liste) {
+    if (arrondi(c) === 0) continue;
+    if (s === '') s = (c < 0 ? MOINS : '') + monome(c, d, v);
+    else s += (c < 0 ? ` ${MOINS} ` : ' + ') + monome(c, d, v);
+  }
+  return s || '0';
+}
+
+/** Polynôme [c, b, a] → « ax² + bx + c » (degré décroissant). */
+export function poly(p: number[], v = 'x'): string {
+  const liste: [number, number][] = [];
+  for (let d = p.length - 1; d >= 0; d--) liste.push([p[d], d]);
+  return termes(liste, v);
+}
+
+/** Signe et valeur pour écrire « a + b » ou « a − b » selon le signe de b. */
+export function plus(b: number): string {
+  return arrondi(b) < 0 ? ` ${MOINS} ${nb(-b)}` : ` + ${nb(b)}`;
+}
+
+/** Met en forme une expression saisie avec - et * : remplace par − et ×. */
+export function joli(s: string): string {
+  return s.replace(/\*/g, FOIS).replace(/-/g, MOINS);
+}
