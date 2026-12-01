@@ -1,4 +1,5 @@
-import type { Generateur, Niveau, Question } from '../types';
+import type { Question } from '../types';
+import { paliers, familles } from '../paliers';
 import { nb, nbp, arrondi, poly as ecrirePoly } from '../format';
 import { entier, parmi, pile, decimal, questionNombre, verifExpression, verifNombre } from '../outils';
 
@@ -120,6 +121,12 @@ function remonter(ops: Op[], depart: number): Question {
 const fois = (k: number): Op => ({ t: 'fois', k });
 const plusOuMoins = (k: number): Op => (pile() ? { t: 'plus', k } : { t: 'moins', k });
 
+/** Découverte : deux étapes, multiplier par 2 ou 3 et ajouter un petit nombre, départ de 1 à 5. */
+const decouverte = familles(
+  () => calculer([fois(entier(2, 3)), { t: 'plus', k: entier(1, 5) }], entier(1, 5)),
+  () => calculer([{ t: 'plus', k: entier(1, 4) }, fois(entier(2, 3))], entier(1, 5)),
+);
+
 function vert(): Question {
   // Résultats intermédiaires toujours positifs : on ne soustrait jamais plus que le départ.
   const depart = entier(5, 10);
@@ -156,8 +163,4 @@ function rouge(): Question {
   }
 }
 
-export const programmes: Generateur = {
-  generate(niveau: Niveau) {
-    return niveau === 'vert' ? vert() : niveau === 'orange' ? orange() : rouge();
-  },
-};
+export const programmes = paliers({ decouverte, vert, orange, rouge });

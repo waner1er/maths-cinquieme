@@ -1,4 +1,5 @@
-import type { Generateur, Niveau, Question } from '../types';
+import type { Question } from '../types';
+import { paliers } from '../paliers';
 import { evaluer } from '../parser';
 import { nb, poly } from '../format';
 import { entier, parmi, pile, verifNombre, verifExpression } from '../outils';
@@ -137,11 +138,16 @@ function questionFormule(m: Motif): Question {
 
 const lineaires = MOTIFS.filter((m) => !m.quadratique);
 
-export const motifs: Generateur = {
-  generate(niveau: Niveau) {
-    if (niveau === 'vert') return questionNombre(parmi(lineaires), entier(4, 6));
-    if (niveau === 'orange') return pile() ? questionNombre(parmi(lineaires), parmi([10, 20, 50])) : questionFormule(parmi(lineaires));
+/** Motifs les plus faciles à lire : double rangée, équerre, croix, ligne et tour. */
+const simples = MOTIFS.filter((m) => ['double rangée', 'équerre', 'croix', 'ligne et tour'].includes(m.nom));
+
+export const motifs = paliers({
+  // Découverte : étape 4 à 6 d'un motif simple (l'exemple utilise un autre motif ou une autre étape).
+  decouverte: () => () => questionNombre(parmi(simples), entier(4, 6)),
+  vert: () => questionNombre(parmi(lineaires), entier(4, 6)),
+  orange: () => (pile() ? questionNombre(parmi(lineaires), parmi([10, 20, 50])) : questionFormule(parmi(lineaires))),
+  rouge: () => {
     const m = parmi(MOTIFS);
     return pile() ? questionFormule(m) : questionNombre(m, parmi(m.quadratique ? [10, 12, 15, 20] : [100, 200]));
   },
-};
+});

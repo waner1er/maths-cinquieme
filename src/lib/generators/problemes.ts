@@ -1,4 +1,5 @@
-import type { Generateur, Niveau, Question } from '../types';
+import type { Question } from '../types';
+import { paliers, familles } from '../paliers';
 import { nb, nbp, arrondi, MOINS } from '../format';
 import { entier, parmi, pile, decimal, questionNombre, questionChoix, melanger, verifNombre } from '../outils';
 
@@ -86,6 +87,13 @@ function modeliser(p: Probleme): Question {
   ]);
 }
 
+/** Découverte : une seule opération, résultats sous 20. */
+const decouverte = familles(
+  () => resoudre(billes(entier(2, 6), entier(2, 9))),
+  () => resoudre(age(entier(2, 5), entier(5, 10))),
+  () => resoudre(partage(parmi([2, 3]), entier(2, 6))),
+);
+
 function vert(): Question {
   const x = entier(5, 30);
   return resoudre(
@@ -123,8 +131,4 @@ function rouge(): Question {
   return pile() ? modeliser(p) : resoudre(p);
 }
 
-export const problemes: Generateur = {
-  generate(niveau: Niveau) {
-    return niveau === 'vert' ? vert() : niveau === 'orange' ? orange() : rouge();
-  },
-};
+export const problemes = paliers({ decouverte, vert, orange, rouge });

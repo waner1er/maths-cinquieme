@@ -1,12 +1,13 @@
-import type { Generateur, Niveau, Question } from '../types';
+import type { Question } from '../types';
+import { paliers, familles } from '../paliers';
 import { nb, arrondi } from '../format';
 import { entier, parmi, questionNombre } from '../outils';
 
 const CALCULE = 'Calcule en respectant les priorités.';
 
-/** a + b × c */
-function sommeProduit(): Question {
-  const a = entier(2, 20), b = entier(2, 9), c = entier(2, 9);
+/** a + b × c (`max` : plus grand facteur) */
+function sommeProduit(maxA = 20, max = 9): Question {
+  const a = entier(2, maxA), b = entier(2, max), c = entier(2, max);
   return questionNombre(CALCULE, `${a} + ${b} × ${c}`, a + b * c, [
     'La multiplication est prioritaire sur l’addition.',
     `${a} + ${b} × ${c} = ${a} + ${b * c}`,
@@ -15,8 +16,8 @@ function sommeProduit(): Question {
 }
 
 /** (a + b) × c */
-function parenthesesProduit(): Question {
-  const a = entier(2, 9), b = entier(2, 9), c = entier(2, 9);
+function parenthesesProduit(max = 9): Question {
+  const a = entier(1, max), b = entier(1, max), c = entier(2, max);
   return questionNombre(CALCULE, `(${a} + ${b}) × ${c}`, (a + b) * c, [
     'On calcule d’abord ce qui est entre parenthèses.',
     `(${a} + ${b}) × ${c} = ${a + b} × ${c}`,
@@ -108,10 +109,10 @@ function crochets(): Question {
   ]);
 }
 
-function generate(niveau: Niveau): Question {
-  if (niveau === 'vert') return parmi([sommeProduit, parenthesesProduit, differenceProduit])();
-  if (niveau === 'orange') return parmi([quotientEtProduit, differenceParentheses, () => divisionDecimal(false), sommeProduit])();
-  return parmi([gaucheDroiteSoustraction, gaucheDroiteDivision, crochets, () => divisionDecimal(true)])();
-}
-
-export const priorites: Generateur = { generate };
+export const priorites = paliers({
+  // Découverte : a + b × c et (a + b) × c avec des nombres de 1 à 5.
+  decouverte: familles(() => sommeProduit(9, 5), () => parenthesesProduit(5)),
+  vert: () => parmi([() => sommeProduit(), () => parenthesesProduit(), differenceProduit])(),
+  orange: () => parmi([quotientEtProduit, differenceParentheses, () => divisionDecimal(false), () => sommeProduit()])(),
+  rouge: () => parmi([gaucheDroiteSoustraction, gaucheDroiteDivision, crochets, () => divisionDecimal(true)])(),
+});

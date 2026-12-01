@@ -1,4 +1,5 @@
-import type { Generateur, Niveau, Question } from '../types';
+import type { Question } from '../types';
+import { paliers, familles } from '../paliers';
 import { nb } from '../format';
 import { entier, parmi, verifExpression } from '../outils';
 
@@ -32,6 +33,24 @@ function rectangle(longueur: string, largeur: string, carre = false): string {
 <text x="${50 + L / 2}" y="${l + 38}" text-anchor="middle" font-size="20">${longueur}</text>
 <text x="40" y="${10 + l / 2 + 6}" text-anchor="end" font-size="20">${largeur}</text></svg>`;
 }
+
+const MULTIPLES: [number, string][] = [[2, 'double'], [3, 'triple'], [4, 'quadruple']];
+
+/** Découverte : double, triple, augmenté de, diminué de, avec de petits nombres. */
+const decouverte = familles(
+  () => {
+    const [k, nom] = parmi(MULTIPLES);
+    return q({ consigne: `Écris le <strong>${nom}</strong> de x.`, reponse: `${k}x`, explication: [`Le ${nom}, c’est ${k} fois le nombre : ${k} × x, qu’on écrit ${k}x.`] });
+  },
+  () => {
+    const b = entier(1, 9);
+    return q({ consigne: `Écris x augmenté de ${b}.`, reponse: `x + ${b}`, explication: [`« Augmenté de ${b} » veut dire qu’on ajoute ${b}.`] });
+  },
+  () => {
+    const b = entier(1, 9);
+    return q({ consigne: `Écris x diminué de ${b}.`, reponse: `x − ${b}`, explication: [`« Diminué de ${b} » veut dire qu’on enlève ${b}.`] });
+  },
+);
 
 function vert(): Modele {
   const k = entier(3, 9), b = entier(2, 9);
@@ -104,8 +123,4 @@ function rouge(): Modele {
   ])();
 }
 
-export const formules: Generateur = {
-  generate(niveau: Niveau) {
-    return q(niveau === 'vert' ? vert() : niveau === 'orange' ? orange() : rouge());
-  },
-};
+export const formules = paliers({ decouverte, vert: () => q(vert()), orange: () => q(orange()), rouge: () => q(rouge()) });

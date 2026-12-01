@@ -1,4 +1,5 @@
-import type { Generateur, Niveau, Question, Verdict } from '../types';
+import type { Question, Verdict } from '../types';
+import { paliers, familles } from '../paliers';
 import { analyser, versPoly } from '../parser';
 import { puissanceDeNombre } from '../forme';
 import { nb, nbp, exposant, arrondi } from '../format';
@@ -51,6 +52,16 @@ function expressionPuissances(expr: string, etapes: string[]): Question {
   const v = arrondi(versPoly(analyser(expr.replace(/−/g, '-'), { variable: null }))[0]);
   return calcul(expr, v, [...etapes, `Résultat : ${nb(v)}`]);
 }
+
+/** Découverte : carrés de 2 à 6, écrire un petit carré, a² + b. */
+const decouverte = familles(
+  () => puissanceSimple(entier(2, 6), 2),
+  () => ecrirePuissance(entier(2, 6), 2),
+  () => {
+    const a = entier(2, 4), b = entier(1, 5);
+    return expressionPuissances(`${a}² + ${b}`, [`On calcule d’abord la puissance : ${a}² = ${a * a}`, `${a * a} + ${b} = ${a * a + b}`]);
+  },
+);
 
 function vert(): Question {
   switch (entier(1, 4)) {
@@ -142,8 +153,4 @@ function rouge(): Question {
   }
 }
 
-export const carres: Generateur = {
-  generate(niveau: Niveau) {
-    return niveau === 'vert' ? vert() : niveau === 'orange' ? orange() : rouge();
-  },
-};
+export const carres = paliers({ decouverte, vert, orange, rouge });

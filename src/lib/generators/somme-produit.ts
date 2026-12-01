@@ -1,4 +1,5 @@
-import type { Generateur, Niveau, Question } from '../types';
+import type { Niveau, NiveauBase, Question } from '../types';
+import { paliers, niveauDefi } from '../paliers';
 import { entier, coef, parmi, verifChoix } from '../outils';
 
 export const SOMME = 'Somme';
@@ -14,6 +15,14 @@ interface Modele {
 
 const s = (expr: string, parties: string[], piege?: string): Modele => ({ expr, type: SOMME, parties, piege });
 const p = (expr: string, parties: string[], piege?: string): Modele => ({ expr, type: PRODUIT, parties, piege });
+
+/** Découverte : quatre formes de base, nombres de 2 à 5. */
+const FAMILLES_DECOUVERTE: (() => Modele)[] = [
+  () => { const a = entier(2, 5), b = entier(1, 5); return p(`${a}(x + ${b})`, [`${a}`, `(x + ${b})`]); },
+  () => { const b = entier(1, 9); return s(`x + ${b}`, ['x', `${b}`]); },
+  () => { const a = entier(2, 9); return p(`${a}x`, [`${a}`, 'x']); },
+  () => { const a = entier(2, 5), b = entier(1, 5); return s(`${a}x + ${b}`, [`${a}x`, `${b}`]); },
+];
 
 function vert(): Modele {
   const a = coef(9), b = entier(1, 9);
@@ -53,33 +62,43 @@ function rouge(): Modele {
   ])();
 }
 
+const BASE: Record<NiveauBase, () => Modele> = { vert, orange, rouge };
+
 export function modele(niveau: Niveau): Modele {
-  return niveau === 'vert' ? vert() : niveau === 'orange' ? orange() : rouge();
+  if (niveau === 'decouverte') return parmi(FAMILLES_DECOUVERTE)();
+  return BASE[niveau === 'defi' ? niveauDefi() : niveau]();
 }
 
-export const sommeProduit: Generateur = {
-  generate(niveau: Niveau): Question {
-    const m = modele(niveau);
-    const correction =
-      m.type === SOMME
-        ? [
-            'On cherche la dernière opération à effectuer.',
-            `Ici c’est une addition : on additionne ${m.parties.join(' et ')}.`,
-            `C’est donc une somme. Ses termes sont ${m.parties.join(' et ')}.`,
-          ]
-        : [
-            'On cherche la dernière opération à effectuer.',
-            `Ici c’est une multiplication : on multiplie ${m.parties.join(' par ')}.`,
-            `C’est donc un produit. Ses facteurs sont ${m.parties.join(', ')}.`,
-          ];
-    if (m.piege) correction.splice(1, 0, m.piege);
-    return {
-      enonce: 'Cette expression est-elle une somme ou un produit ?',
-      expression: m.expr,
-      reponseAttendue: m.type,
-      verifier: verifChoix(m.type),
-      correction,
-      choix: [SOMME, PRODUIT],
-    };
+function question(m: Modele): Question {
+  const correction =
+    m.type === SOMME
+      ? [
+          'On cherche la dernière opération à effectuer.',
+          `Ici c’est une addition : on additionne ${m.parties.join(' et ')}.`,
+          `C’est donc une somme. Ses termes sont ${m.parties.join(' et ')}.`,
+        ]
+      : [
+          'On cherche la dernière opération à effectuer.',
+          `Ici c’est une multiplication : on multiplie ${m.parties.join(' par ')}.`,
+          `C’est donc un produit. Ses facteurs sont ${m.parties.join(', ')}.`,
+        ];
+  if (m.piege) correction.splice(1, 0, m.piege);
+  return {
+    enonce: 'Cette expression est-elle une somme ou un produit ?',
+    expression: m.expr,
+    reponseAttendue: m.type,
+    verifier: verifChoix(m.type),
+    correction,
+    choix: [SOMME, PRODUIT],
+  };
+}
+
+export const sommeProduit = paliers({
+  decouverte: () => {
+    const famille = parmi(FAMILLES_DECOUVERTE);
+    return () => question(famille());
   },
-};
+  vert: () => question(vert()),
+  orange: () => question(orange()),
+  rouge: () => question(rouge()),
+});

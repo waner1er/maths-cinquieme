@@ -1,4 +1,5 @@
-import type { Generateur, Niveau, Question, Verdict } from '../types';
+import type { Question, Verdict } from '../types';
+import { paliers, familles } from '../paliers';
 import type { Noeud } from '../parser';
 import { exposant } from '../format';
 import { entier, parmi, pile, lire, questionNombre, questionChoix } from '../outils';
@@ -181,6 +182,14 @@ function nombreCompose(max: number): number {
 
 const AVEC_DIVISEURS = [12, 18, 20, 24, 28, 30, 32, 36, 40, 42, 45, 48, 50, 54, 56, 60, 63, 64, 72, 75, 80, 84, 90, 96, 100];
 
+/** Découverte : nombres à deux chiffres, petites tables, premiers jusqu'à 15. */
+const decouverte = familles(
+  () => divisibilite(entier(12, 99), 3),
+  () => unDiviseur(parmi([6, 8, 10, 12, 14, 15, 16, 18, 20])),
+  () => plusPetitMultiple(entier(2, 5), entier(10, 30)),
+  () => premier(entier(2, 15)),
+);
+
 function vert(): Question {
   switch (entier(1, 4)) {
     case 1:
@@ -218,8 +227,4 @@ function rouge(): Question {
   }
 }
 
-export const arithmetique: Generateur = {
-  generate(niveau: Niveau) {
-    return niveau === 'vert' ? vert() : niveau === 'orange' ? orange() : rouge();
-  },
-};
+export const arithmetique = paliers({ decouverte, vert, orange, rouge });

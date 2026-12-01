@@ -1,4 +1,5 @@
-import type { Generateur, Niveau, Question } from '../types';
+import type { Question } from '../types';
+import { paliers, familles } from '../paliers';
 import { nb, nbp, arrondi, MOINS } from '../format';
 import { entier, entierSauf, coef, parmi, pile, decimal, verifNombre } from '../outils';
 
@@ -42,6 +43,15 @@ function produit(a: number, x: number, inverse = false): Question {
     `Vérification : ${nbp(a)} × ${nbp(x)} = ${nb(c)}`,
   ]);
 }
+
+/** Découverte : x + b = c ou ax = c avec de tout petits nombres positifs. */
+const decouverte = familles(
+  () => {
+    const b = entier(1, 5);
+    return addition(b, b + entier(1, 5));
+  },
+  () => produit(parmi([2, 3]), entier(2, 5)),
+);
 
 function vert(): Question {
   if (pile()) {
@@ -87,8 +97,4 @@ function rouge(): Question {
   }
 }
 
-export const equations: Generateur = {
-  generate(niveau: Niveau) {
-    return niveau === 'vert' ? vert() : niveau === 'orange' ? orange() : rouge();
-  },
-};
+export const equations = paliers({ decouverte, vert, orange, rouge });

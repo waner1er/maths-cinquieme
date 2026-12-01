@@ -1,10 +1,22 @@
-export type Niveau = 'vert' | 'orange' | 'rouge';
+/**
+ * Les cinq paliers, du plus simple au plus difficile.
+ * Les identifiants servent dans les adresses (#reduire/rouge) et les records :
+ * ne jamais les renommer.
+ */
+export const ORDRE_NIVEAUX = ['decouverte', 'vert', 'orange', 'rouge', 'defi'] as const;
+export type Niveau = (typeof ORDRE_NIVEAUX)[number];
+/** Les trois niveaux « classiques », que chaque générateur sait produire directement. */
+export type NiveauBase = 'vert' | 'orange' | 'rouge';
 
 export const NIVEAUX: { id: Niveau; nom: string; description: string }[] = [
+  { id: 'decouverte', nom: 'Découverte', description: 'Un exemple résolu avant chaque question, nombres très simples' },
   { id: 'vert', nom: 'Facile', description: 'Petits nombres, une notion à la fois' },
   { id: 'orange', nom: 'Moyen', description: 'Nombres plus grands ou négatifs, deux notions' },
   { id: 'rouge', nom: 'Difficile', description: 'Décimaux, expressions longues, pièges' },
+  { id: 'defi', nom: 'Défi', description: 'Tout le thème mélangé avec les thèmes voisins, sans aide' },
 ];
+
+export const estNiveau = (x: unknown): x is Niveau => (ORDRE_NIVEAUX as readonly unknown[]).includes(x);
 
 export type Statut =
   | 'juste'
@@ -42,6 +54,12 @@ export interface Question {
    * Par défaut, l'identifiant du thème.
    */
   notion?: string;
+  /** Palier Découverte : un exemple résolu du même type, avec d'autres nombres. */
+  exemple?: Question;
+  /** Palier Défi : identifiant du thème voisin d'où vient la question. */
+  origine?: string;
+  /** Palier Défi : niveau d'où vient la question (1 vert, 2 orange, 3 rouge), pour l'ordre de la série. */
+  rang?: number;
 }
 
 export interface Generateur {

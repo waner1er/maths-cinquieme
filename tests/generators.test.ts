@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { THEMES } from '../src/lib/themes';
-import { creerSerie, cle } from '../src/lib/serie';
+import { THEMES, voisins } from '../src/lib/themes';
+import { creerSerie, cle, difficulte, apercu, exemplePalier } from '../src/lib/serie';
 import { analyser, evaluer } from '../src/lib/parser';
 import { modele, SOMME } from '../src/lib/generators/somme-produit';
 import { MOTIFS } from '../src/lib/generators/motifs';
 import { contreExemple } from '../src/lib/generators/vrai-faux';
-import type { Niveau } from '../src/lib/types';
+import { ORDRE_NIVEAUX } from '../src/lib/types';
 
-const NIVEAUX: Niveau[] = ['vert', 'orange', 'rouge'];
+const NIVEAUX = ORDRE_NIVEAUX;
 const N = 400;
 
 describe.each(THEMES.map((t) => [t.id, t] as const))('générateur %s', (_id, theme) => {
@@ -30,14 +30,73 @@ describe.each(THEMES.map((t) => [t.id, t] as const))('générateur %s', (_id, th
       }
     });
 
-    it(`${niveau} : une série contient 10 questions distinctes`, () => {
+    it(`${niveau} : une série contient 10 questions distinctes, de la plus simple à la plus difficile`, () => {
       for (let i = 0; i < 30; i++) {
         const serie = creerSerie(theme.generateur, niveau);
         expect(serie).toHaveLength(10);
         expect(new Set(serie.map(cle)).size).toBe(10);
+        const rangs = serie.map((q) => (q.rang ?? 0) * 1000 + difficulte(q));
+        expect(rangs).toEqual([...rangs].sort((a, b) => a - b));
       }
     });
+
+    it(`${niveau} : l’aperçu de l’écran de choix est stable, lisible et pris dans le thème`, () => {
+      const q = exemplePalier(theme.generateur, theme.id, niveau);
+      const a = apercu(q);
+      expect(apercu(exemplePalier(theme.generateur, theme.id, niveau))).toEqual(a);
+      expect(q.origine).toBeUndefined();
+      expect(a.consigne.length).toBeGreaterThan(5);
+      expect(a.consigne.length).toBeLessThanOrEqual(90);
+      const texte = `${a.consigne} ${a.expression ?? ''}`;
+      expect(texte).not.toMatch(/[<>]|undefined|NaN| [.,]|’ |^Voici/);
+    });
   }
+
+  it('découverte : chaque question a un exemple résolu différent, du même type', () => {
+    for (let i = 0; i < N; i++) {
+      const q = theme.generateur.generate('decouverte');
+      const ex = q.exemple!;
+      expect(ex, q.enonce).toBeDefined();
+      expect(cle(ex)).not.toBe(cle(q));
+      expect(ex.exemple).toBeUndefined();
+      expect(ex.verifier(ex.reponseAttendue).statut).toBe('juste');
+      expect(ex.correction.length).toBeGreaterThan(0);
+      // même type : même mode de réponse (boutons, lettre, préfixe)
+      expect(ex.choix?.length).toBe(q.choix?.length);
+      expect(ex.variable).toBe(q.variable);
+      expect(ex.prefixe).toBe(q.prefixe);
+      expect(Boolean(ex.figure)).toBe(Boolean(q.figure));
+      expect(q.origine).toBeUndefined();
+    }
+  });
+
+  it('découverte : nombres très simples (rien au-delà de 100, ni décimal)', () => {
+    for (let i = 0; i < N; i++) {
+      const q = theme.generateur.generate('decouverte');
+      const texte = `${q.enonce.replace(/<[^>]+>/g, ' ')} ${q.expression ?? ''}`;
+      expect(texte, texte).not.toMatch(/\d,\d/);
+      for (const n of texte.match(/\d+/g) ?? []) expect(Number(n), texte).toBeLessThanOrEqual(100);
+    }
+  });
+
+  it('défi : mélange les trois niveaux du thème et les thèmes voisins, sans exemple', () => {
+    const rangs = new Set<number>();
+    const origines = new Set<string>();
+    const ids = new Set(voisins(theme).map((v) => v.id));
+    for (let i = 0; i < N; i++) {
+      const q = theme.generateur.generate('defi');
+      expect(q.exemple).toBeUndefined();
+      expect([1, 2, 3]).toContain(q.rang);
+      rangs.add(q.rang!);
+      if (q.origine) {
+        expect(ids.has(q.origine), q.origine).toBe(true);
+        origines.add(q.origine);
+      }
+    }
+    expect(rangs.size).toBe(3);
+    if (ids.size) expect(origines.size).toBeGreaterThan(Math.min(2, ids.size - 1));
+    else expect(origines.size).toBe(0);
+  });
 });
 
 describe('cohérence des thèmes', () => {

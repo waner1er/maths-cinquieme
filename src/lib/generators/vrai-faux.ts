@@ -1,4 +1,5 @@
-import type { Generateur, Niveau, Question } from '../types';
+import type { NiveauBase, Question } from '../types';
+import { paliers } from '../paliers';
 import { polynome, egaux, evaluer } from '../parser';
 import { nb, nbp, arrondi } from '../format';
 import { entier, coef, parmi, pile, verifChoix } from '../outils';
@@ -17,6 +18,20 @@ interface Egalite {
 type Modele = () => { vraie: Egalite; fausse: Egalite };
 
 const eg = (gauche: string, droite: string, regle: string): Egalite => ({ gauche, droite, regle });
+
+/** Découverte : distributivité et somme de termes en x, petits nombres. */
+const decouverte: Modele[] = [
+  () => {
+    const k = parmi([2, 3]), b = entier(1, 5);
+    const r = `On distribue ${k} : ${k}(x + ${b}) = ${k} × x + ${k} × ${b} = ${k}x + ${k * b}.`;
+    return { vraie: eg(`${k}(x + ${b})`, `${k}x + ${k * b}`, r), fausse: eg(`${k}(x + ${b})`, `${k}x + ${b}`, r) };
+  },
+  () => {
+    const a = entier(2, 4), b = entier(2, 4);
+    const r = `${a}x + ${b}x = (${a} + ${b})x = ${a + b}x.`;
+    return { vraie: eg(`${a}x + ${b}x`, `${a + b}x`, r), fausse: eg(`${a}x + ${b}x`, `${a + b}x²`, r) };
+  },
+];
 
 const vert: Modele[] = [
   () => {
@@ -105,7 +120,7 @@ const rouge: Modele[] = [
   },
 ];
 
-const MODELES: Record<Niveau, Modele[]> = { vert, orange, rouge };
+const MODELES: Record<NiveauBase, Modele[]> = { vert, orange, rouge };
 
 /** Cherche une petite valeur entière de x pour laquelle les deux membres diffèrent. */
 export function contreExemple(gauche: string, droite: string): number | null {
@@ -131,33 +146,41 @@ export function remplacer(expr: string, x: number): string {
     .replace(/\)\(/g, ') × (');
 }
 
-export const vraiFaux: Generateur = {
-  generate(niveau: Niveau): Question {
-    const m = parmi(MODELES[niveau])();
-    const e = pile() ? m.vraie : m.fausse;
-    const vraie = estVraie(e);
-    const attendu = vraie ? VRAI : FAUX;
-    let correction: string[];
-    if (vraie) {
-      correction = [`C’est vrai pour toutes les valeurs de x.`, e.regle];
-    } else {
-      const x = contreExemple(e.gauche, e.droite)!;
-      const g = evaluer(polynome(e.gauche), x), d = evaluer(polynome(e.droite), x);
-      correction = [
-        `C’est faux. Un seul contre-exemple suffit : prenons x = ${nb(x)}.`,
-        `${e.gauche} = ${remplacer(e.gauche, x)} = ${nb(g)}`,
-        `${e.droite} = ${remplacer(e.droite, x)} = ${nb(d)}`,
-        `${nb(g)} ≠ ${nb(d)}, donc l’égalité n’est pas toujours vraie.`,
-        e.regle,
-      ];
-    }
-    return {
-      enonce: 'Cette égalité est-elle vraie pour toutes les valeurs de x ?',
-      expression: `${e.gauche} = ${e.droite}`,
-      reponseAttendue: attendu,
-      verifier: verifChoix(attendu),
-      correction,
-      choix: [VRAI, FAUX],
-    };
+function question(modele: Modele): Question {
+  const m = modele();
+  const e = pile() ? m.vraie : m.fausse;
+  const vraie = estVraie(e);
+  const attendu = vraie ? VRAI : FAUX;
+  let correction: string[];
+  if (vraie) {
+    correction = [`C’est vrai pour toutes les valeurs de x.`, e.regle];
+  } else {
+    const x = contreExemple(e.gauche, e.droite)!;
+    const g = evaluer(polynome(e.gauche), x), d = evaluer(polynome(e.droite), x);
+    correction = [
+      `C’est faux. Un seul contre-exemple suffit : prenons x = ${nb(x)}.`,
+      `${e.gauche} = ${remplacer(e.gauche, x)} = ${nb(g)}`,
+      `${e.droite} = ${remplacer(e.droite, x)} = ${nb(d)}`,
+      `${nb(g)} ≠ ${nb(d)}, donc l’égalité n’est pas toujours vraie.`,
+      e.regle,
+    ];
+  }
+  return {
+    enonce: 'Cette égalité est-elle vraie pour toutes les valeurs de x ?',
+    expression: `${e.gauche} = ${e.droite}`,
+    reponseAttendue: attendu,
+    verifier: verifChoix(attendu),
+    correction,
+    choix: [VRAI, FAUX],
+  };
+}
+
+export const vraiFaux = paliers({
+  decouverte: () => {
+    const m = parmi(decouverte);
+    return () => question(m);
   },
-};
+  vert: () => question(parmi(MODELES.vert)),
+  orange: () => question(parmi(MODELES.orange)),
+  rouge: () => question(parmi(MODELES.rouge)),
+});

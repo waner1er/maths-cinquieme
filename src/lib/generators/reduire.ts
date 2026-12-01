@@ -1,4 +1,5 @@
-import type { Generateur, Niveau, Question } from '../types';
+import type { Question } from '../types';
+import { paliers, familles } from '../paliers';
 import { nb, termes, exposant, arrondi } from '../format';
 import { entier, coef, parmi, pile, decimal, verifExpression, melanger } from '../outils';
 
@@ -40,6 +41,15 @@ export function reduire(liste: Terme[]): Question {
   };
 }
 
+/** Découverte : deux termes en x, coefficients de 2 à 5. */
+const decouverte = familles(
+  () => reduire([[entier(2, 5), 1], [entier(2, 5), 1]]),
+  () => {
+    const a = entier(4, 6), b = entier(2, a - 2);
+    return reduire([[a, 1], [-b, 1]]);
+  },
+);
+
 function vert(): Question {
   if (pile()) return reduire([[coef(9), 1], [coef(9), 1]]);
   const a = entier(5, 12), b = entier(2, a - 2);
@@ -75,8 +85,4 @@ function rouge(): Question {
   }
 }
 
-export const reduireGenerateur: Generateur = {
-  generate(niveau: Niveau) {
-    return niveau === 'vert' ? vert() : niveau === 'orange' ? orange() : rouge();
-  },
-};
+export const reduireGenerateur = paliers({ decouverte, vert, orange, rouge });

@@ -12,6 +12,10 @@
   --orange-clair: #fdf0e3;
   --rouge: #b42318;
   --rouge-clair: #fbe9e7;
+  --gris: #4b5563;
+  --gris-clair: #eceef1;
+  --violet: #6d28d9;
+  --violet-clair: #f1eafd;
 
   --accent: var(--neutre);
   --accent-clair: #eceef2;
@@ -23,6 +27,8 @@
 body[data-niveau='vert'] { --accent: var(--vert); --accent-clair: var(--vert-clair); }
 body[data-niveau='orange'] { --accent: var(--orange); --accent-clair: var(--orange-clair); }
 body[data-niveau='rouge'] { --accent: var(--rouge); --accent-clair: var(--rouge-clair); }
+body[data-niveau='decouverte'] { --accent: var(--gris); --accent-clair: var(--gris-clair); }
+body[data-niveau='defi'] { --accent: var(--violet); --accent-clair: var(--violet-clair); }
 
 @media (prefers-color-scheme: dark) {
   :root {
@@ -38,6 +44,10 @@ body[data-niveau='rouge'] { --accent: var(--rouge); --accent-clair: var(--rouge-
     --orange-clair: #36261a;
     --rouge: #f2776b;
     --rouge-clair: #3a1d1b;
+    --gris: #b4bcc8;
+    --gris-clair: #282c33;
+    --violet: #b794f6;
+    --violet-clair: #2b2240;
     --accent-clair: #2a2e36;
     color-scheme: dark;
   }
@@ -111,7 +121,7 @@ a { color: var(--accent); }
 }
 .theme .titre { grid-area: titre; font-weight: 700; font-size: 1.15rem; }
 .theme .resume { grid-area: resume; color: var(--doux); font-size: 0.95rem; }
-.records { grid-area: records; display: flex; gap: 0.35rem; margin-top: 0.5rem; }
+.records { grid-area: records; display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
 .pastille {
   min-width: 2rem; padding: 0 0.4rem;
   border-radius: 999px;
@@ -121,6 +131,8 @@ a { color: var(--accent); }
 .pastille.vert { background: var(--vert); }
 .pastille.orange { background: var(--orange); }
 .pastille.rouge { background: var(--rouge); }
+.pastille.decouverte { background: var(--gris); }
+.pastille.defi { background: var(--violet); }
 @media (prefers-color-scheme: dark) { .pastille { color: #111; } }
 
 /* ---------- Niveaux ---------- */
@@ -139,7 +151,24 @@ a { color: var(--accent); }
 .niveau.vert { background: var(--vert); }
 .niveau.orange { background: var(--orange); }
 .niveau.rouge { background: var(--rouge); }
+.niveau.decouverte { background: var(--gris); }
+.niveau.defi { background: var(--violet); }
 .niveau .nom { font-size: 1.6rem; font-weight: 800; }
+.niveau .apercu {
+  display: grid;
+  gap: 0.1rem;
+  margin-top: 0.4rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.16);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.niveau .apercu-titre { font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.9; }
+.niveau .apercu-consigne { font-size: 0.95rem; }
+.niveau .apercu-expression { font-size: 1.25rem; font-weight: 700; }
+@media (prefers-color-scheme: dark) { .niveau .apercu { background: rgb(0 0 0 / 0.12); } }
 .niveau .desc { font-size: 1rem; opacity: 0.95; }
 .niveau .record { font-size: 0.9rem; opacity: 0.85; margin-top: 0.25rem; }
 @media (prefers-color-scheme: dark) { .niveau { color: #111; } }
@@ -246,6 +275,48 @@ a { color: var(--accent); }
 .titre-etapes { font-weight: 700; margin-top: 0.75rem !important; }
 .etapes { margin: 0.25rem 0 0; padding-left: 1.4rem; }
 .etapes li { margin: 0.2rem 0; }
+
+/* ---------- Palier Découverte : exemple résolu ---------- */
+.exemple {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.9rem 1rem;
+  border: 2px dashed var(--accent);
+  border-radius: 10px;
+  background: var(--fond);
+}
+.exemple .titre-exemple { margin: 0; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.9rem; }
+.exemple .enonce { font-size: 1.05rem; }
+.exemple .expression { font-size: clamp(1.3rem, 5.5vw, 1.7rem); }
+.exemple .motif { max-height: 9rem; }
+.exemple .schema { max-width: 12rem; }
+.exemple .etapes { margin: 0; }
+.reponse-exemple { margin: 0; }
+.a-toi { margin: 0.25rem 0 0; font-weight: 800; font-size: 1.2rem; }
+
+/* ---------- Palier Défi : thème d'origine ---------- */
+.origine {
+  justify-self: start;
+  margin: 0;
+  padding: 0.1rem 0.7rem;
+  border-radius: 999px;
+  background: var(--accent-clair);
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+/* ---------- Fin de série : suggestion de palier ---------- */
+.conseil { border: 2px solid var(--accent); border-radius: 10px; padding: 0.8rem 1rem; background: var(--accent-clair); }
+.conseil p { margin: 0; font-weight: 600; }
+.liens-conseil { display: grid; gap: 0.5rem; margin-top: 0.7rem; }
+@media (min-width: 560px) { .liens-conseil { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); } }
+.bouton.palier { background: var(--accent); color: var(--surface); }
+.bouton.palier.decouverte { --accent: var(--gris); }
+.bouton.palier.vert { --accent: var(--vert); }
+.bouton.palier.orange { --accent: var(--orange); }
+.bouton.palier.rouge { --accent: var(--rouge); }
+.bouton.palier.defi { --accent: var(--violet); }
 
 .score { margin: 0; text-align: center; font-size: 3.5rem; font-weight: 800; color: var(--accent); }
 .message { margin: 0; text-align: center; font-size: 1.3rem; font-weight: 600; }

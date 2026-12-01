@@ -1,4 +1,5 @@
-import type { Generateur, Niveau, Question } from '../types';
+import type { Question } from '../types';
+import { paliers, familles } from '../paliers';
 import { nb, termes, monome, arrondi, MOINS } from '../format';
 import { entier, coef, parmi, pile, verifExpression } from '../outils';
 
@@ -118,6 +119,12 @@ function premiers(max: number): [number, number] {
   }
 }
 
+/** Découverte : 2(x + b) ou 3(x + b), b de 1 à 5, dans les deux sens. */
+const decouverte = familles(
+  () => developper(parmi([2, 3]), 0, lin(1, entier(1, 5))),
+  () => factoriser(parmi([2, 3]), 0, lin(1, entier(1, 5))),
+);
+
 function vert(): Question {
   const k = coef(9), b = entier(2, 9) * (pile() ? 1 : -1);
   return pile() ? developper(k, 0, lin(1, b)) : factoriser(k, 0, lin(1, b));
@@ -163,8 +170,4 @@ function rouge(): Question {
   }
 }
 
-export const developperFactoriser: Generateur = {
-  generate(niveau: Niveau) {
-    return niveau === 'vert' ? vert() : niveau === 'orange' ? orange() : rouge();
-  },
-};
+export const developperFactoriser = paliers({ decouverte, vert, orange, rouge });

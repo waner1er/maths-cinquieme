@@ -3,11 +3,13 @@
  *   #                → choix du thème
  *   #theme           → choix du niveau
  *   #theme/niveau    → série de 10 questions
+ * Niveaux : decouverte, vert, orange, rouge, defi (voir lib/types.ts).
  */
 import { THEMES, theme as trouverTheme } from '../lib/themes';
-import { CHAPITRES, NIVEAUX, type Niveau, type Question, type Theme } from '../lib/types';
-import { creerSerie, TAILLE_SERIE } from '../lib/serie';
+import { CHAPITRES, NIVEAUX, estNiveau, type Niveau, type Question, type Theme } from '../lib/types';
+import { apercu, creerSerie, exemplePalier, TAILLE_SERIE } from '../lib/serie';
 import { Stockage } from '../lib/stockage';
+import { suggestion } from '../lib/progression';
 
 const app = document.getElementById('app')!;
 
@@ -67,12 +69,21 @@ function vueNiveaux(t: Theme) {
   const liste = el('div', { class: 'niveaux' });
   for (const n of NIVEAUX) {
     const r = lireRecord(t.id, n.id);
+    // Exemple de question du palier, toujours le même pour un thème donné.
+    const a = apercu(exemplePalier(t.generateur, t.id, n.id));
     liste.append(
       el(
         'a',
         { class: `niveau ${n.id}`, href: `#${t.id}/${n.id}` },
         el('span', { class: 'nom' }, n.nom),
         el('span', { class: 'desc' }, n.description),
+        el(
+          'span',
+          { class: 'apercu' },
+          el('span', { class: 'apercu-titre' }, 'Exemple'),
+          el('span', { class: 'apercu-consigne' }, a.consigne),
+          ...(a.expression ? [el('span', { class: 'apercu-expression' }, a.expression)] : []),
+        ),
         el('span', { class: 'record' }, r === null ? 'Pas encore joué' : `Meilleur score : ${r} / 10`),
       ),
     );
@@ -83,6 +94,18 @@ function vueNiveaux(t: Theme) {
 }
 
 // ---------- Vue 3 : exercices ----------
+
+/** Palier Découverte : exemple résolu affiché au-dessus de la question. */
+function blocExemple(ex: Question): HTMLElement {
+  const contenu: Node[] = [el('p', { class: 'titre-exemple' }, 'Exemple résolu'), el('p', { class: 'enonce', html: ex.enonce })];
+  if (ex.expression) contenu.push(el('p', { class: 'expression' }, ex.expression));
+  if (ex.figure) contenu.push(el('div', { class: 'figure', html: ex.figure }));
+  contenu.push(
+    el('ol', { class: 'etapes' }, ...ex.correction.map((c) => el('li', {}, c))),
+    el('p', { class: 'reponse-exemple' }, 'Réponse : ', el('strong', {}, ex.reponseAttendue)),
+  );
+  return el('section', { class: 'exemple', 'aria-label': 'Exemple résolu' }, ...contenu);
+}
 
 function vueSerie(t: Theme, niveau: Niveau) {
   niveauCourant(niveau);
@@ -113,7 +136,11 @@ function vueSerie(t: Theme, niveau: Niveau) {
   function afficher(q: Question) {
     majProgression();
     const retour = el('div', { class: 'retour-reponse', role: 'status' });
-    const blocs: Node[] = [el('p', { class: 'enonce', html: q.enonce })];
+    const blocs: Node[] = [];
+    if (q.exemple) blocs.push(blocExemple(q.exemple), el('p', { class: 'a-toi' }, 'À toi !'));
+    const origine = q.origine ? trouverTheme(q.origine) : undefined;
+    if (origine) blocs.push(el('p', { class: 'origine' }, `Question de : ${origine.titre}`));
+    blocs.push(el('p', { class: 'enonce', html: q.enonce }));
     if (q.expression) blocs.push(el('p', { class: 'expression' }, q.expression));
     if (q.figure) blocs.push(el('div', { class: 'figure', html: q.figure }));
 
@@ -133,7 +160,7 @@ function vueSerie(t: Theme, niveau: Niveau) {
         retour.className = 'retour-reponse juste';
         retour.replaceChildren(el('strong', {}, 'Bravo, c’est juste !'));
       } else {
-        erreurs.push(q.notion ?? t.id);
+        erreurs.push(q.notion ?? q.origine ?? t.id);
         retour.className = 'retour-reponse faux';
         const etapes = el('ol', { class: 'etapes' }, ...q.correction.map((c) => el('li', {}, c)));
         retour.replaceChildren(el('strong', {}, 'Pas tout à fait.'), el('p', {}, 'La bonne réponse : ', el('span', { class: 'attendu' }, q.reponseAttendue)), el('p', { class: 'titre-etapes' }, 'Correction'), etapes);
@@ -202,7 +229,8 @@ function vueSerie(t: Theme, niveau: Niveau) {
     const touches: [string, string][] = [];
     if (q.variable) touches.push([q.variable, q.variable]);
     touches.push(['²', '²']);
-    if (t.id === 'carres' || t.id === 'arithmetique') touches.push(['³', '³']);
+    const idTheme = q.origine ?? t.id;
+    if (idTheme === 'carres' || idTheme === 'arithmetique') touches.push(['³', '³']);
     touches.push(['(', '('], [')', ')'], ['×', '×'], ['−', '-']);
     if (!q.variable) touches.push([',', ',']);
     const clavier = el('div', { class: 'clavier', 'aria-label': 'Clavier' });
@@ -241,13 +269,21 @@ function vueSerie(t: Theme, niveau: Niveau) {
     const message = score === 10 ? 'Parfait !' : score >= 8 ? 'Très bien !' : score >= 5 ? 'Bien, continue comme ça.' : 'Courage, rejoue pour progresser.';
     const rejouer = el('button', { class: 'bouton principal', type: 'button' }, 'Rejouer');
     rejouer.addEventListener('click', () => vueSerie(t, niveau));
-    zone.replaceChildren(
+    const blocs: Node[] = [
       el('p', { class: 'score' }, `${score} / ${TAILLE_SERIE}`),
       el('p', { class: 'message' }, message),
       el('p', { class: 'meilleur' }, record && score > 0 ? 'Nouveau record !' : meilleur !== null ? `Meilleur score : ${meilleur} / ${TAILLE_SERIE}` : ''),
-      el('div', { class: 'actions' }, rejouer, el('a', { class: 'bouton', href: `#${t.id}` }, 'Changer de niveau'), el('a', { class: 'bouton', href: '#' }, 'Autre thème')),
-    );
-    rejouer.focus();
+    ];
+    const conseil = suggestion(stockage.profil.historique, t.id, niveau);
+    let premierLien: HTMLElement | null = null;
+    if (conseil) {
+      const liens = conseil.paliers.map((p) => el('a', { class: `bouton palier ${p}`, href: `#${t.id}/${p}` }, `Palier ${nomNiveau(p)}`));
+      premierLien = liens[0] ?? null;
+      blocs.push(el('div', { class: `conseil ${conseil.type}`, role: 'status' }, el('p', {}, conseil.message), ...(liens.length ? [el('div', { class: 'liens-conseil' }, ...liens)] : [])));
+    }
+    blocs.push(el('div', { class: 'actions' }, rejouer, el('a', { class: 'bouton', href: `#${t.id}` }, 'Changer de niveau'), el('a', { class: 'bouton', href: '#' }, 'Autre thème')));
+    zone.replaceChildren(...blocs);
+    (premierLien ?? rejouer).focus();
   }
 
   afficher(serie[0]);
@@ -260,7 +296,7 @@ function router() {
   const t = idTheme ? trouverTheme(idTheme) : undefined;
   window.scrollTo(0, 0);
   if (!t) return vueAccueil();
-  if (niveau === 'vert' || niveau === 'orange' || niveau === 'rouge') return vueSerie(t, niveau);
+  if (estNiveau(niveau)) return vueSerie(t, niveau);
   return vueNiveaux(t);
 }
 

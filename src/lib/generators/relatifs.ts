@@ -1,4 +1,5 @@
-import type { Generateur, Niveau, Question } from '../types';
+import type { Question } from '../types';
+import { paliers, familles } from '../paliers';
 import { nb, nbp, arrondi } from '../format';
 import { entier, entierSauf, parmi, pile, decimal, questionNombre, questionChoix, melanger } from '../outils';
 
@@ -94,6 +95,14 @@ function parentheses(a: number, b: number, c: number): Question {
 
 const rel = (max: number) => entierSauf(-max, max, [0]);
 
+/** Découverte : opposé, distance à zéro, comparer, additionner, entre −9 et 9. */
+const decouverte = familles(
+  () => oppose(rel(9)),
+  () => distanceZero(-entier(1, 9)),
+  () => comparer(-entier(1, 9), entier(1, 9)),
+  () => addition(-entier(1, 5), entier(1, 5)),
+);
+
 function vert(): Question {
   switch (entier(1, 4)) {
     case 1:
@@ -147,8 +156,4 @@ function rouge(): Question {
   }
 }
 
-export const relatifs: Generateur = {
-  generate(niveau: Niveau) {
-    return niveau === 'vert' ? vert() : niveau === 'orange' ? orange() : rouge();
-  },
-};
+export const relatifs = paliers({ decouverte, vert, orange, rouge });

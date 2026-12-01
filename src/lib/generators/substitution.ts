@@ -1,4 +1,5 @@
-import type { Generateur, Niveau, Question } from '../types';
+import type { Question } from '../types';
+import { paliers, familles } from '../paliers';
 import { nb, nbp, termes, arrondi, MOINS } from '../format';
 import { entier, entierSauf, coef, parmi, decimal, verifNombre } from '../outils';
 
@@ -73,6 +74,12 @@ function factorisee(k: number, b: number, x: number): Question {
   };
 }
 
+/** Découverte : ax + b et x² + b, avec x de 1 à 4. */
+const decouverte = familles(
+  () => depuisTermes([[parmi([2, 3]), 1], [entier(1, 5), 0]], entier(1, 4)),
+  () => depuisTermes([[1, 2], [entier(1, 5), 0]], entier(2, 4)),
+);
+
 function vert(): Question {
   const x = entier(2, 10);
   switch (entier(1, 3)) {
@@ -116,8 +123,4 @@ function rouge(): Question {
   }
 }
 
-export const substitution: Generateur = {
-  generate(niveau: Niveau) {
-    return niveau === 'vert' ? vert() : niveau === 'orange' ? orange() : rouge();
-  },
-};
+export const substitution = paliers({ decouverte, vert, orange, rouge });

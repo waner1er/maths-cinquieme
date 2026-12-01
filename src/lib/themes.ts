@@ -1,4 +1,6 @@
-import type { Theme } from './types';
+import type { Generateur, Niveau, Question, Theme } from './types';
+import { alea } from './hasard';
+import { parmi } from './outils';
 import { carres } from './generators/carres';
 import { substitution } from './generators/substitution';
 import { sommeProduit } from './generators/somme-produit';
@@ -32,6 +34,34 @@ export const THEMES: Theme[] = [
   { id: 'problemes', chapitre: 'Calcul littéral', attendus: ['Donner à la lettre le statut d’inconnue et modéliser un problème par une équation ax = c ou x + b = c'], titre: 'Problèmes et équations', resume: 'Mettre un problème en équation et le résoudre', generateur: problemes },
   { id: 'motifs', chapitre: 'Calcul littéral', attendus: ['Produire une formule en fonction de n', 'Notion de « en fonction de » (première approche des fonctions)'], titre: 'Motifs évolutifs', resume: 'Compter les carrés et trouver la formule', generateur: motifs },
 ];
+
+/** Part des questions du Défi empruntées aux thèmes voisins du même chapitre. */
+export const PART_VOISINS = 0.4;
+
+/** Thèmes du même chapitre, hors celui-ci. */
+export const voisins = (t: Theme): Theme[] => THEMES.filter((v) => v.chapitre === t.chapitre && v.id !== t.id);
+
+// Générateurs d'origine de chaque thème (avant l'ajout des voisins au Défi).
+const BASES = new Map<string, Generateur>(THEMES.map((t) => [t.id, t.generateur]));
+
+/**
+ * Défi : le générateur du thème mélange déjà ses trois niveaux ; on y ajoute des
+ * questions des thèmes voisins, marquées de leur thème d'origine.
+ */
+for (const t of THEMES) {
+  const base = BASES.get(t.id)!;
+  t.generateur = {
+    generate(niveau: Niveau): Question {
+      if (niveau !== 'defi') return base.generate(niveau);
+      const autres = voisins(t);
+      if (autres.length && alea() < PART_VOISINS) {
+        const v = parmi(autres);
+        return { ...BASES.get(v.id)!.generate('defi'), origine: v.id };
+      }
+      return base.generate('defi');
+    },
+  };
+}
 
 export function theme(id: string): Theme | undefined {
   return THEMES.find((t) => t.id === id);

@@ -1,6 +1,6 @@
 # Historique du projet : ce qui a été fait
 
-État au 1er décembre 2026 (lot 2 et phase 0 inclus). Site en ligne : <https://waner1er.github.io/maths-cinquieme/>
+État au 1er décembre 2026 (lot 2, phase 0 et cinq paliers inclus). Site en ligne : <https://waner1er.github.io/maths-cinquieme/>
 Dépôt : <https://github.com/waner1er/maths-cinquieme>
 
 ## Objectif de départ
@@ -34,8 +34,10 @@ src/
     format.ts                écriture française des nombres et des expressions
     outils.ts                hasard + vérificateurs réutilisables
     types.ts                 Niveau, Question, Verdict, Generateur, Theme
-    serie.ts                 série de 10 questions sans doublon
-    themes.ts                registre des 8 thèmes
+    serie.ts                 série de 10 questions sans doublon, triée par difficulté ; aperçus
+    paliers.ts               cinq paliers à partir des niveaux d'un thème (Découverte, Défi)
+    progression.ts           suggestion de palier après une série
+    themes.ts                registre des 14 thèmes ; Défi avec les thèmes voisins
     generators/              un fichier par thème
 tests/
   parser.test.ts             parseur et formes
@@ -49,7 +51,8 @@ de la même page, pilotées par l'ancre de l'URL :
 
 - `#` : grille des thèmes
 - `#reduire` : choix du niveau pour un thème
-- `#reduire/rouge` : série de 10 questions
+- `#reduire/rouge` : série de 10 questions (niveaux : `decouverte`, `vert`, `orange`,
+  `rouge`, `defi`)
 
 Après `astro build`, `scripts/inline.mjs` met le JavaScript directement dans
 `dist/index.html` (le CSS l'est déjà par Astro). Le résultat est **un fichier unique
@@ -111,7 +114,8 @@ correction étape par étape.
 ### Interface
 
 - Accueil : grille des 8 thèmes avec, pour chacun, le meilleur score par niveau.
-- Choix du niveau : trois gros boutons vert, orange, rouge.
+- Choix du niveau : cinq gros boutons (gris, vert, orange, rouge, violet), chacun avec un
+  exemple de question du thème (voir « Cinq paliers » plus bas).
 - Exercice : une question à la fois, barre de progression, score en cours.
 - Saisie : validation avec Entrée, mini-clavier à l'écran (x ou n, ², ³ pour les
   puissances, parenthèses, ×, −, virgule, effacer).
@@ -211,6 +215,54 @@ Rien ne change à l'écran ; ces fondations servent aux étapes suivantes.
 - 143 tests (17 de plus). Migration vérifiée dans Chrome : un ancien record 7/10 est
   bien repris, une série jouée est enregistrée au nouveau format.
 
+## Cinq paliers de niveau (1er décembre 2026)
+
+Décision 7 du plan d'évolution. Les identifiants `vert`, `orange`, `rouge` et les
+records existants ne changent pas ; deux paliers s'ajoutent aux extrémités.
+
+| Palier | Identifiant | Couleur | Contenu |
+|---|---|---|---|
+| Découverte | `decouverte` | gris | nombres très simples (jamais plus de 100, pas de décimal) ; un exemple résolu du même type, avec d'autres nombres, est affiché au-dessus de chaque question |
+| Facile | `vert` | vert | inchangé |
+| Moyen | `orange` | orange | inchangé |
+| Difficile | `rouge` | rouge | inchangé |
+| Défi | `defi` | violet | 60 % de questions du thème (20 % Facile, 40 % Moyen, 40 % Difficile), 40 % des thèmes voisins du même chapitre ; sans exemple |
+
+Fonctionnement :
+
+- **Générateurs** : l'interface `generate(niveau)` est conservée. Chaque thème fournit
+  à `paliers()` (`src/lib/paliers.ts`) ses trois niveaux et des *familles* Découverte
+  (une fonction par type de question) : la question et son exemple sont tirés dans la
+  même famille, pour que l'exemple soit bien du même type.
+- **Défi** : `themes.ts` ajoute les questions des thèmes voisins ; elles portent une
+  étiquette « Question de : <thème> » et une erreur est comptée dans la notion de leur
+  thème d'origine. Pour les chapitres d'un seul thème (Nombres relatifs, Puissances),
+  le Défi mélange seulement les trois niveaux du thème.
+- **Ordre des séries** : les 10 questions vont de la plus simple à la plus difficile.
+  En Défi, on range d'abord par niveau d'origine ; ensuite par une difficulté estimée
+  (`difficulte()` dans `serie.ts` : étapes de correction, décimaux, nombres négatifs,
+  taille des nombres, opérations, puissances).
+- **Écran de choix** : chaque palier montre un exemple de question du thème (consigne
+  abrégée et expression). Il est tiré avec une graine fixe : toujours le même pour un
+  thème, et en Défi toujours pris dans le thème lui-même.
+- **Suggestion en fin de série** (`src/lib/progression.ts`, d'après l'historique du
+  stockage v2) :
+  - deux dernières séries du palier à 8/10 ou plus : bouton vers le palier suivant ;
+    en Défi, message « ce thème est maîtrisé » ;
+  - série sous 5/10 : boutons vers le palier inférieur et vers Découverte (exemples
+    résolus, en attendant les fiches méthode) ; en Découverte, conseil de relire
+    l'exemple.
+- Accueil : cinq pastilles de record par thème.
+- 319 tests (176 de plus) : pour chaque thème et chacun des cinq paliers, tirages
+  massifs, séries distinctes et ordonnées, aperçu stable ; exemple résolu différent et
+  du même type ; nombres simples en Découverte ; Défi mélangé et voisins du bon
+  chapitre ; règles de suggestion.
+- Vérifié dans Chrome headless à 390 px (`file://`) : écran de choix, Découverte avec
+  réponse fausse, Défi avec question d'un thème voisin, série Facile 10/10 après une
+  9/10 (suggestion Moyen), série Difficile 0/10 (suggestions Moyen et Découverte),
+  records et historique enregistrés, pas de défilement horizontal, aucune erreur JS.
+  Fichier final : 82 Ko.
+
 ## Écarts assumés par rapport à la demande initiale
 
 - **Une page au lieu de plusieurs** : nécessaire pour avoir un fichier unique, sans
@@ -225,5 +277,8 @@ Rien ne change à l'écran ; ces fondations servent aux étapes suivantes.
 - Les exercices existants comparent les réponses en décimaux avec une tolérance ; le
   calcul exact (phase 0) est réservé aux fractions.
 - Pas d'indice avant la correction, pas de rappel de cours : l'élève voit la méthode
-  seulement après une erreur.
+  seulement après une erreur, ou dans l'exemple résolu du palier Découverte. L'indice
+  « visible d'emblée » prévu en Découverte viendra avec les indices de la phase 1.
+- La difficulté qui ordonne une série est une estimation automatique, pas un
+  classement fait à la main question par question.
 - `./index.html` à la racine n'est à jour qu'après `npm run build`.

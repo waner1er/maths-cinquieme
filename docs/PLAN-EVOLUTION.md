@@ -211,7 +211,7 @@ ou par choix.
 | 6 | Cours en fin de série | **Oui** : bilan de cours adapté aux erreurs de la série (phase 1). |
 | 7 | Niveaux plus marqués et plus nombreux | **Oui** : exemple de question sur l'écran de choix, cinq paliers (Découverte, Facile, Moyen, Difficile, Défi), séries ordonnées du plus simple au plus difficile, suggestion de montée ou de descente. |
 
-### Décision 7 : des niveaux plus progressifs (validée)
+### Décision 7 : des niveaux plus progressifs (validée, faite le 1er décembre 2026)
 
 Aujourd'hui, trois niveaux par thème : vert, orange, rouge. Proposition :
 
@@ -231,6 +231,12 @@ Aujourd'hui, trois niveaux par thème : vert, orange, rouge. Proposition :
    suivant ; après une série sous 5/10, elle propose le palier inférieur ou la fiche
    méthode.
 
+**Réalisé le 1er décembre 2026** (détails dans HISTORIQUE.md, « Cinq paliers ») :
+identifiants `decouverte` et `defi` ajoutés, couleurs gris et violet. En attendant les
+fiches méthode, « revoir » renvoie au palier Découverte ; l'indice visible d'emblée
+viendra avec les indices de la phase 1. Le Défi prend 40 % de ses questions dans les
+thèmes voisins du chapitre.
+
 ## 7. Ordre recommandé
 
 Ordre retenu après les décisions :
@@ -241,9 +247,10 @@ Ordre retenu après les décisions :
 2. **Phase 0** : registre par domaine, stockage versionné, calcul exact en fractions.
    **Fait le 1er décembre 2026.** Les notions fines (une par type d'erreur) seront
    définies en phase 1, en même temps que les fiches de cours.
-3. **Phase 2, second lot** : fractions, démontrer / réfuter.
-4. **Phase 1** : fiches méthode, indices avec demi-point, bilan de cours adapté aux
+3. **Décision 7, cinq paliers** : fait le 1er décembre 2026.
+4. **Phase 2, second lot** : fractions, démontrer / réfuter.
+5. **Phase 1** : fiches méthode, indices avec demi-point, bilan de cours adapté aux
    erreurs, Mes erreurs, tableau de bord, export / import, PWA.
-5. Phase 4 (automatismes, chronomètre activable) → Phase 3 → Phase 5 → Phase 6.
+6. Phase 4 (automatismes, chronomètre activable) → Phase 3 → Phase 5 → Phase 6.
 
 Chaque étape peut être publiée seule : le site reste utilisable entre deux étapes.
