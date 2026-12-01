@@ -1,0 +1,117 @@
+import type { Generateur, Niveau, Question } from '../types';
+import { nb, arrondi } from '../format';
+import { entier, parmi, questionNombre } from '../outils';
+
+const CALCULE = 'Calcule en respectant les priorités.';
+
+/** a + b × c */
+function sommeProduit(): Question {
+  const a = entier(2, 20), b = entier(2, 9), c = entier(2, 9);
+  return questionNombre(CALCULE, `${a} + ${b} × ${c}`, a + b * c, [
+    'La multiplication est prioritaire sur l’addition.',
+    `${a} + ${b} × ${c} = ${a} + ${b * c}`,
+    `= ${a + b * c}`,
+  ]);
+}
+
+/** (a + b) × c */
+function parenthesesProduit(): Question {
+  const a = entier(2, 9), b = entier(2, 9), c = entier(2, 9);
+  return questionNombre(CALCULE, `(${a} + ${b}) × ${c}`, (a + b) * c, [
+    'On calcule d’abord ce qui est entre parenthèses.',
+    `(${a} + ${b}) × ${c} = ${a + b} × ${c}`,
+    `= ${(a + b) * c}`,
+  ]);
+}
+
+/** a − b × c, résultat positif */
+function differenceProduit(): Question {
+  const b = entier(2, 9), c = entier(2, 9), a = b * c + entier(1, 30);
+  return questionNombre(CALCULE, `${a} − ${b} × ${c}`, a - b * c, [
+    'La multiplication est prioritaire sur la soustraction.',
+    `${a} − ${b} × ${c} = ${a} − ${b * c}`,
+    `= ${a - b * c}`,
+  ]);
+}
+
+/** a ÷ b + c × d, divisions exactes */
+function quotientEtProduit(): Question {
+  const b = entier(2, 9), q = entier(2, 12), a = b * q, c = entier(2, 9), d = entier(2, 9);
+  return questionNombre(CALCULE, `${a} ÷ ${b} + ${c} × ${d}`, q + c * d, [
+    'Divisions et multiplications d’abord, l’addition ensuite.',
+    `${a} ÷ ${b} + ${c} × ${d} = ${q} + ${c * d}`,
+    `= ${q + c * d}`,
+  ]);
+}
+
+/** a − (b + c) × d, résultat positif */
+function differenceParentheses(): Question {
+  const b = entier(1, 6), c = entier(1, 6), d = entier(2, 5), a = (b + c) * d + entier(1, 25);
+  return questionNombre(CALCULE, `${a} − (${b} + ${c}) × ${d}`, a - (b + c) * d, [
+    'D’abord les parenthèses, puis la multiplication, enfin la soustraction.',
+    `${a} − (${b} + ${c}) × ${d} = ${a} − ${b + c} × ${d}`,
+    `= ${a} − ${(b + c) * d}`,
+    `= ${a - (b + c) * d}`,
+  ]);
+}
+
+/** Division par un décimal : a ÷ 0,5 → on multiplie les deux nombres par 10 ou 100. */
+function divisionDecimal(difficile: boolean): Question {
+  const diviseur = difficile ? parmi([0.04, 0.05, 0.08, 0.25, 1.2, 2.5]) : parmi([0.2, 0.4, 0.5, 1.5, 2.5]);
+  const quotient = difficile ? parmi([entier(2, 9) * 10, entier(12, 40), decimalUn()]) : entier(2, 20);
+  const dividende = arrondi(diviseur * quotient);
+  const facteur = String(diviseur).split('.')[1].length === 1 ? 10 : 100;
+  const a = arrondi(dividende * facteur), b = arrondi(diviseur * facteur);
+  return questionNombre('Calcule.', `${nb(dividende)} ÷ ${nb(diviseur)}`, quotient, [
+    `On ne divise pas par un décimal : on multiplie les deux nombres par ${facteur} pour que le diviseur soit entier. Le quotient ne change pas.`,
+    `${nb(dividende)} ÷ ${nb(diviseur)} = ${nb(a)} ÷ ${nb(b)}`,
+    `= ${nb(quotient)}`,
+    `Vérification : ${nb(quotient)} × ${nb(diviseur)} = ${nb(dividende)}`,
+  ]);
+}
+
+function decimalUn(): number {
+  return arrondi(entier(11, 49) / 10);
+}
+
+/** Piège : a − b + c se calcule de gauche à droite. */
+function gaucheDroiteSoustraction(): Question {
+  const a = entier(15, 40), b = entier(3, 12), c = entier(2, 9);
+  return questionNombre(CALCULE, `${a} − ${b} + ${c}`, a - b + c, [
+    'Il n’y a que des additions et des soustractions : on calcule de gauche à droite.',
+    `${a} − ${b} + ${c} = ${a - b} + ${c}`,
+    `= ${a - b + c}`,
+    `Attention : ce n’est pas ${a} − (${b} + ${c}) = ${a - b - c}.`,
+  ]);
+}
+
+/** Piège : a ÷ b × c se calcule de gauche à droite. */
+function gaucheDroiteDivision(): Question {
+  const b = entier(2, 6), c = entier(2, 5), q = entier(2, 8) * c, a = b * q;
+  return questionNombre(CALCULE, `${a} ÷ ${b} × ${c}`, q * c, [
+    'Il n’y a que des divisions et des multiplications : on calcule de gauche à droite.',
+    `${a} ÷ ${b} × ${c} = ${q} × ${c}`,
+    `= ${q * c}`,
+    `Attention : ce n’est pas ${a} ÷ (${b} × ${c}).`,
+  ]);
+}
+
+/** Crochets : a × [b − (c + d)] */
+function crochets(): Question {
+  const c = entier(1, 5), d = entier(1, 5), b = c + d + entier(1, 8), a = entier(2, 6);
+  const interieur = b - (c + d);
+  return questionNombre(CALCULE, `${a} × [${b} − (${c} + ${d})]`, a * interieur, [
+    'On commence par les parenthèses les plus intérieures.',
+    `${a} × [${b} − (${c} + ${d})] = ${a} × [${b} − ${c + d}]`,
+    `= ${a} × ${interieur}`,
+    `= ${a * interieur}`,
+  ]);
+}
+
+function generate(niveau: Niveau): Question {
+  if (niveau === 'vert') return parmi([sommeProduit, parenthesesProduit, differenceProduit])();
+  if (niveau === 'orange') return parmi([quotientEtProduit, differenceParentheses, () => divisionDecimal(false), sommeProduit])();
+  return parmi([gaucheDroiteSoustraction, gaucheDroiteDivision, crochets, () => divisionDecimal(true)])();
+}
+
+export const priorites: Generateur = { generate };

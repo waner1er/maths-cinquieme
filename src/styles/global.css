@@ -167,6 +167,13 @@ a { color: var(--accent); }
   overflow-wrap: anywhere;
 }
 .figure { overflow-x: auto; }
+.schema { display: block; width: 100%; max-width: 18rem; margin: 0 auto; }
+.schema .case { fill: var(--accent); fill-opacity: 0.18; stroke: var(--accent); stroke-width: 2; }
+.schema text { fill: var(--texte); font-family: inherit; font-weight: 600; }
+.enonce .programme { margin: 0.6rem 0; padding: 0.6rem 0.75rem 0.6rem 2.2rem; background: var(--accent-clair); border-radius: 10px; }
+.enonce .programme li { margin: 0.15rem 0; }
+.chapitre + .chapitre { margin-top: 1.75rem; }
+.chapitre h2 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--doux); margin: 0 0 0.6rem; }
 .motif { display: block; width: 100%; max-width: 30rem; max-height: 15rem; margin: 0 auto; }
 .motif .case { fill: var(--accent); fill-opacity: 0.85; stroke: var(--surface); stroke-width: 1.5; }
 .motif text { fill: var(--doux); font-size: 13px; font-family: inherit; }
@@ -223,6 +230,7 @@ a { color: var(--accent); }
 .touche.effacer { color: var(--doux); }
 
 .choix-liste { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.choix-liste.long { grid-template-columns: 1fr; }
 .choix { font-size: 1.3rem; padding: 1rem; }
 .choix.ok { background: var(--vert); border-color: var(--vert); color: var(--surface); opacity: 1; }
 .choix.ko { background: var(--rouge); border-color: var(--rouge); color: var(--surface); opacity: 1; }

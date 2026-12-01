@@ -1,0 +1,247 @@
+# Plan d'évolution : vers une application d'entraînement autonome
+
+Objectif : qu'une élève de 5e puisse **s'entraîner seule** sur tout le programme 2026-2027
+(fichier « Programme de mathématiques de 5e (2026-2027).md »), en gardant tout ce qui
+existe : les 8 thèmes actuels, leurs générateurs, le parseur et les tests.
+
+## 1. Le point de départ
+
+### Ce qui est déjà couvert
+
+Les chapitres **Puissances** et **Calcul littéral** sont presque entièrement couverts :
+
+| Attendu du programme | Couvert ? |
+|---|---|
+| Carrés de 0 à 12, cube de 10 | oui (thème 1) |
+| Écrire un nombre comme puissance d'exposant 2 ou 3 | oui (thème 1) |
+| Expressions avec puissances, sommes, différences, produits | oui (thème 1) |
+| Expression littérale contenant une puissance | oui (thème 2) |
+| Substitution | oui (thème 2) |
+| Tester une égalité, réfuter par un contre-exemple | oui (thème 4) |
+| Distinguer somme et produit | oui (thème 3) |
+| k(a + b) et k(a − b), développer et factoriser | oui (thème 5) |
+| Réduire ax + bx | oui (thème 6) |
+| Équations ax = c et x + b = c par opérations inverses | oui (thème 7) |
+| Formules « en fonction de n » | en partie (thème 8, motifs) |
+| **Produire des formules** (double, triple, successeur, aire, périmètre…) | **non** |
+| **Modéliser un problème** par une équation | **non** (équations données toutes faites) |
+| **Démontrer une propriété générale** par le calcul littéral | **non** |
+
+### Ce qui manque pour l'autonomie
+
+L'app sait interroger et corriger, mais l'élève ne peut pas encore :
+
+- revoir la leçon avant de commencer ;
+- demander un indice quand elle bloque ;
+- retravailler ses erreurs ;
+- savoir quoi travailler ensuite ;
+- suivre ses progrès dans le temps.
+
+## 2. La question des scores sans serveur
+
+GitHub Pages ne sert que des fichiers statiques : **pas de serveur, donc pas de
+comptes gérés par l'app elle-même**. On peut quand même aller assez loin :
+
+| Option | Ce que ça permet | Limites | Avis |
+|---|---|---|---|
+| **A. Stockage local** (actuel, à enrichir) | historique complet, profils par prénom sur un même appareil | lié à l'appareil et au navigateur | **à garder comme base** |
+| **B. Export / import** d'un fichier ou d'un code de progression | changer d'appareil, faire une sauvegarde, montrer ses résultats à un parent ou un professeur | geste manuel | **recommandé** |
+| **C. Application installable (PWA)** | icône sur l'écran d'accueil, fonctionne hors ligne, stockage moins souvent effacé | reste local | **recommandé**, peu coûteux |
+| **D. Service externe** (Supabase, Firebase…) appelé depuis la page | vrais comptes, synchronisation | données d'une mineure chez un tiers (RGPD), dépendance, clés à gérer | **déconseillé** |
+
+Une précision : une authentification n'est donc pas impossible techniquement (option D),
+mais elle apporte surtout des contraintes pour un usage familial. **A + B + C** suffisent
+pour une élève qui travaille en autonomie, et aucune donnée ne sort de l'appareil.
+
+## 3. Principes à respecter
+
+1. **Ne rien casser** : les adresses actuelles (`#reduire/rouge`) restent valides, les
+   meilleurs scores déjà enregistrés sont repris automatiquement.
+2. **Même interface pour tous les générateurs** : `generate(niveau)` → `{ enonce,
+   reponseAttendue, verifier, correction }`, enrichie de champs facultatifs (indices,
+   compétence visée).
+3. **Chaque générateur est testé** comme aujourd'hui : 400 tirages par niveau.
+4. **Tout reste statique**, sans dépendance à l'exécution.
+5. **Correction automatique fiable d'abord** : on commence par les notions qu'on sait
+   corriger sans ambiguïté.
+
+## 4. Les phases
+
+### Phase 0 : consolider le socle
+
+But : préparer l'extension sans changer ce que voit l'élève.
+
+- Organiser le registre en **domaine → chapitre → thème** (Nombres et calculs,
+  Géométrie, Données…). Les 8 thèmes actuels vont dans « Nombres et calculs ».
+- Relier chaque thème aux **attendus du programme** (identifiants de compétences).
+- Nouveau format de stockage versionné (`maths5e:v2`) avec **reprise des anciens
+  records**.
+- Calcul **exact en fractions** dans le parseur (indispensable pour le chapitre
+  Fractions ; aujourd'hui il calcule en décimaux avec une tolérance).
+- Rendre la série reproductible à partir d'une graine (utile pour le « défi du jour »
+  et pour les tests).
+
+### Phase 1 : l'autonomie, sur les thèmes existants
+
+- **Fiche méthode** par thème : un rappel de cours court avec un exemple résolu,
+  accessible avant et pendant la série.
+- **Indices progressifs** : un ou deux indices avant de montrer la correction. Une
+  réponse juste après un indice rapporte un demi-point.
+- **Bilan de cours en fin de série, adapté aux erreurs** (voir ci-dessous).
+- **Mes erreurs** : les questions ratées sont mises de côté et reproposées plus tard,
+  avec d'autres nombres (répétition espacée).
+- **Suggestion du prochain exercice** : passer à l'orange après deux séries à 8/10 en
+  vert, revenir sur un thème peu travaillé.
+- **Tableau de bord** : progression par thème et par niveau, historique des séries,
+  notions maîtrisées (vert), en cours (orange), à revoir (rouge).
+- **Profils** : choix d'un prénom à l'ouverture, sans mot de passe (frères et sœurs sur
+  la même tablette).
+- **Export / import** de la progression et **PWA** (option B et C).
+
+#### Le bilan de cours en fin de série
+
+Aujourd'hui, une réponse fausse affiche la correction de cette question. En plus, à la
+fin des 10 questions, l'élève reçoit **un petit cours ciblé sur ce qu'elle a raté**.
+
+**Ce que voit l'élève** après le score :
+
+1. Les notions à revoir, de la plus ratée à la moins ratée (au plus trois, pour ne pas
+   noyer l'élève). Pour chacune :
+   - la règle en une ou deux phrases ;
+   - un exemple résolu, généré avec d'autres nombres que ceux de la série ;
+   - le piège précis dans lequel elle est tombée, s'il a été reconnu (« Tu as calculé
+     (2 × 3)² au lieu de 2 × 3² ») ;
+   - un bouton « M'entraîner sur ce point » qui lance une courte série ciblée.
+2. Si tout est juste : une fiche « Pour aller plus loin » qui propose le niveau supérieur.
+
+**Comment l'adapter aux erreurs** :
+
+- Chaque question porte l'identifiant de la **notion** qu'elle travaille (par exemple
+  `priorites-puissance`, `distributivite-signe-moins`, `relatifs-soustraction`).
+  Les générateurs existants seront tous étiquetés.
+- Chaque générateur peut déclarer des **erreurs typiques reconnaissables**, sous la forme
+  d'une réponse fausse attendue associée à un piège. Par exemple, pour 2 × 3², la
+  réponse 36 correspond au piège « puissance appliquée au produit ». Pour 2(x + 3), la
+  réponse 2x + 3 correspond à « distribuer seulement au premier terme ». Le parseur
+  compare déjà les expressions, il suffit de comparer aussi à ces réponses fausses.
+- Le bilan regroupe les erreurs de la série par notion et par piège, puis choisit les
+  fiches à afficher.
+- Les **fiches de cours** sont écrites une fois par notion, dans `src/lib/cours/`, à
+  partir des attendus du programme. Elles contiennent un modèle d'exemple qui sera
+  rempli avec des nombres tirés au hasard.
+- Les erreurs sont aussi mémorisées sur l'appareil pour alimenter « Mes erreurs » et le
+  tableau de bord.
+
+**Tests** : chaque piège déclaré doit être reconnu sur des centaines de tirages, et
+chaque notion utilisée par un générateur doit avoir sa fiche.
+
+### Phase 2 : terminer « Nombres et calculs »
+
+Par ordre de facilité de correction :
+
+| Thème à créer | Contenu (d'après le programme) | Réponse attendue |
+|---|---|---|
+| Produire des formules | double, triple, successeur, prédécesseur, aire, périmètre | expression en x, n ou ℓ |
+| Problèmes et équations | petit énoncé à mettre en équation ax = c ou x + b = c | équation puis solution |
+| Programmes de calcul | traduire en expression, calculer pour une valeur | expression ou nombre |
+| Priorités et enchaînements | enchaîner des opérations, division par un décimal | nombre |
+| Nombres relatifs | opposé, comparer, ranger, additionner, soustraire, parenthèses | nombre ou choix |
+| Arithmétique | multiples, diviseurs, divisibilité par 3 et 9, nombres premiers jusqu'à 30, décomposition | nombre, produit, choix |
+| Fractions | simplifier, même dénominateur, comparer, additionner, soustraire | fraction (calcul exact requis) |
+| Démontrer / réfuter | choisir l'étape juste d'une démonstration, trouver un contre-exemple | choix ou nombre |
+
+### Phase 3 : données, proportionnalité, probabilités
+
+- **Proportionnalité** : coefficient, compléter un tableau, pourcentages, partage selon
+  un ratio.
+- **Statistiques** : effectifs, fréquences, moyenne, lecture de diagrammes générés en
+  SVG.
+- **Probabilités** : vocabulaire, probabilité en situation d'équiprobabilité (dés,
+  urnes, roues).
+- **Fonctions** : tableaux de valeurs, lecture de courbes générées. Les motifs
+  évolutifs actuels y préparent déjà.
+
+### Phase 4 : automatismes
+
+Le programme recommande des exercices courts et répétés. Un **mode « Automatismes »** :
+séries de 10 questions rapides, chronomètre facultatif, avec les tables, les carrés, le
+calcul mental sur décimaux et fractions, les pourcentages simples (1 %, 10 %, 50 %), la
+divisibilité et la lecture de droites graduées. Un **défi du jour**, identique pour tout
+le monde grâce à la graine, peut s'y ajouter.
+
+### Phase 5 : géométrie interactive
+
+Plus coûteuse, car il faut cliquer ou placer des points plutôt que taper une réponse :
+
+- **Repérage** : lire et placer une abscisse ou des coordonnées (clic dans un repère SVG).
+- **Calculs géométriques** : aires (triangle, parallélogramme, disque), volumes (pavé,
+  prisme, cylindre), conversions, somme des angles d'un triangle, inégalité
+  triangulaire. Ces exercices ont des réponses numériques et se corrigent facilement.
+- **Symétrie centrale** sur quadrillage : cliquer les cases de l'image d'une figure.
+- **Angles** alternes-internes et correspondants : reconnaître sur une figure (choix).
+- Constructions, perspectives et patrons : plutôt sous forme de choix sur des figures
+  générées, la construction libre étant difficile à corriger automatiquement.
+
+### Phase 6 : pensée informatique
+
+Programmes par blocs **affichés** (sans éditeur) : prévoir ce qu'affiche le programme,
+le nombre de tours d'une boucle, la branche prise par une condition. Réponses en nombre
+ou par choix.
+
+## 5. Points techniques à surveiller
+
+- **Taille du fichier unique** : 44 Ko aujourd'hui. Tant qu'il reste sous ~300 Ko, on
+  garde un seul fichier. Au-delà, on découpera par domaine, avec des chemins relatifs.
+- **Contenu juste** : chaque nouvelle notion arrive avec sa batterie de tests et une
+  relecture d'un échantillon de corrections, comme pour les thèmes actuels.
+- **Stockage** : prévoir dès la phase 0 un nettoyage de l'historique (garder les N
+  dernières séries) pour rester loin des limites du navigateur.
+- **Accessibilité** : navigation au clavier, contrastes, lecture d'écran pour les
+  figures (description textuelle).
+
+## 6. Décisions
+
+| # | Question | Décision (1er décembre 2026) |
+|---|---|---|
+| 1 | Profils par prénom sur un même appareil | **Reporté** : on verra plus tard. Le stockage de la phase 0 est prévu pour les ajouter sans migration. |
+| 2 | Chronomètre dans les automatismes | **Activable** : un réglage permet de l'activer ou non, désactivé par défaut. |
+| 3 | Demi-point après un indice | **Oui** : une réponse juste après un indice rapporte un demi-point. |
+| 4 | Quelle partie du programme ajouter en premier | **A : terminer « Nombres et calculs »**, commencé tout de suite (phase 2 avancée avant les phases 0 et 1, sauf les fractions qui attendent le calcul exact de la phase 0). |
+| 5 | Comptes en ligne (option D, service externe) | **Écartés** : pas d'authentification, tout reste sur l'appareil. |
+| 6 | Cours en fin de série | **Oui** : bilan de cours adapté aux erreurs de la série (phase 1). |
+| 7 | Niveaux plus marqués et plus nombreux | **En attente**, voir ci-dessous. |
+
+### Proposition pour la décision 7 : des niveaux plus progressifs
+
+Aujourd'hui, trois niveaux par thème : vert, orange, rouge. Proposition :
+
+1. **Rendre les niveaux plus lisibles** : sur l'écran de choix, chaque niveau montre un
+   exemple de question du thème (« Vert : x + 7 = 12 », « Rouge : 2,5x = 10 »). L'élève
+   voit concrètement ce qui l'attend.
+2. **Passer à cinq paliers** en gardant les trois actuels au milieu :
+   - **Découverte** (gris) : un exemple résolu est affiché avant chaque question, avec
+     des nombres très simples ; l'indice est visible d'emblée ;
+   - **Facile**, **Moyen**, **Difficile** : les niveaux actuels, inchangés (les records
+     sont conservés) ;
+   - **Défi** (violet) : mélange de toutes les difficultés du thème et des thèmes
+     voisins du même chapitre, sans indice.
+3. **Progression à l'intérieur d'une série** : les 10 questions vont de la plus simple à
+   la plus difficile du niveau, au lieu d'être tirées dans le désordre.
+4. **Suggestion de montée** : après deux séries à 8/10 ou plus, l'app propose le palier
+   suivant ; après une série sous 5/10, elle propose le palier inférieur ou la fiche
+   méthode.
+
+## 7. Ordre recommandé
+
+Ordre retenu après les décisions :
+
+1. **Phase 2, premier lot** (en cours) : priorités opératoires, nombres relatifs,
+   arithmétique, produire des formules, programmes de calcul, problèmes et équations.
+   L'accueil est regroupé par chapitre.
+2. **Phase 0** : registre par domaine, stockage versionné, calcul exact en fractions.
+3. **Phase 2, second lot** : fractions, démontrer / réfuter.
+4. **Phase 1** : fiches méthode, indices avec demi-point, bilan de cours adapté aux
+   erreurs, Mes erreurs, tableau de bord, export / import, PWA.
+5. Phase 4 (automatismes, chronomètre activable) → Phase 3 → Phase 5 → Phase 6.
+
+Chaque étape peut être publiée seule : le site reste utilisable entre deux étapes.

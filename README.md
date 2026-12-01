@@ -1,8 +1,10 @@
 # Maths 5e : puissances et calcul littéral
 
-Exercices générés au hasard pour s'entraîner (programme de 5e) : carrés et
-cubes, substitution, somme ou produit, vrai ou faux, développer et factoriser,
-réduire, équations, motifs évolutifs. Trois niveaux (vert, orange, rouge),
+Exercices générés au hasard pour s'entraîner en autonomie (programme de 5e
+2026-2027). 14 thèmes en 4 chapitres : Opérations (priorités, multiples et
+diviseurs), Nombres relatifs, Puissances (carrés et cubes), Calcul littéral
+(formules, programmes de calcul, substitution, somme ou produit, vrai ou faux,
+développer et factoriser, réduire, équations, problèmes, motifs évolutifs). Trois niveaux (vert, orange, rouge),
 séries de 10 questions, correction détaillée, meilleur score gardé dans le
 navigateur. Site 100 % statique : Astro + TypeScript, sans backend.
 
@@ -46,5 +48,6 @@ on peut l'ouvrir directement dans le navigateur, sans serveur.
 - `src/lib/parser.ts` : parseur maison (x ou n, degré ≤ 2, décimaux, multiplication implicite, puissances)
 - `src/lib/forme.ts` : vérification de forme (réduite, développée, factorisée)
 - `src/lib/generators/` : un générateur par thème, `generate(niveau)` → `{ enonce, reponseAttendue, verifier, correction }`
+- `docs/` : historique du projet et plan d'évolution
 - `src/scripts/app.ts` : interface (thème, niveau, exercices)
 - `scripts/inline.mjs` : intègre le JS dans `index.html` après le build

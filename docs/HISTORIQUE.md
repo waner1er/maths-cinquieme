@@ -1,0 +1,206 @@
+# Historique du projet : ce qui a été fait
+
+État au 1er décembre 2026 (lot 2 inclus). Site en ligne : <https://waner1er.github.io/maths-cinquieme/>
+Dépôt : <https://github.com/waner1er/maths-cinquieme>
+
+## Objectif de départ
+
+Une petite application 100 % statique pour qu'une élève de 5e s'entraîne seule sur
+deux chapitres du nouveau programme (rentrée 2026) : **les puissances** et **le calcul
+littéral**. Exercices générés au hasard, trois niveaux de difficulté, correction
+détaillée, sans compte ni serveur.
+
+## Pile technique
+
+| Élément | Choix |
+|---|---|
+| Générateur de site | Astro 7.4.13, sortie statique |
+| Langage | TypeScript, sans framework UI (DOM natif) |
+| Tests | Vitest 5.1.2 |
+| Typage | TypeScript 7.0.2 (`npm run typecheck`) |
+| Hébergement | GitHub Pages (déploiement automatique), compatible FTP (o2switch) |
+| Dépendances externes à l'exécution | aucune |
+
+## Architecture
+
+```
+src/
+  pages/index.astro          la page unique
+  scripts/app.ts             interface : thèmes, niveaux, exercices, score
+  styles/global.css          styles (mobile d'abord, couleur du niveau en accent)
+  lib/
+    parser.ts                parseur d'expressions maison
+    forme.ts                 vérification de forme (réduite, développée, factorisée…)
+    format.ts                écriture française des nombres et des expressions
+    outils.ts                hasard + vérificateurs réutilisables
+    types.ts                 Niveau, Question, Verdict, Generateur, Theme
+    serie.ts                 série de 10 questions sans doublon
+    themes.ts                registre des 8 thèmes
+    generators/              un fichier par thème
+tests/
+  parser.test.ts             parseur et formes
+  generators.test.ts         générateurs (tirages massifs)
+scripts/inline.mjs           post-build : JS intégré dans le HTML
+.github/workflows/deploy.yml tests + build + publication GitHub Pages
+```
+
+**Une seule page HTML.** L'accueil, le choix du niveau et l'exercice sont trois vues
+de la même page, pilotées par l'ancre de l'URL :
+
+- `#` : grille des thèmes
+- `#reduire` : choix du niveau pour un thème
+- `#reduire/rouge` : série de 10 questions
+
+Après `astro build`, `scripts/inline.mjs` met le JavaScript directement dans
+`dist/index.html` (le CSS l'est déjà par Astro). Le résultat est **un fichier unique
+d'environ 44 Ko** qui fonctionne :
+
+- dans n'importe quel sous-dossier d'un hébergement FTP, sans configuration ;
+- sur GitHub Pages (sous-chemin `/maths-cinquieme/`) ;
+- ouvert directement depuis le disque (`file://`), d'où la copie à la racine du projet.
+
+## Fonctionnalités
+
+### Les 8 thèmes
+
+| # | Thème | Vert (facile) | Orange (moyen) | Rouge (difficile) |
+|---|---|---|---|---|
+| 1 | Carrés et cubes | a² (0 à 12), 10³, écrire un carré sous forme a² | priorités avec puissances, (a + b)², écrire un cube | pièges k × a², a² + b², décimaux 0,5³, (−a)² |
+| 2 | Substitution | ax + b, x² + b | ax² + b, k(x + b), x négatif | ax² + bx + c, x décimal, piège 2x² |
+| 3 | Somme ou produit ? | 3(x + 2), 3x + 2, x + 5 | x² + 1, (x + a)(x + b), x(x + a) | a(x + b) + c, ax², parenthèses avec additions |
+| 4 | Vrai ou faux | 2(x + 3) = 2x + 3, x + x = x² | k(x − b), 3x × 2x, x² = 2x | (x + 1)² = x² + 1, (3x)² = 3x², décimaux, signe − devant parenthèse |
+| 5 | Développer / factoriser | k(x ± b) dans les deux sens | k(ax + b), k négatif, facteur commun non évident | décimaux, x(x + b), kx(ax + b), double développement |
+| 6 | Réduire | ax + bx, ax − bx | termes en x et nombres mélangés, résultat négatif | décimaux, termes en x², termes qui s'annulent |
+| 7 | Équations | x + b = c, ax = c | solutions négatives, a négatif | décimaux, b + x = c, c = ax |
+| 8 | Motifs évolutifs | nombre de carrés à l'étape 4 à 6 | étape 10, 20, 50 ou formule en n | motifs en n² et n² + n, étape 100 ou 200 |
+
+Les motifs sont dessinés en SVG à partir de 8 modèles (double rangée, équerre, croix,
+T, ligne et tour, carré, rectangle, cadre). Les étapes 1 à 3 sont affichées.
+
+### Correction des réponses
+
+**Parseur maison** (`src/lib/parser.ts`), sans bibliothèque :
+
+- nombres entiers et décimaux, avec virgule ou point ;
+- `+`, `−` (et `-`, `–`), `×`, `*`, `·`, `/`, `÷` ;
+- multiplication implicite : `3x`, `2(x+1)`, `x(x+3)`, `(x+1)(x+2)` ;
+- puissances : `x²`, `x³`, `x^2`, `2^(3)` ;
+- variable `x` ou `n` ; en mode numérique, `x` est lu comme un signe ×
+  (« 2x3 » = 6) ;
+- `−3²` vaut −9 et `(−3)²` vaut 9, comme le veut la convention.
+
+L'expression est ramenée à ses coefficients (a·x² + b·x + c), ce qui permet de
+reconnaître toute écriture équivalente (`6 + 3x` = `3x + 6`). Les saisies illisibles
+donnent un message précis (« Il manque une parenthèse fermante », etc.).
+
+**Vérification de forme** (`src/lib/forme.ts`) :
+
+| Exercice | Accepté | Message si la valeur est juste mais pas la forme |
+|---|---|---|
+| Substitution, motifs (formule) | toute expression équivalente | aucun |
+| Réduire | une somme de termes simples, un seul par degré | « Juste, mais pas encore réduite » |
+| Développer | sans parenthèses et réduite | « pas encore développée » / « pas encore réduite » |
+| Factoriser | un produit k(…) | « pas encore factorisée » |
+| Factoriser, cas incomplet | — | « on peut encore factoriser » (3(2x + 4), 3(x² + 2x)) |
+| Écrire sous forme de puissance | a² ou a³ | « écris-le comme une puissance » |
+
+Une réponse « presque juste » ou illisible **ne fait pas perdre de point** : l'élève
+peut corriger. Seule une réponse fausse compte comme une erreur et affiche la
+correction étape par étape.
+
+### Interface
+
+- Accueil : grille des 8 thèmes avec, pour chacun, le meilleur score par niveau.
+- Choix du niveau : trois gros boutons vert, orange, rouge.
+- Exercice : une question à la fois, barre de progression, score en cours.
+- Saisie : validation avec Entrée, mini-clavier à l'écran (x ou n, ², ³ pour les
+  puissances, parenthèses, ×, −, virgule, effacer).
+- Réponses par boutons pour « Somme ou produit ? » et « Vrai ou faux ».
+- Retour immédiat : vert si juste, sinon la bonne réponse et la correction détaillée.
+- Fin de série : score sur 10, message, meilleur score ou « Nouveau record ! »,
+  boutons Rejouer, Changer de niveau, Autre thème.
+- Mobile d'abord, gros caractères, mode sombre automatique, sans emojis.
+- Meilleurs scores dans `localStorage` (clé `maths5e:record:<thème>:<niveau>`),
+  lecture et écriture protégées par try/catch.
+
+### Qualité des questions
+
+- Pas de question en double dans une série (clé = consigne + expression + figure).
+- Coefficients 0, 1 et −1 évités, sauf quand c'est voulu (termes qui s'annulent).
+- Solutions d'équation jamais nulles.
+
+## Tests et vérifications
+
+- **85 tests Vitest**, tous au vert :
+  - parseur : nombres, priorités, signes, multiplication implicite, puissances,
+    14 saisies invalides refusées ;
+  - formes réduite, développée, factorisée, puissance ;
+  - pour chaque thème et chaque niveau, 400 tirages : la réponse attendue est
+    acceptée, une réponse fausse refusée, aucun « NaN » ni « undefined » dans les textes ;
+  - séries de 10 questions toujours distinctes ;
+  - le type « somme / produit » annoncé correspond à l'analyse du parseur ;
+  - le nombre de carrés de chaque motif correspond à sa formule.
+- Typage TypeScript sans erreur.
+- Test réel dans Chrome (headless), en `file://` et sur le site en ligne, à 390 px de
+  large : navigation, réponse fausse avec correction, réponse « presque », série
+  complète, enregistrement du record, aucune erreur JavaScript.
+
+## Déploiement
+
+- Chaque push sur `main` lance `.github/workflows/deploy.yml` : `npm ci`, tests,
+  build, publication sur GitHub Pages (actions checkout v7, setup-node v7,
+  upload-pages-artifact v5, deploy-pages v5, Node 24).
+- GitHub Pages est activé en mode « GitHub Actions ».
+- Pour le FTP : déposer `dist/index.html` seul.
+
+## Historique Git
+
+| Commit | Contenu |
+|---|---|
+| `be873bd` | Première version complète |
+| `1ac3751` | Retrait d'un fichier de cache d'outil commité par erreur (`.impeccable/`) |
+| `f7c11f1` | Mise à jour des actions GitHub (fin de Node 20) |
+| `61bb0e5` | Bloc de retour : bordure complète au lieu d'une barre latérale |
+
+Tous les commits sont au nom de waner1er.
+
+## Lot 2 (1er décembre 2026) : vers tout « Nombres et calculs »
+
+Six thèmes ajoutés d'après le programme 2026-2027 (14 thèmes au total) :
+
+| Thème | Vert | Orange | Rouge |
+|---|---|---|---|
+| Priorités opératoires | a + b × c, (a + b) × c | divisions, parenthèses, division par 0,5 ou 1,5 | pièges de gauche à droite (a − b + c, a ÷ b × c), crochets, division par 0,04 |
+| Multiples et diviseurs | divisibilité par 3, un diviseur, premier multiple, nombre premier ≤ 30 | divisibilité par 9, nombre de diviseurs, décomposition simple | décomposition jusqu'à 300, chiffre manquant, grands multiples |
+| Nombres relatifs | opposé, distance à zéro, comparer, additionner | soustraire, enchaîner, le plus petit de 4 nombres | décimaux, piège −2,2 et −2,25, parenthèses |
+| Produire une formule | double, triple, carré, successeur, périmètre du carré | « double augmenté de », triple d'une somme, aire et périmètre de rectangles | trois entiers consécutifs, carré du successeur, rectangle de côté x + b, problème de prix |
+| Programmes de calcul | appliquer à un entier | écrire en fonction de x, nombre négatif, remonter le programme | carré dans le programme, remonter vers un négatif ou un décimal |
+| Problèmes et équations | résoudre un petit problème | choisir l'équation qui traduit le problème, ou la résoudre | décimaux, températures négatives |
+
+Autres changements :
+
+- L'accueil est **regroupé par chapitre** (Opérations, Nombres relatifs, Puissances,
+  Calcul littéral). Les adresses et les records existants sont inchangés.
+- Questions à choix : après une erreur, la bonne réponse est aussi surlignée en vert.
+- Les figures de rectangles et de carrés sont générées en SVG.
+- La décomposition en facteurs premiers accepte 2 × 2 × 3, 2² × 3 ou 2x2x3 ; un
+  facteur non premier donne « Juste, mais 4 n'est pas premier ».
+- Le clavier à l'écran propose ³ aussi pour les multiples et diviseurs.
+- 126 tests (41 de plus), testés dans Chrome à 390 px ; fichier final : 69 Ko.
+
+## Écarts assumés par rapport à la demande initiale
+
+- **Une page au lieu de plusieurs** : nécessaire pour avoir un fichier unique, sans
+  chemin à configurer.
+- **Développer** : l'expression de départ recopiée n'est pas acceptée ; la réponse
+  doit être sans parenthèses et réduite.
+
+## Limites connues
+
+- Les meilleurs scores restent **sur l'appareil et le navigateur** utilisés ;
+  effacer les données du site les supprime.
+- Le parseur calcule en nombres à virgule (avec une tolérance) : il ne gère pas les
+  fractions de façon exacte.
+- Pas d'indice avant la correction, pas de rappel de cours : l'élève voit la méthode
+  seulement après une erreur.
+- `./index.html` à la racine n'est à jour qu'après `npm run build`.

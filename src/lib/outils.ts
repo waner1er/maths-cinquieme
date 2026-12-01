@@ -2,7 +2,7 @@
 import { analyser, versPoly, egaux, degre, ErreurSaisie, type Noeud, type Poly } from './parser';
 import { estReduite, estDeveloppee, factorisation } from './forme';
 import { arrondi, nb } from './format';
-import type { Verdict } from './types';
+import type { Question, Verdict } from './types';
 
 // ---------- Hasard ----------
 
@@ -111,3 +111,33 @@ export function verifChoix(attendu: string) {
 }
 
 export { nb };
+
+// ---------- Fabriques de questions ----------
+
+
+/** Question à réponse numérique (tout calcul donnant la bonne valeur est accepté). */
+export function questionNombre(enonce: string, expression: string | undefined, valeur: number, correction: string[], extra: Partial<Question> = {}): Question {
+  return {
+    enonce,
+    expression,
+    reponseAttendue: nb(valeur),
+    verifier: verifNombre(valeur),
+    correction,
+    variable: null,
+    ...extra,
+  };
+}
+
+/** Question à choix (boutons). */
+export function questionChoix(enonce: string, expression: string | undefined, choix: string[], attendu: string, correction: string[], extra: Partial<Question> = {}): Question {
+  return { enonce, expression, reponseAttendue: attendu, verifier: verifChoix(attendu), correction, choix, ...extra };
+}
+
+export function melanger<T>(t: readonly T[]): T[] {
+  const r = [...t];
+  for (let i = r.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [r[i], r[j]] = [r[j], r[i]];
+  }
+  return r;
+}

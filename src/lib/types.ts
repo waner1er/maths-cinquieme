@@ -43,8 +43,12 @@ export interface Generateur {
   generate(niveau: Niveau): Question;
 }
 
+export const CHAPITRES = ['Opérations', 'Nombres relatifs', 'Puissances', 'Calcul littéral'] as const;
+export type Chapitre = (typeof CHAPITRES)[number];
+
 export interface Theme {
   id: string;
+  chapitre: Chapitre;
   titre: string;
   resume: string;
   generateur: Generateur;

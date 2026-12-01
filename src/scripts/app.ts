@@ -5,7 +5,7 @@
  *   #theme/niveau    → série de 10 questions
  */
 import { THEMES, theme as trouverTheme } from '../lib/themes';
-import { NIVEAUX, type Niveau, type Question, type Theme } from '../lib/types';
+import { CHAPITRES, NIVEAUX, type Niveau, type Question, type Theme } from '../lib/types';
 import { creerSerie, TAILLE_SERIE } from '../lib/serie';
 
 const app = document.getElementById('app')!;
@@ -58,19 +58,25 @@ const nomNiveau = (n: Niveau) => NIVEAUX.find((x) => x.id === n)!.nom;
 
 function vueAccueil() {
   niveauCourant(null);
-  const grille = el('div', { class: 'grille' });
-  THEMES.forEach((t, i) => {
-    const records = el('span', { class: 'records' });
-    for (const n of NIVEAUX) {
-      const r = lireRecord(t.id, n.id);
-      records.append(el('span', { class: `pastille ${n.id}`, title: `${n.nom} : ${r === null ? 'pas encore joué' : `meilleur score ${r}/10`}` }, r === null ? '–' : String(r)));
+  const blocs: Node[] = [el('h1', {}, 'Choisis un thème')];
+  let numero = 0;
+  for (const chapitre of CHAPITRES) {
+    const grille = el('div', { class: 'grille' });
+    for (const t of THEMES.filter((x) => x.chapitre === chapitre)) {
+      numero++;
+      const records = el('span', { class: 'records' });
+      for (const n of NIVEAUX) {
+        const r = lireRecord(t.id, n.id);
+        records.append(el('span', { class: `pastille ${n.id}`, title: `${n.nom} : ${r === null ? 'pas encore joué' : `meilleur score ${r}/10`}` }, r === null ? '–' : String(r)));
+      }
+      grille.append(
+        el('a', { class: 'theme', href: `#${t.id}` }, el('span', { class: 'numero' }, String(numero)), el('span', { class: 'titre' }, t.titre), el('span', { class: 'resume' }, t.resume), records),
+      );
     }
-    grille.append(
-      el('a', { class: 'theme', href: `#${t.id}` }, el('span', { class: 'numero' }, String(i + 1)), el('span', { class: 'titre' }, t.titre), el('span', { class: 'resume' }, t.resume), records),
-    );
-  });
-  app.replaceChildren(el('h1', {}, 'Choisis un thème'), grille);
-  document.title = 'Maths 5e : puissances et calcul littéral';
+    blocs.push(el('section', { class: 'chapitre' }, el('h2', {}, chapitre), grille));
+  }
+  app.replaceChildren(...blocs);
+  document.title = 'Maths 5e : s’entraîner en autonomie';
 }
 
 // ---------- Vue 2 : niveaux ----------
@@ -161,11 +167,12 @@ function vueSerie(t: Theme, niveau: Niveau) {
           if (termine) return;
           const juste = q.verifier(c).statut === 'juste';
           b.classList.add(juste ? 'ok' : 'ko');
+          if (!juste) boutons.find((x) => x.textContent === q.reponseAttendue)?.classList.add('ok');
           conclure(juste, () => boutons.forEach((x) => (x.disabled = true)));
         });
         return b;
       });
-      blocs.push(el('div', { class: 'choix-liste' }, ...boutons));
+      blocs.push(el('div', { class: q.choix.length > 2 ? 'choix-liste long' : 'choix-liste' }, ...boutons));
       zone.replaceChildren(...blocs, retour, suivant);
       boutons[0].focus();
       return;
@@ -212,7 +219,7 @@ function vueSerie(t: Theme, niveau: Niveau) {
     const touches: [string, string][] = [];
     if (q.variable) touches.push([q.variable, q.variable]);
     touches.push(['²', '²']);
-    if (t.id === 'carres') touches.push(['³', '³']);
+    if (t.id === 'carres' || t.id === 'arithmetique') touches.push(['³', '³']);
     touches.push(['(', '('], [')', ')'], ['×', '×'], ['−', '-']);
     if (!q.variable) touches.push([',', ',']);
     const clavier = el('div', { class: 'clavier', 'aria-label': 'Clavier' });
