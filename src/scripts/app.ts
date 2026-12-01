@@ -4,6 +4,7 @@
  *   #theme           → choix du niveau
  *   #theme/niveau    → série de 10 questions
  *   #theme/niveau/notion → courte série ciblée sur une notion du thème (« M'entraîner sur ce point »)
+ *   #mes-erreurs     → série de révision des notions dues aujourd'hui (« Mes erreurs »)
  * Niveaux : decouverte, vert, orange, rouge, defi (voir lib/types.ts).
  */
 import { THEMES, theme as trouverTheme, themeDeNotion, voisins } from '../lib/themes';
@@ -15,6 +16,8 @@ import { fiche, exempleFiche, bilanSerie } from '../lib/cours';
 import { reconnaitrePiege } from '../lib/pieges';
 import { ScoreSerie, ecrireScore, POINT } from '../lib/score';
 import { typo } from '../lib/format';
+import { ADRESSE_REVISION, connues, creerSerieRevision, palierRevision } from '../lib/mes-erreurs';
+import { ecartJours, jour, type Changement, type Revision } from '../lib/revisions';
 
 const app = document.getElementById('app')!;
 
@@ -151,6 +154,8 @@ function ouvrirFiches(ids: string[], options: { eviter?: Question; intro?: strin
 function vueAccueil() {
   niveauCourant(null);
   const blocs: Node[] = [el('h1', {}, 'Choisis un thème')];
+  const carte = carteMesErreurs();
+  if (carte) blocs.push(carte);
   let numero = 0;
   for (const chapitre of CHAPITRES) {
     const grille = el('div', { class: 'grille' });
@@ -170,6 +175,69 @@ function vueAccueil() {
   app.replaceChildren(...blocs);
   empilerFractions(app);
   document.title = 'Maths 5e : s’entraîner en autonomie';
+}
+
+// ---------- « Mes erreurs » (répétition espacée, voir lib/revisions.ts) ----------
+
+/** Notions de la liste (connues de l'application), à revoir aujourd'hui ou plus tard. */
+const listeMesErreurs = () => connues(Object.values(stockage.suivi));
+const dueAujourdhui = () => connues(stockage.aRevoir());
+const titreNotion = (notion: string) => fiche(notion)?.titre ?? notion;
+
+/** « aujourd'hui », « demain », « dans 3 jours ». */
+function quand(echeance: string): string {
+  const n = ecartJours(jour(new Date()), echeance);
+  return n <= 0 ? 'aujourd’hui' : n === 1 ? 'demain' : `dans ${n} jours`;
+}
+
+const notions = (n: number) => (n > 1 ? `${n} notions` : '1 notion');
+
+/** Carte de l'accueil : nombre de notions à revoir aujourd'hui (rien si la liste est vide). */
+function carteMesErreurs(): HTMLElement | null {
+  const liste = listeMesErreurs();
+  if (!liste.length) return null;
+  const n = dueAujourdhui().length;
+  const prochaine = liste.map((r) => r.echeance).sort()[0];
+  return el(
+    'a',
+    { class: `mes-erreurs${n ? ' a-faire' : ''}`, href: `#${ADRESSE_REVISION}` },
+    el('span', { class: 'titre' }, 'Mes erreurs'),
+    el('span', { class: 'resume' }, n ? `${notions(n)} à revoir aujourd’hui, avec d’autres nombres.` : `Rien à revoir aujourd’hui. Prochaine révision : ${quand(prochaine)}.`),
+    el('span', { class: 'compte', 'aria-hidden': 'true' }, String(n)),
+  );
+}
+
+/** Liste des notions à revoir, avec leur échéance. */
+function listeRevisions(liste: readonly Revision[]): HTMLElement {
+  return el(
+    'ul',
+    { class: 'liste-revisions' },
+    ...[...liste]
+      .sort((a, b) => (a.echeance < b.echeance ? -1 : a.echeance > b.echeance ? 1 : 0))
+      .map((r) => el('li', {}, el('span', { class: 'notion' }, titreNotion(r.notion)), el('span', { class: 'quand' }, `${nomNiveau(palierRevision(r))} · ${quand(r.echeance)}`))),
+  );
+}
+
+/** #mes-erreurs : la série de révision, ou la liste si rien n'est dû aujourd'hui. */
+function vueMesErreurs() {
+  const dues = dueAujourdhui();
+  const items = dues.length ? creerSerieRevision(dues) : [];
+  if (items.length) return vueRevision(items);
+  niveauCourant(null);
+  document.title = 'Mes erreurs – Maths 5e';
+  const liste = listeMesErreurs();
+  app.replaceChildren(
+    el('a', { class: 'retour', href: '#' }, '‹ Thèmes'),
+    el('h1', {}, 'Mes erreurs'),
+    el(
+      'section',
+      { class: 'carte suivi-revision' },
+      ...(liste.length
+        ? [el('p', {}, 'Rien à revoir aujourd’hui. Voici quand reviendront les notions de ta liste :'), listeRevisions(liste)]
+        : [el('p', {}, 'Ta liste est vide. Quand tu rates une question, sa notion y est ajoutée : tu la revois le lendemain avec d’autres nombres, puis 3 jours et 7 jours plus tard si tu réussis.')]),
+      el('a', { class: 'bouton principal', href: '#' }, 'Choisir un thème'),
+    ),
+  );
 }
 
 // ---------- Vue 2 : niveaux ----------
@@ -238,28 +306,73 @@ function lienSerie(href: string, classe: string, texte: string): HTMLAnchorEleme
 /** Adresse de la série ciblée sur une notion, au palier donné (dans le thème qui la travaille). */
 const adresseCiblee = (notion: string, niveau: Niveau) => `#${themeDeNotion(notion)!.id}/${niveau}/${notion}`;
 
+/** Une question d'une série, avec le thème et le palier d'où elle vient. */
+interface ItemSerie {
+  q: Question;
+  theme: Theme;
+  niveau: Niveau;
+}
+
+interface ConfigSerie {
+  items: ItemSerie[];
+  /** Lien de retour, en haut à gauche. */
+  retour: { href: string; texte: string };
+  titre: string;
+  /** Ligne sous le titre (série ciblée). */
+  sousTitre?: Node;
+  /** Révision : la couleur et le badge suivent le palier de chaque question. */
+  palierParQuestion?: boolean;
+  /** Écran de fin : `zone` reçoit le score et le bilan. */
+  terminer(points: ScoreSerie, zone: HTMLElement): void;
+}
+
 /**
- * Série de questions. `cible` : notion d'une courte série ciblée (5 questions),
- * qui ne compte pas pour les records.
+ * Série de questions d'un thème. `cible` : notion d'une courte série ciblée
+ * (5 questions), qui ne compte pas pour les records.
  */
 function vueSerie(t: Theme, niveau: Niveau, cible?: string) {
   niveauCourant(niveau);
   const ficheCible = cible ? fiche(cible) : undefined;
   document.title = ficheCible ? `${ficheCible.titre} (${nomNiveau(niveau)}) – Maths 5e` : `${t.titre} (${nomNiveau(niveau)}) – Maths 5e`;
   const serie = cible ? creerSerieCiblee(t.generateur, niveau, cible) : creerSerie(t.generateur, niveau);
-  const taille = serie.length;
+  jouerSerie({
+    items: serie.map((q) => ({ q, theme: t, niveau })),
+    retour: { href: `#${t.id}`, texte: '‹ Niveaux' },
+    titre: t.titre,
+    ...(ficheCible ? { sousTitre: el('p', { class: 'cible' }, el('strong', {}, 'Entraînement ciblé : '), ficheCible.titre) } : {}),
+    terminer: (points, zone) => finSerie(t, niveau, cible, points, serie.length, zone),
+  });
+}
+
+/** Série de révision « Mes erreurs » : notions dues aujourd'hui, paliers mêlés. */
+function vueRevision(items: ItemSerie[]) {
+  niveauCourant(items[0].niveau);
+  document.title = 'Mes erreurs – Maths 5e';
+  jouerSerie({
+    items,
+    retour: { href: '#', texte: '‹ Thèmes' },
+    titre: 'Mes erreurs',
+    sousTitre: el('p', { class: 'cible' }, el('strong', {}, 'Révision : '), `${notions(new Set(items.map((i) => i.q.notion)).size)}, avec d’autres nombres`),
+    palierParQuestion: true,
+    terminer: (points, zone) => finRevision(items, points, zone),
+  });
+}
+
+/** Déroulé d'une série : une question à la fois, puis l'écran de fin. */
+function jouerSerie(cfg: ConfigSerie) {
+  const items = cfg.items;
+  const taille = items.length;
   let index = 0;
   const points = new ScoreSerie();
-  // Le Défi se joue sans aide : ni indice, ni fiche pendant la série.
-  const avecAides = niveau !== 'defi';
 
   const barre = el('div', { class: 'barre' }, el('div', { class: 'remplissage' }));
   const compteur = el('span', { class: 'compteur' });
   const zone = el('section', { class: 'question carte' });
+  const badge = el('span', { class: 'badge' }, nomNiveau(items[0].niveau));
   app.replaceChildren(
-    el('div', { class: 'haut' }, el('a', { class: 'retour', href: `#${t.id}` }, '‹ Niveaux'), el('span', { class: 'badge' }, nomNiveau(niveau))),
-    el('h1', { class: 'petit' }, t.titre),
-    ...(ficheCible ? [el('p', { class: 'cible' }, el('strong', {}, 'Entraînement ciblé : '), ficheCible.titre)] : []),
+    el('div', { class: 'haut' }, el('a', { class: 'retour', href: cfg.retour.href }, cfg.retour.texte), badge),
+    el('h1', { class: 'petit' }, cfg.titre),
+    ...(cfg.sousTitre ? [cfg.sousTitre] : []),
     el('div', { class: 'progression' }, barre, compteur),
     zone,
   );
@@ -272,12 +385,19 @@ function vueSerie(t: Theme, niveau: Niveau, cible?: string) {
     barre.setAttribute('aria-valuemax', String(taille));
   }
 
-  function afficher(q: Question) {
+  function afficher(item: ItemSerie) {
+    const { q, niveau, theme: t } = item;
+    // Le Défi se joue sans aide : ni indice, ni fiche pendant la série.
+    const avecAides = niveau !== 'defi';
+    if (cfg.palierParQuestion) {
+      niveauCourant(niveau);
+      badge.textContent = nomNiveau(niveau);
+    }
     majProgression();
     const retour = el('div', { class: 'retour-reponse', role: 'status' });
     const blocs: Node[] = [];
     if (q.exemple) blocs.push(blocExemple(q.exemple), el('p', { class: 'a-toi' }, 'À toi !'));
-    const origine = q.origine ? trouverTheme(q.origine) : undefined;
+    const origine = q.origine ? trouverTheme(q.origine) : cfg.palierParQuestion ? t : undefined;
     if (origine) blocs.push(el('p', { class: 'origine' }, `Question de : ${origine.titre}`));
     blocs.push(el('p', { class: 'enonce', html: q.enonce }));
     if (q.expression) blocs.push(el('p', { class: 'expression' }, q.expression));
@@ -322,7 +442,7 @@ function vueSerie(t: Theme, niveau: Niveau, cible?: string) {
     const suivant = el('button', { class: 'bouton principal suivant', type: 'button', hidden: '' }, index === taille - 1 ? 'Voir mon score' : 'Question suivante');
     suivant.addEventListener('click', () => {
       index++;
-      if (index < serie.length) afficher(serie[index]);
+      if (index < taille) afficher(items[index]);
       else fin();
     });
 
@@ -332,7 +452,7 @@ function vueSerie(t: Theme, niveau: Niveau, cible?: string) {
       majIndice();
       // Erreur typique reconnue : son message passe en tête de la correction.
       const piege: Piege | undefined = juste ? undefined : reconnaitrePiege(q, saisie);
-      const gagnes = points.repondre(q, juste, demandes, t.id, piege);
+      const gagnes = points.repondre(q, juste, demandes, t.id, piege, niveau);
       if (juste) {
         retour.className = 'retour-reponse juste';
         retour.replaceChildren(el('strong', {}, gagnes < POINT ? 'C’est juste ! Avec un indice, tu gagnes un demi-point.' : 'Bravo, c’est juste !'));
@@ -453,91 +573,172 @@ function vueSerie(t: Theme, niveau: Niveau, cible?: string) {
     index = taille;
     majProgression();
     compteur.textContent = 'Série terminée';
-    const { score, erreurs, aides, pieges, detail } = points;
-    const record = stockage.enregistrerSerie({ theme: t.id, niveau, score, total: taille, erreurs, aides, pieges, ...(cible ? { cible } : {}) });
-    const meilleur = lireRecord(t.id, niveau);
-    const taux = score / taille;
-    const message = taux === 1 ? 'Parfait !' : taux >= 0.8 ? 'Très bien !' : taux >= 0.5 ? 'Bien, continue comme ça.' : 'Courage, rejoue pour progresser.';
-    const rejouer = el('button', { class: 'bouton principal', type: 'button' }, cible ? 'Encore 5 questions' : 'Rejouer');
-    rejouer.addEventListener('click', () => vueSerie(t, niveau, cible));
-    const blocs: Node[] = [
-      el('p', { class: 'score' }, `${ecrireScore(score)} / ${taille}`),
-      el('p', { class: 'message' }, message),
-      el('p', { class: 'meilleur' }, cible ? '' : record && score > 0 ? 'Nouveau record !' : meilleur !== null ? `Meilleur score : ${ecrireScore(meilleur)} / ${taille}` : ''),
-      ...(aides.length ? [el('p', { class: 'detail-score' }, aides.length > 1 ? `Dont ${aides.length} réponses justes après un indice (un demi-point chacune).` : 'Dont une réponse juste après un indice (un demi-point).')] : []),
-    ];
-    // Suggestion de palier (séries complètes seulement). Le bilan ci-dessous
-    // remplace l'ancien bouton « Revoir la méthode ».
-    const conseil = cible ? null : suggestion(stockage.profil.historique, t.id, niveau);
-    const aRevoir = bilanSerie(detail);
-    let premierLien: HTMLElement | null = null;
-    if (conseil && !(conseil.type === 'monter' && !erreurs.length)) {
-      const liens: HTMLElement[] = conseil.paliers.map((p) => el('a', { class: `bouton palier ${p}`, href: `#${t.id}/${p}` }, `Palier ${nomNiveau(p)}`));
-      premierLien = liens[0] ?? null;
-      blocs.push(el('div', { class: `conseil ${conseil.type}`, role: 'status' }, el('p', {}, conseil.message), ...(liens.length ? [el('div', { class: 'liens-conseil' }, ...liens)] : [])));
-    }
-    if (aRevoir.length) blocs.push(blocBilan(aRevoir));
-    else if (!erreurs.length) {
-      const plusLoin = blocPlusLoin();
-      premierLien ??= plusLoin.querySelector('a');
-      blocs.push(plusLoin);
-    }
-    const actions: HTMLElement[] = [rejouer];
-    // (tout juste : « Série complète » est déjà proposée dans « Pour aller plus loin »)
-    if (cible && erreurs.length) actions.push(el('a', { class: 'bouton', href: `#${t.id}/${niveau}` }, 'Série complète'));
-    actions.push(el('a', { class: 'bouton', href: `#${t.id}` }, 'Changer de niveau'), el('a', { class: 'bouton', href: '#' }, 'Autre thème'));
-    blocs.push(el('div', { class: 'actions' }, ...actions));
-    zone.replaceChildren(...blocs);
+    cfg.terminer(points, zone);
     empilerFractions(zone);
-    (premierLien ?? rejouer).focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }
 
-  /** Bilan de cours : pour chaque notion ratée, la règle, le piège reconnu, un exemple résolu et un entraînement ciblé. */
-  function blocBilan(points: ReturnType<typeof bilanSerie>): HTMLElement {
-    const articles = points.map((pt) => {
-      const f = pt.fiche;
-      const nb = pt.erreurs > 1 ? `${pt.erreurs} erreurs` : '1 erreur';
-      return el(
-        'article',
-        { class: 'point-bilan' },
-        el('h3', {}, f.titre, ' ', el('span', { class: 'nb-erreurs' }, `(${nb})`)),
-        ...(pt.piege ? [el('p', { class: 'piege' }, el('span', { class: 'piege-titre' }, 'Le piège'), pt.piege.message)] : []),
-        el('p', { class: 'regle' }, f.regle),
-        blocExemple(exempleFiche(f, pt.questions)),
-        lienSerie(adresseCiblee(f.id, niveau), 'bouton principal entrainer', 'M’entraîner sur ce point'),
-      );
-    });
-    return el(
-      'section',
-      { class: 'bilan', 'aria-labelledby': 'titre-bilan' },
-      el('h2', { id: 'titre-bilan' }, 'Ce que tu dois revoir'),
-      ...(points.length > 1 ? [el('p', { class: 'intro' }, 'De la notion la plus ratée à la moins ratée.')] : []),
-      ...articles,
+  afficher(items[0]);
+}
+
+
+/** Message sous le score. */
+function messageScore(taux: number): string {
+  return taux === 1 ? 'Parfait !' : taux >= 0.8 ? 'Très bien !' : taux >= 0.5 ? 'Bien, continue comme ça.' : 'Courage, rejoue pour progresser.';
+}
+
+/** Lignes de score communes aux deux écrans de fin. */
+function blocsScore(points: ScoreSerie, taille: number): Node[] {
+  const { score, aides } = points;
+  return [
+    el('p', { class: 'score' }, `${ecrireScore(score)} / ${taille}`),
+    el('p', { class: 'message' }, messageScore(score / taille)),
+    ...(aides.length ? [el('p', { class: 'detail-score' }, aides.length > 1 ? `Dont ${aides.length} réponses justes après un indice (un demi-point chacune).` : 'Dont une réponse juste après un indice (un demi-point).')] : []),
+  ];
+}
+
+/** Notions ajoutées (ou remises) dans « Mes erreurs » par la série qui vient d'être enregistrée. */
+function noteMesErreurs(changements: readonly Changement[]): HTMLElement | null {
+  const ajoutees = changements.filter((c) => c.issue === 'nouvelle' || c.issue === 'ratee').length;
+  if (!ajoutees) return null;
+  return el(
+    'p',
+    { class: 'note-revision' },
+    ajoutees > 1 ? `Ces ${ajoutees} notions vont dans ` : 'Cette notion va dans ',
+    el('a', { href: `#${ADRESSE_REVISION}` }, '« Mes erreurs »'),
+    ajoutees > 1 ? ' : tu les reverras demain, avec d’autres nombres.' : ' : tu la reverras demain, avec d’autres nombres.',
+  );
+}
+
+/** Fin d'une série de thème (complète ou ciblée). */
+function finSerie(t: Theme, niveau: Niveau, cible: string | undefined, points: ScoreSerie, taille: number, zone: HTMLElement) {
+  const { score, erreurs, aides, pieges, detail } = points;
+  const record = stockage.enregistrerSerie({ theme: t.id, niveau, score, total: taille, erreurs, aides, pieges, ...(cible ? { cible } : {}) }, points.resultats);
+  const meilleur = lireRecord(t.id, niveau);
+  const rejouer = el('button', { class: 'bouton principal', type: 'button' }, cible ? 'Encore 5 questions' : 'Rejouer');
+  rejouer.addEventListener('click', () => vueSerie(t, niveau, cible));
+  const [lScore, lMessage, ...lAides] = blocsScore(points, taille);
+  const blocs: Node[] = [lScore, lMessage, el('p', { class: 'meilleur' }, cible ? '' : record && score > 0 ? 'Nouveau record !' : meilleur !== null ? `Meilleur score : ${ecrireScore(meilleur)} / ${taille}` : ''), ...lAides];
+  // Suggestion de palier (séries complètes seulement). Le bilan ci-dessous
+  // remplace l'ancien bouton « Revoir la méthode ».
+  const conseil = cible ? null : suggestion(stockage.profil.historique, t.id, niveau);
+  const aRevoir = bilanSerie(detail);
+  let premierLien: HTMLElement | null = null;
+  if (conseil && !(conseil.type === 'monter' && !erreurs.length)) {
+    const liens: HTMLElement[] = conseil.paliers.map((p) => el('a', { class: `bouton palier ${p}`, href: `#${t.id}/${p}` }, `Palier ${nomNiveau(p)}`));
+    premierLien = liens[0] ?? null;
+    blocs.push(el('div', { class: `conseil ${conseil.type}`, role: 'status' }, el('p', {}, conseil.message), ...(liens.length ? [el('div', { class: 'liens-conseil' }, ...liens)] : [])));
+  }
+  if (aRevoir.length) {
+    const bilan = blocBilan(aRevoir, () => niveau);
+    const note = noteMesErreurs(stockage.derniersChangements);
+    if (note) bilan.append(note);
+    blocs.push(bilan);
+  } else if (!erreurs.length) {
+    const plusLoin = blocPlusLoin(t, niveau, cible);
+    premierLien ??= plusLoin.querySelector('a');
+    blocs.push(plusLoin);
+  }
+  const actions: HTMLElement[] = [rejouer];
+  // (tout juste : « Série complète » est déjà proposée dans « Pour aller plus loin »)
+  if (cible && erreurs.length) actions.push(el('a', { class: 'bouton', href: `#${t.id}/${niveau}` }, 'Série complète'));
+  actions.push(el('a', { class: 'bouton', href: `#${t.id}` }, 'Changer de niveau'), el('a', { class: 'bouton', href: '#' }, 'Autre thème'));
+  blocs.push(el('div', { class: 'actions' }, ...actions));
+  zone.replaceChildren(...blocs);
+  (premierLien ?? rejouer).focus({ preventScroll: true });
+}
+
+/** Fin d'une série de révision : notions sorties de la liste, notions qui restent, bilan de cours. */
+function finRevision(items: readonly ItemSerie[], points: ScoreSerie, zone: HTMLElement) {
+  const { score, erreurs, aides, pieges, detail, resultats } = points;
+  const niveaux = resultats.filter((r) => !r.juste).map((r) => r.niveau);
+  stockage.enregistrerSerie({ theme: ADRESSE_REVISION, niveau: 'revision', score, total: items.length, erreurs, aides, pieges, niveaux, revision: true }, resultats);
+  const changements = stockage.derniersChangements;
+  const blocs: Node[] = blocsScore(points, items.length);
+
+  // Ce que la série a changé dans la liste.
+  const sorties = changements.filter((c) => c.issue === 'sortie');
+  const restent = changements.filter((c) => c.apres);
+  const raison: Record<Changement['issue'], string> = {
+    nouvelle: 'ratée aujourd’hui',
+    ratee: 'ratée aujourd’hui',
+    aidee: 'réussie avec un indice',
+    avancee: 'réussie',
+    sortie: '',
+  };
+  const suivi = el('section', { class: 'suivi-revision', 'aria-labelledby': 'titre-suivi' }, el('h2', { id: 'titre-suivi' }, 'Ta liste « Mes erreurs »'));
+  if (sorties.length) {
+    suivi.append(
+      el('h3', {}, sorties.length > 1 ? `${sorties.length} notions sorties de ta liste` : 'Une notion sortie de ta liste'),
+      el('ul', { class: 'liste-revisions sorties' }, ...sorties.map((c) => el('li', {}, el('span', { class: 'notion' }, titreNotion(c.notion)), el('span', { class: 'quand' }, 'réussie trois fois, à quelques jours d’écart')))),
     );
   }
-
-  /** Tout est juste : proposer d'aller plus loin. */
-  function blocPlusLoin(): HTMLElement {
-    const i = ORDRE_NIVEAUX.indexOf(niveau);
-    const dessus = ORDRE_NIVEAUX[i + 1];
-    let texte: string;
-    let lien: HTMLElement | null;
-    if (cible) {
-      texte = 'Ce point est acquis. Reprends la série complète pour tout mélanger.';
-      lien = el('a', { class: 'bouton principal', href: `#${t.id}/${niveau}` }, 'Série complète');
-    } else if (dessus) {
-      texte = `Tout est juste ! Pour aller plus loin, passe au palier ${nomNiveau(dessus)}.`;
-      lien = el('a', { class: `bouton palier ${dessus}`, href: `#${t.id}/${dessus}` }, `Palier ${nomNiveau(dessus)}`);
-    } else {
-      const autre = voisins(t)[0];
-      texte = autre ? `Tout est juste, même en Défi ! Pour aller plus loin, relève le Défi « ${autre.titre} ».` : 'Tout est juste, même en Défi ! Ce thème est maîtrisé.';
-      lien = autre ? el('a', { class: 'bouton palier defi', href: `#${autre.id}/defi` }, `Défi : ${autre.titre}`) : null;
-    }
-    return el('section', { class: 'plus-loin', role: 'status' }, el('h2', {}, 'Pour aller plus loin'), el('p', {}, texte), ...(lien ? [lien] : []));
+  if (restent.length) {
+    suivi.append(
+      el('h3', {}, 'Encore à revoir'),
+      el('ul', { class: 'liste-revisions' }, ...restent.map((c) => el('li', {}, el('span', { class: 'notion' }, titreNotion(c.notion)), el('span', { class: 'quand' }, `${raison[c.issue]} · à revoir ${quand(c.apres!.echeance)}`)))),
+    );
   }
+  const encore = dueAujourdhui();
+  if (encore.length) suivi.append(el('p', {}, `Il reste ${notions(encore.length)} à revoir aujourd’hui.`));
+  else if (!listeMesErreurs().length) suivi.append(el('p', {}, 'Ta liste est vide : bravo !'));
+  blocs.push(suivi);
 
-  afficher(serie[0]);
+  // Bilan de cours des notions ratées, au palier où chacune a été révisée.
+  const palierDe = (notion: string) => items.find((i) => i.q.notion === notion)?.niveau ?? 'vert';
+  const aRevoir = bilanSerie(detail);
+  if (aRevoir.length) blocs.push(blocBilan(aRevoir, palierDe));
+
+  const actions: HTMLElement[] = [];
+  if (encore.length) actions.push(lienSerie(`#${ADRESSE_REVISION}`, 'bouton principal', 'Continuer la révision'));
+  actions.push(el('a', { class: `bouton${encore.length ? '' : ' principal'}`, href: '#' }, 'Choisir un thème'));
+  blocs.push(el('div', { class: 'actions' }, ...actions));
+  zone.replaceChildren(...blocs);
+  actions[0].focus({ preventScroll: true });
+}
+
+/** Bilan de cours : pour chaque notion ratée, la règle, le piège reconnu, un exemple résolu et un entraînement ciblé. */
+function blocBilan(points: ReturnType<typeof bilanSerie>, palier: (notion: string) => Niveau): HTMLElement {
+  const articles = points.map((pt) => {
+    const f = pt.fiche;
+    const nb = pt.erreurs > 1 ? `${pt.erreurs} erreurs` : '1 erreur';
+    return el(
+      'article',
+      { class: 'point-bilan' },
+      el('h3', {}, f.titre, ' ', el('span', { class: 'nb-erreurs' }, `(${nb})`)),
+      ...(pt.piege ? [el('p', { class: 'piege' }, el('span', { class: 'piege-titre' }, 'Le piège'), pt.piege.message)] : []),
+      el('p', { class: 'regle' }, f.regle),
+      blocExemple(exempleFiche(f, pt.questions)),
+      lienSerie(adresseCiblee(f.id, palier(f.id)), 'bouton principal entrainer', 'M’entraîner sur ce point'),
+    );
+  });
+  return el(
+    'section',
+    { class: 'bilan', 'aria-labelledby': 'titre-bilan' },
+    el('h2', { id: 'titre-bilan' }, 'Ce que tu dois revoir'),
+    ...(points.length > 1 ? [el('p', { class: 'intro' }, 'De la notion la plus ratée à la moins ratée.')] : []),
+    ...articles,
+  );
+}
+
+/** Tout est juste : proposer d'aller plus loin. */
+function blocPlusLoin(t: Theme, niveau: Niveau, cible?: string): HTMLElement {
+  const i = ORDRE_NIVEAUX.indexOf(niveau);
+  const dessus = ORDRE_NIVEAUX[i + 1];
+  let texte: string;
+  let lien: HTMLElement | null;
+  if (cible) {
+    texte = 'Ce point est acquis. Reprends la série complète pour tout mélanger.';
+    lien = el('a', { class: 'bouton principal', href: `#${t.id}/${niveau}` }, 'Série complète');
+  } else if (dessus) {
+    texte = `Tout est juste ! Pour aller plus loin, passe au palier ${nomNiveau(dessus)}.`;
+    lien = el('a', { class: `bouton palier ${dessus}`, href: `#${t.id}/${dessus}` }, `Palier ${nomNiveau(dessus)}`);
+  } else {
+    const autre = voisins(t)[0];
+    texte = autre ? `Tout est juste, même en Défi ! Pour aller plus loin, relève le Défi « ${autre.titre} ».` : 'Tout est juste, même en Défi ! Ce thème est maîtrisé.';
+    lien = autre ? el('a', { class: 'bouton palier defi', href: `#${autre.id}/defi` }, `Défi : ${autre.titre}`) : null;
+  }
+  return el('section', { class: 'plus-loin', role: 'status' }, el('h2', {}, 'Pour aller plus loin'), el('p', {}, texte), ...(lien ? [lien] : []));
 }
 
 // ---------- Routage ----------
@@ -547,6 +748,7 @@ function router() {
   const t = idTheme ? trouverTheme(idTheme) : undefined;
   window.scrollTo(0, 0);
   if (dialogue.open) dialogue.close();
+  if (idTheme === ADRESSE_REVISION) return vueMesErreurs();
   if (!t) return vueAccueil();
   // Notion inconnue de ce thème : on joue la série complète.
   if (estNiveau(niveau)) return vueSerie(t, niveau, notion && t.notions.includes(notion) ? notion : undefined);

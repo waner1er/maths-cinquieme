@@ -412,3 +412,50 @@ details.fiche[open] > summary { margin-bottom: 0.4rem; }
 .plus-loin { display: grid; gap: 0.6rem; border: 2px solid var(--vert); background: var(--vert-clair); border-radius: 10px; padding: 0.8rem 1rem; }
 .plus-loin p { margin: 0; font-weight: 600; }
 .plus-loin .bouton { justify-self: start; }
+
+/* ---------- Mes erreurs (répétition espacée) ---------- */
+.mes-erreurs {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: 'titre compte' 'resume compte';
+  column-gap: 0.9rem;
+  align-items: center;
+  margin: 0 0 1.5rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--bord);
+  border-radius: var(--rayon);
+  text-decoration: none;
+  color: var(--texte);
+  transition: border-color 0.15s, transform 0.15s;
+}
+.mes-erreurs:hover { border-color: var(--neutre); transform: translateY(-1px); }
+.mes-erreurs.a-faire { border: 2px solid var(--orange); background: var(--orange-clair); }
+.mes-erreurs .titre { grid-area: titre; font-weight: 700; font-size: 1.15rem; }
+.mes-erreurs .resume { grid-area: resume; color: var(--doux); font-size: 0.95rem; }
+.mes-erreurs.a-faire .resume { color: var(--texte); }
+.mes-erreurs .compte {
+  grid-area: compte;
+  min-width: 2.5rem; height: 2.5rem; padding: 0 0.5rem;
+  display: grid; place-items: center;
+  border-radius: 999px;
+  background: var(--gris-clair);
+  font-weight: 800; font-size: 1.15rem;
+}
+.mes-erreurs.a-faire .compte { background: var(--orange); color: #fff; }
+.suivi-revision { display: grid; gap: 0.6rem; }
+.suivi-revision h2 { margin: 0; font-size: 1.25rem; }
+.suivi-revision h3 { margin: 0.3rem 0 0; font-size: 1.05rem; }
+.suivi-revision p { margin: 0; }
+.suivi-revision > .bouton { justify-self: start; }
+.liste-revisions { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+.liste-revisions li {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.15rem 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--bord); border-radius: 10px;
+}
+.liste-revisions .notion { font-weight: 600; }
+.liste-revisions .quand { color: var(--doux); font-size: 0.95rem; }
+.liste-revisions.sorties li { border-color: var(--vert); background: var(--vert-clair); }
+.note-revision { margin: 0; color: var(--doux); }
+.note-revision a { color: var(--accent); font-weight: 600; }

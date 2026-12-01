@@ -20,9 +20,10 @@ docs/HISTORIQUE.md.
   - [x] Fiches méthode, indices avec demi-point (premier lot)
   - [x] Bilan de cours adapté aux erreurs, pièges reconnus, « M'entraîner sur ce
     point » (second lot)
-  - [ ] **Mes erreurs** (répétition espacée) ← *prochaine étape*
+  - [x] **Mes erreurs** (répétition espacée : 1, 3, 7 jours ; carte d'accueil,
+    `#mes-erreurs`)
   - [ ] Suggestion du prochain exercice (la montée après deux séries à 8/10 est déjà
-    faite ; reste : revenir sur un thème peu travaillé)
+    faite ; reste : revenir sur un thème peu travaillé) ← *prochaine étape*
   - [ ] Tableau de bord
   - [ ] Profils (prénoms)
   - [ ] Export / import, PWA
@@ -117,7 +118,9 @@ But : préparer l'extension sans changer ce que voit l'élève.
 - **Bilan de cours en fin de série, adapté aux erreurs** (voir ci-dessous). *(Fait le
   1er décembre 2026.)*
 - **Mes erreurs** : les questions ratées sont mises de côté et reproposées plus tard,
-  avec d'autres nombres (répétition espacée).
+  avec d'autres nombres (répétition espacée). *(Fait le 1er décembre 2026 : une liste
+  de notions par profil, reproposées après 1, 3 puis 7 jours, série de révision
+  `#mes-erreurs` d'au plus 10 questions.)*
 - **Suggestion du prochain exercice** : passer à l'orange après deux séries à 8/10 en
   vert, revenir sur un thème peu travaillé.
 - **Tableau de bord** : progression par thème et par niveau, historique des séries,
@@ -222,7 +225,7 @@ ou par choix.
 
 ## 5. Points techniques à surveiller
 
-- **Taille du fichier unique** : 145 Ko au 1er décembre 2026 (44 Ko au départ). Tant qu'il reste sous ~300 Ko, on
+- **Taille du fichier unique** : 180 Ko au 1er décembre 2026 (44 Ko au départ). Tant qu'il reste sous ~300 Ko, on
   garde un seul fichier. Au-delà, on découpera par domaine, avec des chemins relatifs.
 - **Contenu juste** : chaque nouvelle notion arrive avec sa batterie de tests et une
   relecture d'un échantillon de corrections, comme pour les thèmes actuels.
@@ -297,10 +300,15 @@ Ordre retenu après les décisions :
      en tête de la correction, piège enregistré avec chaque erreur) et le bouton
      « M'entraîner sur ce point » (5 questions de la notion, adresse
      `#theme/niveau/notion`) ; « Pour aller plus loin » si tout est juste.
-   - **Lot suivant** : Mes erreurs (questions ratées reproposées avec d'autres
-     nombres, en s'appuyant sur les notions et pièges de l'historique).
-   - Ensuite : suggestion du prochain exercice, tableau de bord, profils,
-     export / import, PWA.
+   - **Troisième lot, fait le 1er décembre 2026** : Mes erreurs. Liste de notions à
+     retravailler par profil (`revisions`, champ facultatif du stockage v2,
+     reconstruite depuis l'historique au premier chargement), reproposées après 1
+     jour, puis 3, puis 7 si elles sont réussies, remises au lendemain si elles sont
+     ratées ; carte d'accueil et série de révision `#mes-erreurs` (au plus 10
+     questions régénérées, au palier de l'erreur, hors records).
+   - **Lot suivant** : suggestion du prochain exercice (revenir sur un thème peu
+     travaillé ou dont les notions reviennent souvent dans « Mes erreurs »).
+   - Ensuite : tableau de bord, profils, export / import, PWA.
 6. Phase 4 (automatismes, chronomètre activable) → Phase 3 → Phase 5 → Phase 6.
 
 Chaque étape peut être publiée seule : le site reste utilisable entre deux étapes.

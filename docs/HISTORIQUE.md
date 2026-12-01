@@ -1,6 +1,6 @@
 # Historique du projet : ce qui a été fait
 
-État au 1er décembre 2026 (lot 2, phase 0, cinq paliers, fractions et « démontrer / réfuter », fiches méthode et indices inclus). Site en ligne : <https://waner1er.github.io/maths-cinquieme/>
+État au 1er décembre 2026 (lot 2, phase 0, cinq paliers, fractions et « démontrer / réfuter », fiches méthode et indices, bilan de cours, « Mes erreurs » inclus). Site en ligne : <https://waner1er.github.io/maths-cinquieme/>
 Dépôt : <https://github.com/waner1er/maths-cinquieme>
 
 ## Objectif de départ
@@ -40,6 +40,8 @@ src/
     fractions.ts             outils des fractions : vérification exacte d'une réponse, simplification
     themes.ts                registre des 19 thèmes (avec leurs notions) ; Défi avec les thèmes voisins
     score.ts                 points d'une série : 1 point, ou un demi-point après un indice
+    revisions.ts             « Mes erreurs » : calendrier de répétition espacée (1, 3, 7 jours)
+    mes-erreurs.ts           série de révision des notions dues (au plus 10 questions)
     cours/                   fiches méthode, une par notion (50), rangées par chapitre
     generators/              un fichier par thème
 tests/
@@ -47,6 +49,8 @@ tests/
   generators.test.ts         générateurs (tirages massifs)
   fractions-demontrer.test.ts  fractions et démontrer / réfuter, palier par palier
   cours-indices.test.ts    notions, fiches, indices, demi-point, typographie
+  pieges-bilan.test.ts     pièges, série ciblée, bilan de fin de série
+  mes-erreurs.test.ts      calendrier (dates simulées), série de révision, migration
 scripts/inline.mjs           post-build : JS intégré dans le HTML
 .github/workflows/deploy.yml tests + build + publication GitHub Pages
 ```
@@ -58,6 +62,8 @@ de la même page, pilotées par l'ancre de l'URL :
 - `#reduire` : choix du niveau pour un thème
 - `#reduire/rouge` : série de 10 questions (niveaux : `decouverte`, `vert`, `orange`,
   `rouge`, `defi`)
+- `#priorites/vert/priorites-produit` : série ciblée de 5 questions sur une notion
+- `#mes-erreurs` : série de révision « Mes erreurs »
 
 Après `astro build`, `scripts/inline.mjs` met le JavaScript directement dans
 `dist/index.html` (le CSS l'est déjà par Astro). Le résultat est **un fichier unique
@@ -454,6 +460,82 @@ plus loin », piège sur un choix (Somme ou produit ?) et en relatifs ; aucun
 débordement horizontal, aucune espace ordinaire devant ? ! : ;, aucune erreur JS.
 Fichier final : 171 Ko.
 
+## Phase 1, troisième lot (1er décembre 2026) : « Mes erreurs » (répétition espacée)
+
+**La liste.** Chaque profil a une liste de notions à retravailler (`revisions` dans
+le profil, stockage v2), une entrée par notion : palier où l'erreur a eu lieu (le
+plus récent), étape (0, 1 ou 2 révisions réussies), échéance (jour local
+`AAAA-MM-JJ`), jour de la dernière erreur, piège reconnu lors de cette erreur. Le
+calendrier est dans `src/lib/revisions.ts` (module pur, dates passées en paramètre) :
+
+- une notion ratée, dans n'importe quelle série, entre dans la liste (ou revient à
+  l'étape 0) : à revoir **le lendemain** ;
+- revue à son échéance ou plus tard, toutes ses questions justes sans indice :
+  reproposée **3 jours** plus tard, puis **7 jours** plus tard ; la troisième
+  révision réussie la fait **sortir** de la liste ;
+- réussie avec un indice : même étape, reproposée le lendemain ;
+- une réussite avant l'échéance (série ciblée le jour même) ne change rien ;
+- une révision en retard compte normalement (l'écart repart du jour de la révision).
+
+**Qui met la liste à jour.** Toutes les séries : complètes (leurs erreurs, et leurs
+réussites sur une notion due), ciblées et de révision. `ScoreSerie` garde désormais
+chaque réponse (`resultats` : notion, palier, juste, aide, piège) ; `enregistrerSerie`
+les applique et expose `derniersChangements` pour l'écran de fin. Les séries ciblées
+et de révision ne comptent ni pour les records ni pour les suggestions de palier.
+
+**Série de révision** (`#mes-erreurs`, `src/lib/mes-erreurs.ts`). Elle mêle les
+notions dues aujourd'hui, de la plus en retard à la moins en retard : 3 questions par
+notion pour 1 à 3 notions, 2 pour 4 ou 5, puis 1 ; au plus 10 questions (au-delà de
+10 notions, les autres attendent la série suivante). Les questions sont régénérées
+avec `creerSerieCiblee` (même notion, palier de l'erreur, d'autres nombres) et
+alternées (une de chaque notion, puis la deuxième…). La couleur, le badge du palier
+et « Question de : thème » suivent chaque question ; aides comme au palier d'origine
+(pas d'indice pour une erreur faite en Défi). Une notion inconnue (identifiant d'une
+ancienne version) reste dans les données mais n'est jamais proposée.
+
+**Accueil.** Une carte « Mes erreurs » au-dessus des chapitres (cachée tant que la
+liste est vide) : « 3 notions à revoir aujourd'hui », en orange avec le nombre ; sinon
+« Rien à revoir aujourd'hui. Prochaine révision : demain. » Sans notion due,
+`#mes-erreurs` montre la liste et l'échéance de chaque notion (« Facile · dans 3
+jours »).
+
+**Écran de fin de la révision.** Score, puis « Ta liste « Mes erreurs » » : notions
+sorties de la liste, notions qui restent avec la raison et l'échéance (« réussie · à
+revoir dans 3 jours », « ratée aujourd'hui · à revoir demain »), nombre de notions
+encore dues ce jour (bouton « Continuer la révision »), puis le bilan de cours
+existant pour les notions ratées (« M'entraîner sur ce point » au palier révisé). En
+fin de série normale, le bilan signale « Cette notion va dans « Mes erreurs » : tu la
+reverras demain ».
+
+**Stockage.** Champs facultatifs, rien n'est renommé : `revisions` dans le profil ;
+dans une série, `revision: true` et `niveaux` (palier de chaque erreur) pour les
+séries de révision, enregistrées avec le thème `mes-erreurs` et le niveau `revision`.
+Au premier chargement, une liste absente ou abîmée est **reconstruite depuis
+l'historique** (chaque notion ratée, à revoir le lendemain de sa dernière erreur ;
+l'historique ne gardant pas les réussites, toutes repartent de l'étape 0) puis
+enregistrée. Les anciennes séries (sans `pieges` ni `aides`) se relisent sans
+changement ; les records ne sont pas touchés.
+
+Tests : 694 (17 de plus). Calendrier avec dates simulées (1, 3, 7 jours puis sortie,
+remise au lendemain après une erreur, réussite avant l'échéance sans effet, révision
+en retard, indice, passages de mois et d'année) ; enregistrement (série complète,
+ciblée, de révision ; aucun record ni suggestion pour ces deux dernières ; relecture) ;
+migration (liste reconstruite depuis un historique v2 existant avec d'anciennes
+séries, records et historique intacts, liste abîmée reconstruite, liste présente
+gardée, ancien format) ; série de révision limitée aux notions dues, au palier de
+l'erreur, mêlée, distincte d'une série à l'autre, plafonnée à 10, et pour chaque
+notion à chaque palier 3 questions de cette notion.
+
+Vérifié dans Chrome headless à 390 px (`file://`) : historique v2 sans liste →
+liste reconstruite (4 notions, dont une ratée le jour même, pas encore due), carte
+« 3 notions à revoir aujourd'hui » ; révision de 9 questions mêlées (Équations et
+Priorités, Facile) ; écran de fin avec une notion sortie (« Résoudre x + b = c »),
+une avancée à 3 jours, une ratée remise au lendemain, bilan et « M'entraîner sur ce
+point » vers `#priorites/vert/priorites-produit` ; records inchangés ; carte « Rien à
+revoir aujourd'hui » ; liste à venir ; série Équations avec une erreur → note « Mes
+erreurs » ; aucun débordement horizontal, aucune espace ordinaire devant ? ! : ;,
+aucune erreur JS. Fichier final : 180 Ko.
+
 ## Écarts assumés par rapport à la demande initiale
 
 - **Une page au lieu de plusieurs** : nécessaire pour avoir un fichier unique, sans
@@ -471,6 +553,10 @@ Fichier final : 171 Ko.
   erreur de calcul en plus du piège (ou une erreur non répertoriée) donne la
   correction normale, sans message de piège.
 - Quatre notions n'ont pas encore de piège (voir « Phase 1, second lot »).
+- « Mes erreurs » suit des notions, pas des questions : deux erreurs différentes sur
+  la même notion ne font qu'une entrée. Reconstruite depuis l'historique, la liste ne
+  connaît pas les réussites passées (toutes les notions repartent de l'étape 0).
+- Les échéances suivent l'horloge de l'appareil (jour local).
 - Les indices sont écrits par type de question, pas par erreur commise : ils ne
   s'adaptent pas à la réponse fausse que l'élève a tapée (seule la correction le fait).
 - La difficulté qui ordonne une série est une estimation automatique, pas un

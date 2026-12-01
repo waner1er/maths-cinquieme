@@ -11,6 +11,8 @@
  * en mémoire seulement.
  */
 
+import { appliquer, dues, jour, reconstruire, resultatsDeSerie, validerSuivi, type Changement, type Resultat, type Revision, type Suivi } from './revisions';
+
 export const CLE = 'maths5e:v2';
 const ANCIEN_PREFIXE = 'maths5e:record:';
 /** Nombre maximal de séries gardées dans l'historique d'un profil. */
@@ -40,6 +42,14 @@ export interface SerieJouee {
    * séries ne comptent ni pour les records ni pour les suggestions de palier.
    */
   cible?: string;
+  /**
+   * Série de révision « Mes erreurs » (thème « mes-erreurs », niveau « revision »).
+   * Comme les séries ciblées, elle ne compte ni pour les records ni pour les
+   * suggestions de palier.
+   */
+  revision?: boolean;
+  /** Série de révision : palier de chaque erreur (même ordre que `erreurs`). */
+  niveaux?: string[];
 }
 
 export interface Profil {
@@ -50,6 +60,12 @@ export interface Profil {
    */
   records: Record<string, Record<string, number>>;
   historique: SerieJouee[];
+  /**
+   * Liste « Mes erreurs » : notions à retravailler, avec leur échéance
+   * (src/lib/revisions.ts). Absente dans les données d'avant cette liste :
+   * elle est alors reconstruite depuis l'historique au chargement.
+   */
+  revisions?: Suivi;
 }
 
 export interface Donnees {
@@ -61,7 +77,7 @@ export interface Donnees {
 /** Sous-ensemble de l'API Storage utilisé (permet de tester sans navigateur). */
 export type Support = Pick<Storage, 'getItem' | 'setItem' | 'key' | 'length'>;
 
-const profilVide = (nom: string): Profil => ({ nom, records: {}, historique: [] });
+const profilVide = (nom: string): Profil => ({ nom, records: {}, historique: [], revisions: {} });
 export const donneesVides = (): Donnees => ({ version: 2, profilActif: 'defaut', profils: { defaut: profilVide('défaut') } });
 
 function supportParDefaut(): Support | null {
@@ -116,7 +132,18 @@ export class Stockage {
         } catch {
           /* JSON illisible : on repart des anciens records */
         }
-        if (d) return d;
+        if (d) {
+          // Liste « Mes erreurs » absente ou abîmée : reconstruite depuis l'historique.
+          let modifie = false;
+          for (const p of Object.values(d.profils)) {
+            if (validerSuivi(p.revisions)) continue;
+            p.revisions = reconstruire(p.historique);
+            modifie = true;
+          }
+          this.donnees = d;
+          if (modifie) this.sauver();
+          return d;
+        }
       }
       const d = migrerAnciensRecords(this.support);
       this.donnees = d;
@@ -143,13 +170,32 @@ export class Stockage {
     return this.profil.records[theme]?.[niveau] ?? null;
   }
 
-  /** Enregistre une série terminée. Renvoie true si c'est un nouveau record (jamais pour une série ciblée). */
-  enregistrerSerie(serie: Omit<SerieJouee, 'date'> & { date?: string }): boolean {
+  /** Liste « Mes erreurs » du profil actif. */
+  get suivi(): Suivi {
+    return (this.profil.revisions ??= reconstruire(this.profil.historique));
+  }
+
+  /** Notions à revoir ce jour-là, de la plus en retard à la moins en retard. */
+  aRevoir(maintenant: Date = new Date()): Revision[] {
+    return dues(this.suivi, jour(maintenant));
+  }
+
+  /** Changements apportés à « Mes erreurs » par la dernière série enregistrée. */
+  derniersChangements: Changement[] = [];
+
+  /**
+   * Enregistre une série terminée et met à jour « Mes erreurs ».
+   * `resultats` : toutes les réponses de la série (justes comprises), pour faire
+   * avancer les notions révisées ; sans eux, seules les erreurs sont prises en compte.
+   * Renvoie true si c'est un nouveau record (jamais pour une série ciblée ou de révision).
+   */
+  enregistrerSerie(serie: Omit<SerieJouee, 'date'> & { date?: string }, resultats?: readonly Resultat[]): boolean {
     const p = this.profil;
     const complete: SerieJouee = { ...serie, date: serie.date ?? new Date().toISOString() };
     p.historique.push(complete);
     if (p.historique.length > HISTORIQUE_MAX) p.historique.splice(0, p.historique.length - HISTORIQUE_MAX);
-    if (serie.cible) {
+    this.derniersChangements = appliquer(this.suivi, resultats ?? resultatsDeSerie(complete), jour(complete.date));
+    if (serie.cible || serie.revision) {
       this.sauver();
       return false;
     }
