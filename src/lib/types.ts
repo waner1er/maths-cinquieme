@@ -50,10 +50,15 @@ export interface Question {
   /** Texte placé devant le champ, par ex. « x = ». */
   prefixe?: string;
   /**
-   * Notion travaillée (identifiant), pour le bilan de cours en fin de série.
-   * Par défaut, l'identifiant du thème.
+   * Notion travaillée (identifiant d'une fiche de src/lib/cours/), pour les
+   * fiches méthode et le bilan de cours en fin de série.
    */
   notion?: string;
+  /**
+   * Indices progressifs (un ou deux), montrés à la demande avant la correction.
+   * Une réponse juste après un indice demandé rapporte un demi-point.
+   */
+  indices?: string[];
   /** Palier Découverte : un exemple résolu du même type, avec d'autres nombres. */
   exemple?: Question;
   /** Palier Défi : identifiant du thème voisin d'où vient la question. */
@@ -81,5 +86,7 @@ export interface Theme {
   attendus: string[];
   titre: string;
   resume: string;
+  /** Notions travaillées (fiches méthode), dans l'ordre de présentation. */
+  notions: string[];
   generateur: Generateur;
 }

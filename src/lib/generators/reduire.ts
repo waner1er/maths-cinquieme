@@ -38,6 +38,11 @@ export function reduire(liste: Terme[]): Question {
       `Donc ${depart} = ${fin}`,
     ],
     variable: 'x',
+    notion: 'reduire',
+    indices: [
+      degres.length > 1 ? 'Regroupe les termes de même nature : les x² ensemble, les x ensemble, les nombres ensemble.' : 'Les deux termes sont des x : ax + bx = (a + b)x.',
+      calculs.length ? `Par exemple : ${calculs[0].replace(/ = [^=]*$/, '')} = …` : 'Additionne les coefficients des termes de même nature.',
+    ],
   };
 }
 

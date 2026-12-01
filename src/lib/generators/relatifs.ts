@@ -21,34 +21,45 @@ export function regleAddition(a: number, b: number): string[] {
   ];
 }
 
-function addition(a: number, b: number): Question {
-  return questionNombre('Calcule.', `${nb(a)} + ${nbp(b)}`, arrondi(a + b), regleAddition(a, b));
+/** Indices pour a + b : la règle des signes, puis les distances à zéro. */
+function indicesAddition(a: number, b: number): string[] {
+  const memeSigne = Math.sign(a) === Math.sign(b);
+  return [
+    memeSigne
+      ? `${nb(a)} et ${nb(b)} ont le même signe : on additionne les distances à zéro et on garde ce signe.`
+      : `${nb(a)} et ${nb(b)} sont de signes contraires : on soustrait les distances à zéro et on garde le signe du plus éloigné de zéro.`,
+    `Les distances à zéro sont ${nb(Math.abs(a))} et ${nb(Math.abs(b))}.`,
+  ];
 }
 
-function soustraction(a: number, b: number): Question {
+export function addition(a: number, b: number): Question {
+  return questionNombre('Calcule.', `${nb(a)} + ${nbp(b)}`, arrondi(a + b), regleAddition(a, b), { notion: 'relatifs-addition', indices: indicesAddition(a, b) });
+}
+
+export function soustraction(a: number, b: number): Question {
   const s = arrondi(a - b);
   return questionNombre('Calcule.', `${nb(a)} − ${nbp(b)}`, s, [
     'Soustraire un nombre, c’est ajouter son opposé.',
     `${nb(a)} − ${nbp(b)} = ${nb(a)} + ${nbp(-b)}`,
     ...regleAddition(a, -b),
-  ]);
+  ], { notion: 'relatifs-soustraction', indices: ['Soustraire un nombre, c’est ajouter son opposé.', `${nb(a)} − ${nbp(b)} = ${nb(a)} + ${nbp(-b)}. Calcule cette addition.`] });
 }
 
-function oppose(a: number): Question {
+export function oppose(a: number): Question {
   return questionNombre(`Quel est l’opposé de ${nb(a)} ?`, undefined, -a, [
     'Deux nombres opposés ont la même distance à zéro et des signes contraires. Leur somme est nulle.',
     `L’opposé de ${nb(a)} est ${nb(-a)}, car ${nb(a)} + ${nbp(-a)} = 0.`,
-  ]);
+  ], { notion: 'relatifs-oppose', indices: ['L’opposé a la même distance à zéro, mais le signe contraire.', `Quel nombre faut-il ajouter à ${nb(a)} pour obtenir 0 ?`] });
 }
 
-function distanceZero(a: number): Question {
+export function distanceZero(a: number): Question {
   return questionNombre(`Quelle est la distance à zéro de ${nb(a)} ?`, undefined, Math.abs(a), [
     'La distance à zéro est la valeur du nombre sans son signe. Elle est toujours positive.',
     `Sur la droite graduée, ${nb(a)} est à ${nb(Math.abs(a))} unités de zéro.`,
-  ]);
+  ], { notion: 'relatifs-oppose', indices: ['La distance à zéro est le nombre sans son signe : elle n’est jamais négative.'] });
 }
 
-function comparer(a: number, b: number): Question {
+export function comparer(a: number, b: number): Question {
   const attendu = a < b ? '<' : '>';
   const correction =
     a < 0 && b < 0
@@ -60,7 +71,13 @@ function comparer(a: number, b: number): Question {
       : a > 0 && b > 0
         ? ['Les deux nombres sont positifs : le plus grand est le plus éloigné de zéro.', `${nb(a)} ${attendu} ${nb(b)}`]
         : ['Un nombre négatif est toujours plus petit qu’un nombre positif. Sur la droite graduée, le plus petit est à gauche.', `${nb(a)} ${attendu} ${nb(b)}`];
-  return questionChoix('Compare ces deux nombres.', `${nb(a)} … ${nb(b)}`, ['<', '>'], attendu, correction);
+  const indices =
+    a < 0 && b < 0
+      ? ['Deux nombres négatifs : le plus petit est le plus éloigné de zéro.', `Compare les distances à zéro : ${nb(-a)} et ${nb(-b)}.`]
+      : a > 0 && b > 0
+        ? ['Deux nombres positifs : le plus grand est le plus éloigné de zéro.']
+        : ['Un nombre négatif est toujours plus petit qu’un nombre positif.', 'Sur la droite graduée, le plus petit est à gauche.'];
+  return questionChoix('Compare ces deux nombres.', `${nb(a)} … ${nb(b)}`, ['<', '>'], attendu, correction, { notion: 'relatifs-comparer', indices });
 }
 
 function plusPetit(nombres: number[]): Question {
@@ -70,7 +87,7 @@ function plusPetit(nombres: number[]): Question {
     'Parmi des nombres négatifs, le plus petit est le plus éloigné de zéro.',
     `Rangés dans l’ordre croissant : ${ranges}`,
     `Le plus petit est ${nb(min)}.`,
-  ]);
+  ], { notion: 'relatifs-comparer', indices: ['Le plus petit est un nombre négatif.', 'Parmi les négatifs, le plus petit est le plus éloigné de zéro.'] });
 }
 
 /** a + b − c de gauche à droite */
@@ -80,7 +97,7 @@ function enchainement(a: number, b: number, c: number): Question {
     'Avec seulement des additions et des soustractions, on calcule de gauche à droite.',
     `${nb(a)} + ${nbp(b)} = ${nb(ab)}`,
     `${nb(ab)} − ${nbp(c)} = ${nb(ab)} + ${nbp(-c)} = ${nb(r)}`,
-  ]);
+  ], { notion: 'relatifs-soustraction', indices: ['On calcule de gauche à droite.', `Commence par ${nb(a)} + ${nbp(b)}, puis soustrais ${nbp(c)} en ajoutant son opposé.`] });
 }
 
 /** a − (b + c) : parenthèses d'abord */
@@ -90,10 +107,10 @@ function parentheses(a: number, b: number, c: number): Question {
     'On calcule d’abord la parenthèse.',
     `${nb(b)} + ${nbp(c)} = ${nb(bc)}`,
     `${nb(a)} − ${nbp(bc)} = ${nb(a)} + ${nbp(-bc)} = ${nb(r)}`,
-  ]);
+  ], { notion: 'relatifs-soustraction', indices: ['On calcule d’abord la parenthèse.', `${nb(b)} + ${nbp(c)} = ${nb(bc)}. Il reste ${nb(a)} − ${nbp(bc)}.`] });
 }
 
-const rel = (max: number) => entierSauf(-max, max, [0]);
+export const rel = (max: number) => entierSauf(-max, max, [0]);
 
 /** Découverte : opposé, distance à zéro, comparer, additionner, entre −9 et 9. */
 const decouverte = familles(

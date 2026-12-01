@@ -2,8 +2,8 @@
  * Suggestion de palier après une série, d'après l'historique (stockage v2).
  *
  * - Deux séries de suite à 8/10 ou plus sur ce palier : proposer le palier suivant.
- * - Une série sous 5/10 : proposer le palier inférieur, ou de revoir la méthode
- *   avec les exemples résolus du palier Découverte.
+ * - Une série sous 5/10 : proposer de revoir la fiche méthode des notions
+ *   ratées, et le palier inférieur.
  */
 import type { SerieJouee } from './stockage';
 import { NIVEAUX, ORDRE_NIVEAUX, type Niveau } from './types';
@@ -13,6 +13,8 @@ export interface Suggestion {
   message: string;
   /** Paliers proposés (boutons), du plus conseillé au moins conseillé. */
   paliers: Niveau[];
+  /** Proposer d'abord de revoir la fiche méthode (bouton « Revoir la méthode »). */
+  methode?: boolean;
 }
 
 export const SEUIL_MONTEE = 0.8;
@@ -28,14 +30,14 @@ export function suggestion(historique: readonly SerieJouee[], theme: string, niv
 
   if (derniere.score / derniere.total < SEUIL_DESCENTE) {
     if (i === 0) {
-      return { type: 'descendre', message: 'Prends le temps de relire l’exemple résolu avant chaque question, puis rejoue.', paliers: [] };
+      return { type: 'descendre', message: 'Relis la fiche méthode, puis rejoue en prenant le temps de lire l’exemple résolu.', paliers: [], methode: true };
     }
     const dessous = ORDRE_NIVEAUX[i - 1];
-    const paliers: Niveau[] = i >= 2 ? [dessous, 'decouverte'] : [dessous];
     return {
       type: 'descendre',
-      message: i >= 2 ? `Ce palier est encore difficile. Reprends au palier ${nom(dessous)}, ou revois la méthode avec des exemples résolus (Découverte).` : 'Ce palier est encore difficile. Revois la méthode avec des exemples résolus (Découverte).',
-      paliers,
+      message: `Ce palier est encore difficile. Revois la méthode, puis reprends au palier ${nom(dessous)}.`,
+      paliers: [dessous],
+      methode: true,
     };
   }
 

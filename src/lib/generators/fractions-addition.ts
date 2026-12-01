@@ -8,7 +8,7 @@ import { F, fr, pgcd, ppcm, num, den, questionFraction, etapesSimplification } f
 const ENONCE = 'Calcule. Donne le résultat sous forme de fraction simplifiée le plus possible.';
 
 /** Numérateur au hasard, premier avec d (fraction irréductible), entre 1 et max. */
-function numerateur(d: number, max = d - 1): number {
+export function numerateur(d: number, max = d - 1): number {
   const possibles = [...Array(max).keys()].map((i) => i + 1).filter((n) => pgcd(n, d) === 1 && n !== d);
   return parmi(possibles);
 }
@@ -29,7 +29,7 @@ function deuxNumerateurs(max: number, d: number): [number, number] {
 }
 
 /** a/d ± c/d. */
-function memeDen(a: number, c: number, d: number, signe: 1 | -1): Question {
+export function memeDen(a: number, c: number, d: number, signe: 1 | -1): Question {
   if (signe < 0 && c > a) [a, c] = [c, a];
   const op = signe > 0 ? '+' : '−';
   const n = a + signe * c;
@@ -37,11 +37,11 @@ function memeDen(a: number, c: number, d: number, signe: 1 | -1): Question {
     `Même dénominateur ${d} : on ${signe > 0 ? 'additionne' : 'soustrait'} les numérateurs et on garde le dénominateur.`,
     `${fr(a, d)} ${op} ${fr(c, d)} = ${fr(n, d)}`,
     ...fin(n, d),
-  ]);
+  ], { notion: 'fractions-addition-meme-den', indices: [`Même dénominateur : on ${signe > 0 ? 'additionne' : 'soustrait'} les numérateurs et on garde le dénominateur ${d}.`, 'Pense à simplifier le résultat si c’est possible.'] });
 }
 
 /** a/b ± c/d avec des dénominateurs quelconques (ou l'un multiple de l'autre). */
-function deuxFractions(a: number, b: number, c: number, d: number, signe: 1 | -1): Question {
+export function deuxFractions(a: number, b: number, c: number, d: number, signe: 1 | -1): Question {
   if (signe < 0 && Q.egal(F(a, b), F(c, d))) c = c > 1 ? c - 1 : c + 1; // éviter un résultat nul
   let g: [number, number] = [a, b], dr: [number, number] = [c, d];
   if (signe < 0 && Q.compare(F(a, b), F(c, d)) < 0) [g, dr] = [dr, g];
@@ -55,18 +55,18 @@ function deuxFractions(a: number, b: number, c: number, d: number, signe: 1 | -1
     reecrire.join(' et '),
     `${fr(n1, m)} ${op} ${fr(n2, m)} = ${fr(n, m)}`,
     ...fin(n, m),
-  ]);
+  ], { notion: 'fractions-addition', indices: ['Mets d’abord les deux fractions au même dénominateur.', `Prends ${m} comme dénominateur commun : ${reecrire.join(' et ')}.`] });
 }
 
 /** Entier ± fraction : 1 + 2/3, 2 − 3/4. */
-function entierEtFraction(e: number, c: number, d: number, signe: 1 | -1): Question {
+export function entierEtFraction(e: number, c: number, d: number, signe: 1 | -1): Question {
   const op = signe > 0 ? '+' : '−';
   const n = e * d + signe * c;
   return questionFraction(ENONCE, `${e} ${op} ${fr(c, d)}`, F(n, d), [
     `On écrit ${e} comme une fraction de dénominateur ${d} : ${e} = ${fr(e * d, d)}.`,
     `${fr(e * d, d)} ${op} ${fr(c, d)} = ${fr(n, d)}`,
     ...fin(n, d),
-  ]);
+  ], { notion: 'fractions-entier', indices: [`Écris ${e} comme une fraction de dénominateur ${d}.`, `${e} = ${fr(e * d, d)}`] });
 }
 
 /** Trois fractions : a/b + c/d − e/f. */
@@ -82,7 +82,7 @@ function troisFractions(): Question {
       [[a, b], [c, d], [e, f]].filter(([, de]) => de !== m).map(([nu, de]) => `${fr(nu, de)} = ${fr((nu * m) / de, m)}`).join(' ; '),
       `${fr((a * m) / b, m)} + ${fr((c * m) / d, m)} − ${fr((e * m) / f, m)} = ${fr(n, m)}`,
       ...fin(n, m),
-    ]);
+    ], { notion: 'fractions-addition', indices: ['Mets les trois fractions au même dénominateur.', `Prends ${m} comme dénominateur commun : c’est un multiple de ${b}, ${d} et ${f}.`] });
   }
 }
 

@@ -68,7 +68,7 @@ function afficherProgramme(ops: Op[]): string {
   return `<ol class="programme"><li>Choisis un nombre.</li>${ops.map((o) => `<li>${texteOp(o)}</li>`).join('')}</ol>`;
 }
 
-function calculer(ops: Op[], depart: number): Question {
+export function calculer(ops: Op[], depart: number): Question {
   const lignes: string[] = [];
   let v = depart;
   for (const o of ops) {
@@ -79,10 +79,10 @@ function calculer(ops: Op[], depart: number): Question {
     `On part de ${nb(depart)} et on applique les étapes dans l’ordre :`,
     ...lignes,
     `Le résultat est ${nb(v)}.`,
-  ]);
+  ], { notion: 'programme-appliquer', indices: ['Applique les étapes dans l’ordre, une par une, en notant chaque résultat.', `Première étape : ${lignes[0].replace(/ = [^=]*$/, '')} = …`] });
 }
 
-function ecrire(ops: Op[]): Question {
+export function ecrire(ops: Op[]): Question {
   const { etapes, finale, poly } = expression(ops);
   const reduite = ecrirePoly(poly);
   return {
@@ -91,11 +91,13 @@ function ecrire(ops: Op[]): Question {
     verifier: verifExpression(poly, 'libre'),
     correction: [`On applique chaque étape à x : ${etapes.join(' → ')}.`, finale === reduite ? `Le résultat est ${finale}.` : `Le résultat est ${finale}, qu’on peut aussi écrire ${reduite}.`],
     variable: 'x',
+    notion: 'programme-expression',
+    indices: ['Applique chaque étape à x, comme si c’était un nombre. Mets des parenthèses quand tu multiplies une somme.', `Après la première étape : ${etapes[1]}.`],
   };
 }
 
 /** Remonter le programme : quel nombre choisir pour obtenir `cible` ? */
-function remonter(ops: Op[], depart: number): Question {
+export function remonter(ops: Op[], depart: number): Question {
   let v = depart;
   for (const o of ops) v = appliquer(o, v);
   const cible = v;
@@ -115,11 +117,13 @@ function remonter(ops: Op[], depart: number): Question {
     verifier: verifNombre(depart),
     correction: ['On remonte le programme en partant de la fin, avec les opérations inverses.', ...lignes, `Il faut choisir ${nb(depart)}. Vérification : le programme donne bien ${nb(cible)}.`],
     variable: null,
+    notion: 'programme-remonter',
+    indices: ['Pars du résultat et remonte les étapes de la fin vers le début, avec les opérations inverses.', `Pour défaire la dernière étape, ${lignes[0].replace(/ : .*$/, '').replace(/^On/, 'on')}.`],
   };
 }
 
-const fois = (k: number): Op => ({ t: 'fois', k });
-const plusOuMoins = (k: number): Op => (pile() ? { t: 'plus', k } : { t: 'moins', k });
+export const fois = (k: number): Op => ({ t: 'fois', k });
+export const plusOuMoins = (k: number): Op => (pile() ? { t: 'plus', k } : { t: 'moins', k });
 
 /** Découverte : deux étapes, multiplier par 2 ou 3 et ajouter un petit nombre, départ de 1 à 5. */
 const decouverte = familles(

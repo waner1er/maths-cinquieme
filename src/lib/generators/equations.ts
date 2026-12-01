@@ -3,8 +3,10 @@ import { paliers, familles } from '../paliers';
 import { nb, nbp, arrondi, MOINS } from '../format';
 import { entier, entierSauf, coef, parmi, pile, decimal, verifNombre } from '../outils';
 
-function question(equation: string, solution: number, etapes: string[]): Question {
+function question(equation: string, solution: number, etapes: string[], notion: string, indices: string[]): Question {
   return {
+    notion,
+    indices,
     enonce: 'Résous l’équation.',
     expression: equation,
     reponseAttendue: `x = ${nb(solution)}`,
@@ -16,7 +18,7 @@ function question(equation: string, solution: number, etapes: string[]): Questio
 }
 
 /** x + b = c (b peut être négatif : x − 4 = 7). `inverse` : écrit b + x = c. */
-function addition(b: number, c: number, inverse = false): Question {
+export function addition(b: number, c: number, inverse = false): Question {
   const x = arrondi(c - b);
   const gauche = inverse ? `${nb(b)} + x` : b < 0 ? `x ${MOINS} ${nb(-b)}` : `x + ${nb(b)}`;
   const operation = b < 0 ? `On ajoute ${nb(-b)} aux deux membres` : `On soustrait ${nb(b)} aux deux membres`;
@@ -27,11 +29,14 @@ function addition(b: number, c: number, inverse = false): Question {
     calcul,
     `x = ${nb(x)}`,
     `Vérification : ${verif} = ${nb(c)}`,
+  ], 'equation-addition', [
+    'Pour isoler x, fais l’opération inverse des deux côtés du signe =.',
+    b < 0 ? `On enlève ${nb(-b)} à x : pour annuler, ajoute ${nb(-b)} aux deux membres.` : `On ajoute ${nb(b)} à x : pour annuler, soustrais ${nb(b)} aux deux membres.`,
   ]);
 }
 
 /** a × x = c. `inverse` : écrit c = ax. */
-function produit(a: number, x: number, inverse = false): Question {
+export function produit(a: number, x: number, inverse = false): Question {
   const c = arrondi(a * x);
   const ax = `${a === -1 ? MOINS : nb(a)}x`;
   const equation = inverse ? `${nb(c)} = ${ax}` : `${ax} = ${nb(c)}`;
@@ -41,7 +46,7 @@ function produit(a: number, x: number, inverse = false): Question {
     `x = ${nb(c)} ÷ ${nbp(a)}`,
     `x = ${nb(x)}`,
     `Vérification : ${nbp(a)} × ${nbp(x)} = ${nb(c)}`,
-  ]);
+  ], 'equation-produit', [`${ax} veut dire ${nbp(a)} × x. Quelle est l’opération inverse de « multiplier par ${nbp(a)} » ?`, `Divise les deux membres par ${nbp(a)} : x = ${nb(c)} ÷ ${nbp(a)}.`]);
 }
 
 /** Découverte : x + b = c ou ax = c avec de tout petits nombres positifs. */

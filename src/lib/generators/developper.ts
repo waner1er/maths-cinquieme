@@ -41,7 +41,7 @@ function ligneDistribution(k: number, d: number, inter: Terme[]): string {
 }
 
 /** Développer k·xᵈ(inter). */
-function developper(k: number, d: number, inter: Terme[]): Question {
+export function developper(k: number, d: number, inter: Terme[]): Question {
   const depart = ecritFacteur(k, d, inter);
   const resultat = produitTermes(k, d, inter);
   const fin = termes(resultat);
@@ -56,11 +56,13 @@ function developper(k: number, d: number, inter: Terme[]): Question {
       `${depart} = ${fin}`,
     ],
     variable: 'x',
+    notion: 'developper',
+    indices: [`Multiplie ${facteur(k, d)} par chaque terme de la parenthèse : k(a + b) = ka + kb.`, `${depart} = ${ligneDistribution(k, d, inter)}`],
   };
 }
 
 /** Factoriser : on donne la forme développée de k·xᵈ(inter). */
-function factoriser(k: number, d: number, inter: Terme[]): Question {
+export function factoriser(k: number, d: number, inter: Terme[]): Question {
   const depart = termes(produitTermes(k, d, inter));
   const fin = ecritFacteur(k, d, inter);
   const f = facteur(k, d);
@@ -82,6 +84,8 @@ function factoriser(k: number, d: number, inter: Terme[]): Question {
       `On utilise ka + kb = k(a + b) : ${depart} = ${fin}`,
     ],
     variable: 'x',
+    notion: 'factoriser',
+    indices: ['Cherche le plus grand facteur commun à tous les termes, puis utilise ka + kb = k(a + b).', `Le facteur commun est ${f}.`],
   };
 }
 
@@ -106,10 +110,12 @@ function doubleDeveloppement(): Question {
       `On regroupe les termes en x et les nombres : ${depart} = ${fin}`,
     ],
     variable: 'x',
+    notion: 'developper',
+    indices: ['Développe chaque produit séparément, puis regroupe les termes en x et les nombres.', `${ecritFacteur(a, 0, e1)} = ${t1}`],
   };
 }
 
-const lin = (a: number, b: number): Terme[] => [[a, 1], [b, 0]];
+export const lin = (a: number, b: number): Terme[] => [[a, 1], [b, 0]];
 
 /** Paire (a, b) premiers entre eux, pour que k soit bien le plus grand facteur commun. */
 function premiers(max: number): [number, number] {

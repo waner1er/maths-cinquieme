@@ -63,3 +63,26 @@ export function plus(b: number): string {
 export function joli(s: string): string {
   return s.replace(/\*/g, FOIS).replace(/-/g, MOINS);
 }
+
+/** Espace fine insécable, à placer devant « ? », « ! », « : » et « ; ». */
+export const ESPACE_FINE = '\u202f';
+
+/**
+ * Typographie française d'un texte affiché : espace fine insécable devant ? ! : ;
+ * et à l'intérieur des guillemets « ». Une espace ordinaire (ou insécable) déjà
+ * présente est remplacée ; une ponctuation collée au mot reçoit son espace.
+ *
+ * Ne touche pas aux écritures mathématiques : « 3:4 » ou « ?/20 » (la ponctuation
+ * n'y est pas suivie d'une espace), ni à un « ? » qui remplace un nombre après
+ * un signe d'opération (« x + ? = 7 »).
+ * `debutDeTexte` : le texte suit un autre morceau (nœud DOM voisin) ; une espace
+ * en tout début est alors traitée comme si un mot la précédait.
+ */
+export function typo(texte: string, debutDeTexte = false): string {
+  let t = texte
+    .replace(/([^\s=+−×÷<>(«/-])[   ]*([?!:;])(?=[\s»)]|$)/gu, `$1${ESPACE_FINE}$2`)
+    .replace(/«[   ]*/g, `«${ESPACE_FINE}`)
+    .replace(/[   ]*»/g, `${ESPACE_FINE}»`);
+  if (debutDeTexte) t = t.replace(/^[  ]+([?!:;])(?=[\s»)]|$)/u, `${ESPACE_FINE}$1`);
+  return t;
+}

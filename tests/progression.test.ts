@@ -40,14 +40,23 @@ describe('suggestion de palier', () => {
     expect(s.paliers).toEqual([]);
   });
 
-  it('sous 5/10 : palier inférieur ou exemples résolus', () => {
-    expect(suggestion([serie(4, 'rouge')], 'reduire', 'rouge')!.paliers).toEqual(['orange', 'decouverte']);
-    expect(suggestion([serie(2, 'orange')], 'reduire', 'orange')!.paliers).toEqual(['vert', 'decouverte']);
+  it('sous 5/10 : fiche méthode et palier inférieur', () => {
+    const r = suggestion([serie(4, 'rouge')], 'reduire', 'rouge')!;
+    expect(r.paliers).toEqual(['orange']);
+    expect(r.methode).toBe(true);
+    expect(suggestion([serie(2, 'orange')], 'reduire', 'orange')!.paliers).toEqual(['vert']);
     expect(suggestion([serie(4)], 'reduire', 'vert')!.paliers).toEqual(['decouverte']);
     const d = suggestion([serie(3, 'decouverte')], 'reduire', 'decouverte')!;
     expect(d.type).toBe('descendre');
     expect(d.paliers).toEqual([]);
+    expect(d.methode).toBe(true);
     expect(suggestion([serie(5)], 'reduire', 'vert')).toBeNull();
+  });
+
+  it('demi-points : 4,5/10 fait descendre, 7,5 puis 8 ne suffisent pas pour monter', () => {
+    expect(suggestion([serie(4.5)], 'reduire', 'vert')!.type).toBe('descendre');
+    expect(suggestion([serie(7.5), serie(8)], 'reduire', 'vert')).toBeNull();
+    expect(suggestion([serie(8.5), serie(8)], 'reduire', 'vert')!.type).toBe('monter');
   });
 
   it('la baisse l’emporte sur deux bonnes séries plus anciennes', () => {

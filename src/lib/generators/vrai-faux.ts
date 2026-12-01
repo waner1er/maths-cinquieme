@@ -33,7 +33,7 @@ const decouverte: Modele[] = [
   },
 ];
 
-const vert: Modele[] = [
+export const vert: Modele[] = [
   () => {
     const k = coef(9), b = entier(2, 9);
     const r = `On distribue ${k} : ${k}(x + ${b}) = ${k} × x + ${k} × ${b} = ${k}x + ${k * b}.`;
@@ -146,7 +146,7 @@ export function remplacer(expr: string, x: number): string {
     .replace(/\)\(/g, ') × (');
 }
 
-function question(modele: Modele): Question {
+export function question(modele: Modele): Question {
   const m = modele();
   const e = pile() ? m.vraie : m.fausse;
   const vraie = estVraie(e);
@@ -172,6 +172,8 @@ function question(modele: Modele): Question {
     verifier: verifChoix(attendu),
     correction,
     choix: [VRAI, FAUX],
+    notion: 'tester-egalite',
+    indices: ['Essaie une valeur de x, par exemple x = 2 : les deux membres donnent-ils le même nombre ?', 'Un seul contre-exemple suffit pour qu’une égalité soit fausse. Si elle te semble vraie, cherche la règle de calcul qui le montre.'],
   };
 }
 

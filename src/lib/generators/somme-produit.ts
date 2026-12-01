@@ -69,7 +69,7 @@ export function modele(niveau: Niveau): Modele {
   return BASE[niveau === 'defi' ? niveauDefi() : niveau]();
 }
 
-function question(m: Modele): Question {
+export function question(m: Modele): Question {
   const correction =
     m.type === SOMME
       ? [
@@ -90,6 +90,8 @@ function question(m: Modele): Question {
     verifier: verifChoix(m.type),
     correction,
     choix: [SOMME, PRODUIT],
+    notion: 'somme-produit',
+    indices: ['Cherche la dernière opération à effectuer si on calculait l’expression.', 'Si la dernière opération est une addition ou une soustraction, c’est une somme ; si c’est une multiplication, c’est un produit. Ce qui est entre parenthèses se calcule avant.'],
   };
 }
 

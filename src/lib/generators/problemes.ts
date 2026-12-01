@@ -29,47 +29,52 @@ function resolution(e: Equation): string[] {
 
 // ---------- Énoncés ----------
 
-function billes(b: number, x: number): Probleme {
+export function billes(b: number, x: number): Probleme {
   return { texte: `Sami avait des billes. Il en gagne ${b} à la récréation et en a maintenant ${x + b}.`, inconnue: 'le nombre de billes au départ', unite: 'billes', eq: { t: 'add', b, c: x + b } };
 }
-function age(b: number, x: number): Probleme {
+export function age(b: number, x: number): Probleme {
   return { texte: `Dans ${b} ans, Inès aura ${x + b} ans.`, inconnue: 'l’âge d’Inès aujourd’hui', unite: 'ans', eq: { t: 'add', b, c: x + b } };
 }
-function depense(b: number, x: number): Probleme {
+export function depense(b: number, x: number): Probleme {
   return { texte: `Noa avait de l’argent. Après avoir dépensé ${nb(b)} €, il lui reste ${nb(arrondi(x - b))} €.`, inconnue: 'la somme de départ, en euros', unite: '€', eq: { t: 'add', b: -b, c: arrondi(x - b) } };
 }
-function temperature(b: number, x: number): Probleme {
+export function temperature(b: number, x: number): Probleme {
   return { texte: `Ce matin, la température a baissé de ${b} °C. Il fait maintenant ${nb(x - b)} °C.`, inconnue: 'la température avant la baisse, en °C', unite: '°C', eq: { t: 'add', b: -b, c: x - b } };
 }
-function cahiers(a: number, x: number): Probleme {
+export function cahiers(a: number, x: number): Probleme {
   return { texte: `${a} cahiers identiques coûtent ${nb(arrondi(a * x))} € au total.`, inconnue: 'le prix d’un cahier, en euros', unite: '€', eq: { t: 'mul', a, c: arrondi(a * x) } };
 }
-function rectangleAire(a: number, x: number): Probleme {
+export function rectangleAire(a: number, x: number): Probleme {
   return { texte: `Un rectangle a une largeur de ${a} cm et une aire de ${nb(arrondi(a * x))} cm².`, inconnue: 'sa longueur, en cm', unite: 'cm', eq: { t: 'mul', a, c: arrondi(a * x) } };
 }
-function carrePerimetre(x: number): Probleme {
+export function carrePerimetre(x: number): Probleme {
   return { texte: `Le périmètre d’un carré est ${nb(arrondi(4 * x))} cm.`, inconnue: 'la longueur de son côté, en cm', unite: 'cm', eq: { t: 'mul', a: 4, c: arrondi(4 * x) } };
 }
-function triangle(x: number): Probleme {
+export function triangle(x: number): Probleme {
   return { texte: `Un triangle équilatéral a un périmètre de ${nb(arrondi(3 * x))} cm.`, inconnue: 'la longueur d’un côté, en cm', unite: 'cm', eq: { t: 'mul', a: 3, c: arrondi(3 * x) } };
 }
-function partage(a: number, x: number): Probleme {
+export function partage(a: number, x: number): Probleme {
   return { texte: `On partage ${a * x} bonbons équitablement entre ${a} enfants.`, inconnue: 'le nombre de bonbons par enfant', unite: 'bonbons', eq: { t: 'mul', a, c: a * x } };
 }
 
 // ---------- Questions ----------
 
-function resoudre(p: Probleme): Question {
+export function resoudre(p: Probleme): Question {
   const x = solution(p.eq);
   return questionNombre(`${p.texte} On note x ${p.inconnue}. Trouve x.`, undefined, x, [
     `On traduit l’énoncé par une équation : ${ecrire(p.eq)}.`,
     ...resolution(p.eq),
     `Réponse : ${nb(x)} ${p.unite}.`,
-  ], { prefixe: 'x =', verifier: verifNombre(x, { prefixe: true }) });
+  ], {
+    prefixe: 'x =',
+    verifier: verifNombre(x, { prefixe: true }),
+    notion: 'probleme-resoudre',
+    indices: ['Traduis l’énoncé par une équation en x, puis résous-la avec l’opération inverse.', `L’équation est ${ecrire(p.eq)}.`],
+  });
 }
 
 /** Choisir l'équation qui traduit le problème. */
-function modeliser(p: Probleme): Question {
+export function modeliser(p: Probleme): Question {
   const juste = ecrire(p.eq);
   const e = p.eq;
   const leurres: Equation[] =
@@ -84,7 +89,13 @@ function modeliser(p: Probleme): Question {
         : `On part de x et on enlève ${nb(-e.b)} pour obtenir ${nb(e.c)} : x − ${nb(-e.b)} = ${nb(e.c)}.`
       : `${nb(e.a)} fois x donne ${nb(e.c)} : ${nb(e.a)}x = ${nb(e.c)}.`,
     `Pour vérifier, on remplace x par la solution ${nbp(solution(e))} : l’égalité est vraie.`,
-  ]);
+  ], {
+    notion: 'mise-en-equation',
+    indices: [
+      'Suis l’histoire dans l’ordre : pars de x, applique ce qui se passe, et écris que c’est égal au résultat donné.',
+      e.t === 'add' ? (e.b > 0 ? 'Dans l’histoire, on ajoute quelque chose à x.' : 'Dans l’histoire, on enlève quelque chose à x.') : 'Dans l’histoire, x est pris plusieurs fois : c’est une multiplication.',
+    ],
+  });
 }
 
 /** Découverte : une seule opération, résultats sous 20. */

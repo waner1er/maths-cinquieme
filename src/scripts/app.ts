@@ -10,6 +10,9 @@ import { CHAPITRES, NIVEAUX, estNiveau, type Niveau, type Question, type Theme }
 import { apercu, creerSerie, exemplePalier, TAILLE_SERIE } from '../lib/serie';
 import { Stockage } from '../lib/stockage';
 import { suggestion } from '../lib/progression';
+import { fiche, exempleFiche, notionsARevoir } from '../lib/cours';
+import { ScoreSerie, ecrireScore, POINT } from '../lib/score';
+import { typo } from '../lib/format';
 
 const app = document.getElementById('app')!;
 
@@ -70,6 +73,77 @@ function empilerFractions(racine: HTMLElement) {
   }
 }
 
+/**
+ * Typographie française (espace fine insécable devant ? ! : ;) appliquée à tous
+ * les textes affichés, au fur et à mesure qu'ils sont ajoutés à la page.
+ * Les écritures mathématiques (expressions, fractions, figures) ne sont pas touchées.
+ */
+const HORS_TYPO = '.expression, .apercu-expression, .frac, svg, script, style';
+function corrigerTexte(t: Text) {
+  if (t.parentElement?.closest(HORS_TYPO)) return;
+  const nouveau = typo(t.data, t.previousSibling !== null);
+  if (nouveau !== t.data) t.data = nouveau;
+}
+function typographier(racine: Node) {
+  if (racine.nodeType === Node.TEXT_NODE) return corrigerTexte(racine as Text);
+  const marcheur = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);
+  for (let n = marcheur.nextNode(); n; n = marcheur.nextNode()) corrigerTexte(n as Text);
+}
+new MutationObserver((mutations) => {
+  for (const m of mutations) {
+    if (m.type === 'characterData') corrigerTexte(m.target as Text);
+    else m.addedNodes.forEach(typographier);
+  }
+}).observe(document.body, { childList: true, subtree: true, characterData: true });
+typographier(document.body);
+
+// ---------- Fiches méthode (fenêtre « Revoir la méthode ») ----------
+
+const dialogue = el('dialog', { class: 'fiches', 'aria-labelledby': 'titre-fiches' });
+document.body.append(dialogue);
+// Un clic sur le fond (hors du contenu) ferme la fenêtre.
+dialogue.addEventListener('click', (e) => {
+  if (e.target === dialogue) dialogue.close();
+});
+
+/**
+ * Ouvre les fiches méthode des notions données. Une seule fiche : affichée en
+ * entier ; plusieurs : repliables, la première ouverte.
+ * `eviter` : question en cours, pour que l'exemple soit différent.
+ */
+function ouvrirFiches(ids: string[], options: { eviter?: Question; intro?: string } = {}) {
+  const fiches = ids.map(fiche).filter((f) => f !== undefined);
+  if (!fiches.length) return;
+  const fermer = el('button', { class: 'bouton petit', type: 'button' }, 'Fermer');
+  fermer.addEventListener('click', () => dialogue.close());
+  const contenu = fiches.map((f, i) => {
+    const zoneExemple = el('div', { class: 'zone-exemple' });
+    const tirer = () => {
+      zoneExemple.replaceChildren(blocExemple(exempleFiche(f, options.eviter)));
+      empilerFractions(zoneExemple);
+    };
+    tirer();
+    const autre = el('button', { class: 'bouton petit', type: 'button' }, 'Un autre exemple');
+    autre.addEventListener('click', tirer);
+    const corps = [el('p', { class: 'regle' }, f.regle), zoneExemple, autre];
+    if (fiches.length === 1) return el('section', { class: 'fiche' }, el('h3', {}, f.titre), ...corps);
+    const d = el('details', { class: 'fiche' }, el('summary', {}, f.titre), ...corps);
+    d.open = i === 0;
+    return d;
+  });
+  const corps = el(
+    'div',
+    { class: 'fiches-corps' },
+    el('div', { class: 'fiches-entete' }, el('h2', { id: 'titre-fiches' }, 'Revoir la méthode'), fermer),
+    ...(options.intro ? [el('p', { class: 'intro' }, options.intro)] : []),
+    ...contenu,
+  );
+  dialogue.replaceChildren(corps);
+  empilerFractions(corps);
+  dialogue.showModal();
+  corps.scrollTop = 0;
+}
+
 // ---------- Vue 1 : thèmes ----------
 
 function vueAccueil() {
@@ -83,7 +157,7 @@ function vueAccueil() {
       const records = el('span', { class: 'records' });
       for (const n of NIVEAUX) {
         const r = lireRecord(t.id, n.id);
-        records.append(el('span', { class: `pastille ${n.id}`, title: `${n.nom} : ${r === null ? 'pas encore joué' : `meilleur score ${r}/10`}` }, r === null ? '–' : String(r)));
+        records.append(el('span', { class: `pastille ${n.id}`, title: `${n.nom} : ${r === null ? 'pas encore joué' : `meilleur score ${ecrireScore(r)}/10`}` }, r === null ? '–' : ecrireScore(r)));
       }
       grille.append(
         el('a', { class: 'theme', href: `#${t.id}` }, el('span', { class: 'numero' }, String(numero)), el('span', { class: 'titre' }, t.titre), el('span', { class: 'resume' }, t.resume), records),
@@ -118,11 +192,13 @@ function vueNiveaux(t: Theme) {
           el('span', { class: 'apercu-consigne' }, a.consigne),
           ...(a.expression ? [el('span', { class: 'apercu-expression' }, a.expression)] : []),
         ),
-        el('span', { class: 'record' }, r === null ? 'Pas encore joué' : `Meilleur score : ${r} / 10`),
+        el('span', { class: 'record' }, r === null ? 'Pas encore joué' : `Meilleur score : ${ecrireScore(r)} / 10`),
       ),
     );
   }
-  app.replaceChildren(el('a', { class: 'retour', href: '#' }, '‹ Thèmes'), el('h1', {}, t.titre), el('p', { class: 'intro' }, 'Choisis ton niveau.'), liste);
+  const methode = el('button', { class: 'bouton methode', type: 'button' }, 'Revoir la méthode');
+  methode.addEventListener('click', () => ouvrirFiches(t.notions));
+  app.replaceChildren(el('a', { class: 'retour', href: '#' }, '‹ Thèmes'), el('h1', {}, t.titre), el('div', { class: 'avant-niveaux' }, el('p', { class: 'intro' }, 'Choisis ton niveau.'), methode), liste);
   empilerFractions(liste);
   document.title = `${t.titre} – Maths 5e`;
   (liste.firstElementChild as HTMLElement).focus();
@@ -130,7 +206,7 @@ function vueNiveaux(t: Theme) {
 
 // ---------- Vue 3 : exercices ----------
 
-/** Palier Découverte : exemple résolu affiché au-dessus de la question. */
+/** Exemple résolu : au-dessus de la question (Découverte) et dans les fiches méthode. */
 function blocExemple(ex: Question): HTMLElement {
   const contenu: Node[] = [el('p', { class: 'titre-exemple' }, 'Exemple résolu'), el('p', { class: 'enonce', html: ex.enonce })];
   if (ex.expression) contenu.push(el('p', { class: 'expression' }, ex.expression));
@@ -147,8 +223,9 @@ function vueSerie(t: Theme, niveau: Niveau) {
   document.title = `${t.titre} (${nomNiveau(niveau)}) – Maths 5e`;
   const serie = creerSerie(t.generateur, niveau);
   let index = 0;
-  let score = 0;
-  const erreurs: string[] = [];
+  const points = new ScoreSerie();
+  // Le Défi se joue sans aide : ni indice, ni fiche pendant la série.
+  const avecAides = niveau !== 'defi';
 
   const barre = el('div', { class: 'barre' }, el('div', { class: 'remplissage' }));
   const compteur = el('span', { class: 'compteur' });
@@ -162,7 +239,7 @@ function vueSerie(t: Theme, niveau: Niveau) {
 
   function majProgression() {
     (barre.firstElementChild as HTMLElement).style.width = `${(index / TAILLE_SERIE) * 100}%`;
-    compteur.textContent = `Question ${Math.min(index + 1, TAILLE_SERIE)} / ${TAILLE_SERIE} · Score ${score}`;
+    compteur.textContent = `Question ${Math.min(index + 1, TAILLE_SERIE)} / ${TAILLE_SERIE} · Score ${ecrireScore(points.score)}`;
     barre.setAttribute('role', 'progressbar');
     barre.setAttribute('aria-valuenow', String(index));
     barre.setAttribute('aria-valuemax', String(TAILLE_SERIE));
@@ -180,6 +257,41 @@ function vueSerie(t: Theme, niveau: Niveau) {
     if (q.figure) blocs.push(el('div', { class: 'figure', html: q.figure }));
 
     let termine = false;
+
+    // Indices progressifs et fiche méthode. En Découverte, le premier indice est
+    // visible d'emblée et ne coûte rien ; chaque indice demandé ensuite fait
+    // passer la question à un demi-point.
+    const indices = avecAides ? (q.indices ?? []) : [];
+    let montres = 0;
+    let demandes = 0;
+    const listeIndices = el('ul', { class: 'indices' });
+    const boutonIndice = el('button', { class: 'bouton petit', type: 'button' });
+    const majIndice = () => {
+      boutonIndice.textContent = montres === 0 ? 'Un indice' : 'Un autre indice';
+      boutonIndice.hidden = termine || montres >= indices.length;
+    };
+    const montrerIndice = () => {
+      listeIndices.append(el('li', {}, el('strong', {}, indices.length > 1 ? `Indice ${montres + 1} : ` : 'Indice : '), indices[montres]));
+      empilerFractions(listeIndices);
+      montres++;
+      majIndice();
+    };
+    boutonIndice.addEventListener('pointerdown', (e) => e.preventDefault()); // garde le focus dans le champ
+    boutonIndice.addEventListener('click', () => {
+      if (termine || montres >= indices.length) return;
+      demandes++;
+      montrerIndice();
+    });
+    majIndice();
+    if (niveau === 'decouverte' && indices.length) montrerIndice();
+    if (avecAides) {
+      const boutonMethode = el('button', { class: 'bouton petit', type: 'button' }, 'Revoir la méthode');
+      boutonMethode.addEventListener('click', () => ouvrirFiches([q.notion ?? ''], { eviter: q }));
+      const barre = el('div', { class: 'aides' });
+      if (indices.length) barre.append(boutonIndice);
+      if (q.notion && fiche(q.notion)) barre.append(boutonMethode);
+      blocs.push(listeIndices, barre);
+    }
     const suivant = el('button', { class: 'bouton principal suivant', type: 'button', hidden: '' }, index === TAILLE_SERIE - 1 ? 'Voir mon score' : 'Question suivante');
     suivant.addEventListener('click', () => {
       index++;
@@ -190,12 +302,12 @@ function vueSerie(t: Theme, niveau: Niveau) {
     function conclure(juste: boolean, desactiver: () => void) {
       termine = true;
       desactiver();
+      majIndice();
+      const gagnes = points.repondre(q, juste, demandes, t.id);
       if (juste) {
-        score++;
         retour.className = 'retour-reponse juste';
-        retour.replaceChildren(el('strong', {}, 'Bravo, c’est juste !'));
+        retour.replaceChildren(el('strong', {}, gagnes < POINT ? 'C’est juste ! Avec un indice, tu gagnes un demi-point.' : 'Bravo, c’est juste !'));
       } else {
-        erreurs.push(q.notion ?? q.origine ?? t.id);
         retour.className = 'retour-reponse faux';
         const etapes = el('ol', { class: 'etapes' }, ...q.correction.map((c) => el('li', {}, c)));
         retour.replaceChildren(el('strong', {}, 'Pas tout à fait.'), el('p', {}, 'La bonne réponse : ', el('span', { class: 'attendu' }, q.reponseAttendue)), el('p', { class: 'titre-etapes' }, 'Correction'), etapes);
@@ -306,24 +418,37 @@ function vueSerie(t: Theme, niveau: Niveau) {
     index = TAILLE_SERIE;
     majProgression();
     compteur.textContent = 'Série terminée';
-    const record = stockage.enregistrerSerie({ theme: t.id, niveau, score, total: TAILLE_SERIE, erreurs });
+    const { score, erreurs, aides } = points;
+    const record = stockage.enregistrerSerie({ theme: t.id, niveau, score, total: TAILLE_SERIE, erreurs, aides });
     const meilleur = lireRecord(t.id, niveau);
+    // Fiches des notions ratées, de la plus ratée à la moins ratée.
+    const aRevoir = notionsARevoir(erreurs);
+    const boutonMethode = (classe: string) => {
+      const b = el('button', { class: `bouton ${classe}`.trim(), type: 'button' }, 'Revoir la méthode');
+      b.addEventListener('click', () => ouvrirFiches(aRevoir.length ? aRevoir : t.notions, aRevoir.length ? { intro: aRevoir.length > 1 ? 'Les notions de tes erreurs, de la plus fréquente à la moins fréquente.' : 'La notion de tes erreurs.' } : {}));
+      return b;
+    };
     const message = score === 10 ? 'Parfait !' : score >= 8 ? 'Très bien !' : score >= 5 ? 'Bien, continue comme ça.' : 'Courage, rejoue pour progresser.';
     const rejouer = el('button', { class: 'bouton principal', type: 'button' }, 'Rejouer');
     rejouer.addEventListener('click', () => vueSerie(t, niveau));
     const blocs: Node[] = [
-      el('p', { class: 'score' }, `${score} / ${TAILLE_SERIE}`),
+      el('p', { class: 'score' }, `${ecrireScore(score)} / ${TAILLE_SERIE}`),
       el('p', { class: 'message' }, message),
-      el('p', { class: 'meilleur' }, record && score > 0 ? 'Nouveau record !' : meilleur !== null ? `Meilleur score : ${meilleur} / ${TAILLE_SERIE}` : ''),
+      el('p', { class: 'meilleur' }, record && score > 0 ? 'Nouveau record !' : meilleur !== null ? `Meilleur score : ${ecrireScore(meilleur)} / ${TAILLE_SERIE}` : ''),
+      ...(aides.length ? [el('p', { class: 'detail-score' }, aides.length > 1 ? `Dont ${aides.length} réponses justes après un indice (un demi-point chacune).` : 'Dont une réponse juste après un indice (un demi-point).')] : []),
     ];
     const conseil = suggestion(stockage.profil.historique, t.id, niveau);
     let premierLien: HTMLElement | null = null;
     if (conseil) {
-      const liens = conseil.paliers.map((p) => el('a', { class: `bouton palier ${p}`, href: `#${t.id}/${p}` }, `Palier ${nomNiveau(p)}`));
+      const liens: HTMLElement[] = conseil.paliers.map((p) => el('a', { class: `bouton palier ${p}`, href: `#${t.id}/${p}` }, `Palier ${nomNiveau(p)}`));
+      if (conseil.methode) liens.unshift(boutonMethode('principal'));
       premierLien = liens[0] ?? null;
       blocs.push(el('div', { class: `conseil ${conseil.type}`, role: 'status' }, el('p', {}, conseil.message), ...(liens.length ? [el('div', { class: 'liens-conseil' }, ...liens)] : [])));
     }
-    blocs.push(el('div', { class: 'actions' }, rejouer, el('a', { class: 'bouton', href: `#${t.id}` }, 'Changer de niveau'), el('a', { class: 'bouton', href: '#' }, 'Autre thème')));
+    const actions: HTMLElement[] = [rejouer];
+    if (erreurs.length && !conseil?.methode) actions.push(boutonMethode(''));
+    actions.push(el('a', { class: 'bouton', href: `#${t.id}` }, 'Changer de niveau'), el('a', { class: 'bouton', href: '#' }, 'Autre thème'));
+    blocs.push(el('div', { class: 'actions' }, ...actions));
     zone.replaceChildren(...blocs);
     (premierLien ?? rejouer).focus();
   }
@@ -337,6 +462,7 @@ function router() {
   const [idTheme, niveau] = decodeURIComponent(location.hash.slice(1)).split('/');
   const t = idTheme ? trouverTheme(idTheme) : undefined;
   window.scrollTo(0, 0);
+  if (dialogue.open) dialogue.close();
   if (!t) return vueAccueil();
   if (estNiveau(niveau)) return vueSerie(t, niveau);
   return vueNiveaux(t);

@@ -20,7 +20,7 @@ function enchaine(morceaux: [number, string][]): string {
 }
 
 /** Question sur un polynôme écrit sous forme de somme de termes. */
-function depuisTermes(liste: Terme[], x: number): Question {
+export function depuisTermes(liste: Terme[], x: number): Question {
   const v = nbp(x);
   const valeurs = liste.map(([c, d]) => arrondi(Math.abs(c * x ** d)));
   const total = arrondi(liste.reduce((s, [c, d]) => s + c * x ** d, 0));
@@ -50,11 +50,20 @@ function depuisTermes(liste: Terme[], x: number): Question {
     verifier: verifNombre(total),
     correction: etapes,
     variable: null,
+    ...(liste.some(([, d]) => d === 2)
+      ? {
+          notion: 'substitution-carre',
+          indices: ['Remplace x par sa valeur. x² = x × x : calcule le carré avant de multiplier.', `${v}² = ${v} × ${v}`],
+        }
+      : {
+          notion: 'substitution',
+          indices: ['Remplace x par sa valeur : 3x veut dire 3 × x.', `On obtient ${etapes[1]}.`],
+        }),
   };
 }
 
 /** k(x + b) */
-function factorisee(k: number, b: number, x: number): Question {
+export function factorisee(k: number, b: number, x: number): Question {
   const s = arrondi(x + b);
   const total = arrondi(k * s);
   const inter = b < 0 ? `x ${MOINS} ${nb(-b)}` : `x + ${nb(b)}`;
@@ -71,6 +80,8 @@ function factorisee(k: number, b: number, x: number): Question {
       `= ${nb(total)}`,
     ],
     variable: null,
+    notion: 'substitution',
+    indices: ['Remplace x par sa valeur, puis calcule d’abord la parenthèse.', `On obtient ${nb(k)} × (${nb(x)}${b < 0 ? ` ${MOINS} ${nb(-b)}` : ` + ${nb(b)}`}).`],
   };
 }
 

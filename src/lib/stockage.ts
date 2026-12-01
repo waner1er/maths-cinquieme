@@ -25,11 +25,19 @@ export interface SerieJouee {
   date: string;
   /** Notions des questions ratées (une entrée par erreur). */
   erreurs: string[];
+  /**
+   * Notions des questions réussies après un indice (un demi-point chacune).
+   * Absent dans les séries enregistrées avant les indices.
+   */
+  aides?: string[];
 }
 
 export interface Profil {
   nom: string;
-  /** records[thème][niveau] = meilleur score */
+  /**
+   * records[thème][niveau] = meilleur score sur 10. Depuis les indices, un score
+   * peut finir par ,5 (demi-point) ; les anciens records entiers restent valables.
+   */
   records: Record<string, Record<string, number>>;
   historique: SerieJouee[];
 }

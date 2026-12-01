@@ -38,24 +38,24 @@ export function decomposer(n: number): [number, number][] {
 
 const ecrireDecompo = (d: [number, number][]) => d.map(([p, e]) => p + exposant(e)).join(' × ');
 
-function divisibilite(n: number, d: 3 | 9): Question {
+export function divisibilite(n: number, d: 3 | 9): Question {
   const s = sommeChiffres(n);
   const oui = s % d === 0;
   return questionChoix(`Le nombre ${n} est-il divisible par ${d} ?`, undefined, [OUI, NON], oui ? OUI : NON, [
     `Un nombre est divisible par ${d} si la somme de ses chiffres est divisible par ${d}.`,
     `${detailChiffres(n)} = ${s}`,
     oui ? `${s} est divisible par ${d}, donc ${n} aussi : ${n} = ${d} × ${n / d}.` : `${s} n’est pas divisible par ${d}, donc ${n} non plus.`,
-  ]);
+  ], { notion: 'divisibilite', indices: [`Additionne les chiffres de ${n}.`, `${detailChiffres(n)} = ${s}. Ce nombre est-il dans la table de ${d} ?`] });
 }
 
-function premier(n: number): Question {
+export function premier(n: number): Question {
   const p = estPremier(n);
   const plusPetitDiviseur = diviseurs(n).find((d) => d > 1 && d < n);
   return questionChoix(`Le nombre ${n} est-il premier ?`, undefined, [OUI, NON], p ? OUI : NON, [
     'Un nombre premier a exactement deux diviseurs : 1 et lui-même.',
     p ? `${n} n’est divisible que par 1 et par ${n} : il est premier.` : `${n} = ${plusPetitDiviseur} × ${n / plusPetitDiviseur!} : il a d’autres diviseurs que 1 et ${n}, il n’est pas premier.`,
     'Les nombres premiers jusqu’à 30 : 2, 3, 5, 7, 11, 13, 17, 19, 23, 29.',
-  ]);
+  ], { notion: 'nombres-premiers', indices: ['Un nombre premier a exactement deux diviseurs : 1 et lui-même.', `Essaie de diviser ${n} par 2, 3, 5, 7… Une division tombe-t-elle juste ?`] });
 }
 
 /** « Donne un diviseur de n autre que 1 et n » : plusieurs réponses possibles. */
@@ -76,10 +76,12 @@ function unDiviseur(n: number): Question {
     verifier,
     correction: [`d est un diviseur de ${n} si la division de ${n} par d tombe juste.`, `Les diviseurs de ${n} sont : ${liste.join(' ; ')}.`, `Toute réponse parmi ${possibles.join(' ; ')} convient.`],
     variable: null,
+    notion: 'diviseurs',
+    indices: [`Cherche un nombre qui divise ${n} exactement, sans reste.`, n % 2 === 0 ? `${n} est pair : il est dans la table de 2.` : `Essaie la table de 3, puis celle de 5.`],
   };
 }
 
-function nombreDiviseurs(n: number): Question {
+export function nombreDiviseurs(n: number): Question {
   const liste = diviseurs(n);
   const paires: string[] = [];
   for (const d of liste) if (d * d <= n) paires.push(`${d} × ${n / d}`);
@@ -87,16 +89,16 @@ function nombreDiviseurs(n: number): Question {
     `On cherche les produits égaux à ${n} : ${paires.join(' ; ')}.`,
     `Les diviseurs de ${n} sont : ${liste.join(' ; ')}.`,
     `${n} a donc ${liste.length} diviseurs.`,
-  ]);
+  ], { notion: 'diviseurs', indices: [`Cherche les diviseurs par paires : des produits égaux à ${n}.`, `Commence par 1 × ${n}, puis 2 × …, 3 × … N’oublie ni 1 ni ${n}.`] });
 }
 
-function plusPetitMultiple(k: number, seuil: number): Question {
+export function plusPetitMultiple(k: number, seuil: number): Question {
   const m = (Math.floor(seuil / k) + 1) * k;
   return questionNombre(`Quel est le plus petit multiple de ${k} strictement supérieur à ${seuil} ?`, undefined, m, [
     `Les multiples de ${k} sont les résultats de la table de ${k}.`,
     `${k} × ${m / k - 1} = ${m - k}, c’est encore ≤ ${seuil}.`,
     `${k} × ${m / k} = ${m} : c’est le premier qui dépasse ${seuil}.`,
-  ]);
+  ], { notion: 'multiples', indices: [`Les multiples de ${k} sont les nombres de la table de ${k}.`, `${k} × ${m / k - 1} = ${m - k}. Quel est le multiple suivant ?`] });
 }
 
 /** Facteurs d'un produit saisi : 2 × 2 × 3, 2² × 3. Renvoie null si ce n'est pas un produit de nombres ou puissances. */
@@ -111,7 +113,7 @@ function facteursSaisis(n: Noeud): { base: number; exp: number }[] | null {
   return r;
 }
 
-function decomposition(n: number): Question {
+export function decomposition(n: number): Question {
   const d = decomposer(n);
   const verifier = (saisie: string): Verdict => {
     const r = lire(saisie, null);
@@ -142,11 +144,13 @@ function decomposition(n: number): Question {
     verifier,
     correction: ['On divise par le plus petit nombre premier possible, et on recommence avec le quotient.', ...etapes, produit === puissances ? `Donc ${n} = ${produit}` : `Donc ${n} = ${produit} = ${puissances}`],
     variable: null,
+    notion: 'decomposition',
+    indices: ['Divise par le plus petit nombre premier possible (2, 3, 5, 7…), puis recommence avec le quotient.', `${n} = ${d[0][0]} × ${n / d[0][0]}. Continue avec ${n / d[0][0]}.`],
   };
 }
 
 /** Chiffre manquant pour que le nombre soit divisible par 3 ou 9. */
-function chiffreManquant(d: 3 | 9): Question {
+export function chiffreManquant(d: 3 | 9): Question {
   const avant = entier(1, 9), apres = entier(0, 9), centaine = pile();
   const nombre = (c: number) => (centaine ? Number(`${avant}${c}${apres}`) : Number(`${avant}${apres}${c}`));
   const ecrit = centaine ? `${avant}?${apres}` : `${avant}${apres}?`;
@@ -167,11 +171,13 @@ function chiffreManquant(d: 3 | 9): Question {
       `Chiffres possibles : ${possibles.join(' ; ')} (par exemple ${nombre(possibles[0])} : ${detailChiffres(nombre(possibles[0]))} = ${sommeChiffres(nombre(possibles[0]))}).`,
     ],
     variable: null,
+    notion: 'divisibilite',
+    indices: [`La somme des chiffres doit être dans la table de ${d}.`, `Sans le chiffre manquant, la somme vaut ${s}. Que faut-il ajouter pour tomber dans la table de ${d} ?`],
   };
 }
 
 /** Nombres à décomposer : produits de petits premiers. */
-function nombreCompose(max: number): number {
+export function nombreCompose(max: number): number {
   for (;;) {
     let n = 1;
     const k = entier(2, 4);

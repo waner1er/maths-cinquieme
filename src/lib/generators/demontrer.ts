@@ -162,7 +162,7 @@ export function contreExemples(a: AffirmationFausse): number[] {
 const citer = (texte: string) => `<strong>« ${texte} »</strong>`;
 
 /** « Trouve un contre-exemple » : toute valeur qui réfute est acceptée. */
-function contreExemple(a: AffirmationFausse): Question {
+export function contreExemple(a: AffirmationFausse): Question {
   const ce = contreExemples(a);
   const [min, max] = a.domaine ?? [0, 0];
   const quoi = !a.domaine
@@ -194,6 +194,11 @@ function contreExemple(a: AffirmationFausse): Question {
     ],
     variable: null,
     ...(a.lettre ? { prefixe: 'n =' } : {}),
+    notion: 'contre-exemple',
+    indices: [
+      'Un contre-exemple est une valeur pour laquelle l’affirmation est fausse. Essaie des valeurs une par une.',
+      a.domaine ? `Teste les valeurs de ${min} à ${max} dans l’ordre et vérifie à chaque fois.` : 'Pense aussi aux nombres entre 0 et 1, à 0 et aux nombres négatifs.',
+    ],
   };
 }
 
@@ -286,13 +291,18 @@ export const VRAIES: AffirmationVraie[] = [
   },
 ];
 
-const SIMPLES_VRAIES = VRAIES.slice(0, 4);
+export const SIMPLES_VRAIES = VRAIES.slice(0, 4);
 
 // ---------- Que peut-on conclure ? ----------
 
-type Scenario = 'essais' | 'contre-exemple' | 'preuve';
+const INDICES_DEMONSTRATION = [
+  'Des exemples qui marchent ne prouvent rien : il faudrait vérifier toutes les valeurs.',
+  'Un seul contre-exemple suffit pour réfuter. Un calcul avec une lettre vaut pour toutes les valeurs : c’est une démonstration.',
+];
 
-function conclure(scenario: Scenario, vraies: AffirmationVraie[], fausses: AffirmationFausse[]): Question {
+export type Scenario = 'essais' | 'contre-exemple' | 'preuve';
+
+export function conclure(scenario: Scenario, vraies: AffirmationVraie[], fausses: AffirmationFausse[]): Question {
   const qui = parmi(PRENOMS);
   if (scenario === 'preuve') {
     const a = parmi(vraies);
@@ -302,6 +312,7 @@ function conclure(scenario: Scenario, vraies: AffirmationVraie[], fausses: Affir
       CONCLUSIONS,
       VRAIE,
       ['Un calcul avec une lettre est valable pour toutes les valeurs à la fois : c’est une démonstration.', ...a.preuve],
+      { notion: 'demonstration', indices: INDICES_DEMONSTRATION },
     );
   }
   if (scenario === 'contre-exemple') {
@@ -313,6 +324,7 @@ function conclure(scenario: Scenario, vraies: AffirmationVraie[], fausses: Affir
       CONCLUSIONS,
       FAUSSE,
       [`${a.lettre ? `n = ${v}` : v} est un contre-exemple : l’affirmation ne marche pas pour cette valeur.`, 'Un seul contre-exemple suffit pour montrer qu’une affirmation est fausse.'],
+      { notion: 'demonstration', indices: INDICES_DEMONSTRATION },
     );
   }
   // Quelques essais réussis : on ne peut pas conclure, que l'affirmation soit vraie ou fausse.
@@ -326,6 +338,7 @@ function conclure(scenario: Scenario, vraies: AffirmationVraie[], fausses: Affir
       CONCLUSIONS,
       ON_NE_SAIT_PAS,
       ['Quelques exemples qui marchent ne suffisent pas : il faudrait que ce soit vrai pour toutes les valeurs.', 'Ici l’affirmation est vraie, mais seule une démonstration le prouve :', ...a.preuve],
+      { notion: 'demonstration', indices: INDICES_DEMONSTRATION },
     );
   }
   const a = parmi(fausses.filter((f) => f.domaine && f.lettre));
@@ -337,6 +350,7 @@ function conclure(scenario: Scenario, vraies: AffirmationVraie[], fausses: Affir
     CONCLUSIONS,
     ON_NE_SAIT_PAS,
     ['Quelques exemples qui marchent ne suffisent pas : il faudrait que ce soit vrai pour toutes les valeurs.', `D’ailleurs, l’affirmation est fausse : pour n = ${ce}, ${a.essai(ce)}.`],
+    { notion: 'demonstration', indices: INDICES_DEMONSTRATION },
   );
 }
 
@@ -350,19 +364,19 @@ function troisEssais(): number[] {
 
 const MSG_PREUVE = 'Quel raisonnement démontre cette affirmation ?';
 
-function choisirPreuve(a: AffirmationVraie): Question {
+export function choisirPreuve(a: AffirmationVraie): Question {
   const essais = `Elle marche pour ${troisEssais().map((v) => a.essai(v)).join(' ; ')}`;
   return questionChoix(`On veut démontrer : ${citer(a.texte)}<br>${MSG_PREUVE}`, undefined, melanger([a.resume, a.unExemple, essais]), a.resume, [
     `« ${a.unExemple} » : un seul exemple ne prouve rien.`,
     'Quelques essais réussis ne prouvent rien non plus : il resterait toutes les autres valeurs.',
     'Le calcul avec des lettres est valable pour toutes les valeurs : c’est une démonstration.',
     ...a.preuve,
-  ]);
+  ], { notion: 'demonstration', indices: INDICES_DEMONSTRATION });
 }
 
 // ---------- Réduire l'expression d'une démonstration ----------
 
-function reduirePreuve(a: AffirmationVraie): Question {
+export function reduirePreuve(a: AffirmationVraie): Question {
   const cible = versPoly(analyser(a.reduit!, { variable: 'n' }));
   const verifier = (saisie: string): Verdict => {
     const r = lire(sansPrefixe(saisie), 'n');
@@ -378,10 +392,12 @@ function reduirePreuve(a: AffirmationVraie): Question {
     verifier,
     correction: a.preuve,
     variable: 'n',
+    notion: 'demonstration-calcul',
+    indices: ['Enlève les parenthèses, puis regroupe les n ensemble et les nombres ensemble.', `${a.preuve[0]}`],
   };
 }
 
-const AVEC_CALCUL = VRAIES.filter((a) => a.depart && a.depart !== a.reduit);
+export const AVEC_CALCUL = VRAIES.filter((a) => a.depart && a.depart !== a.reduit);
 
 // ---------- Paliers ----------
 

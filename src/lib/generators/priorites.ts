@@ -6,23 +6,23 @@ import { entier, parmi, questionNombre } from '../outils';
 const CALCULE = 'Calcule en respectant les priorités.';
 
 /** a + b × c (`max` : plus grand facteur) */
-function sommeProduit(maxA = 20, max = 9): Question {
+export function sommeProduit(maxA = 20, max = 9): Question {
   const a = entier(2, maxA), b = entier(2, max), c = entier(2, max);
   return questionNombre(CALCULE, `${a} + ${b} × ${c}`, a + b * c, [
     'La multiplication est prioritaire sur l’addition.',
     `${a} + ${b} × ${c} = ${a} + ${b * c}`,
     `= ${a + b * c}`,
-  ]);
+  ], { notion: 'priorites-produit', indices: ['La multiplication passe avant l’addition.', `Commence par calculer ${b} × ${c}.`] });
 }
 
 /** (a + b) × c */
-function parenthesesProduit(max = 9): Question {
+export function parenthesesProduit(max = 9): Question {
   const a = entier(1, max), b = entier(1, max), c = entier(2, max);
   return questionNombre(CALCULE, `(${a} + ${b}) × ${c}`, (a + b) * c, [
     'On calcule d’abord ce qui est entre parenthèses.',
     `(${a} + ${b}) × ${c} = ${a + b} × ${c}`,
     `= ${(a + b) * c}`,
-  ]);
+  ], { notion: 'priorites-parentheses', indices: ['Les parenthèses passent avant tout le reste.', `Commence par calculer ${a} + ${b}.`] });
 }
 
 /** a − b × c, résultat positif */
@@ -32,7 +32,7 @@ function differenceProduit(): Question {
     'La multiplication est prioritaire sur la soustraction.',
     `${a} − ${b} × ${c} = ${a} − ${b * c}`,
     `= ${a - b * c}`,
-  ]);
+  ], { notion: 'priorites-produit', indices: ['La multiplication passe avant la soustraction.', `Commence par calculer ${b} × ${c}.`] });
 }
 
 /** a ÷ b + c × d, divisions exactes */
@@ -42,7 +42,7 @@ function quotientEtProduit(): Question {
     'Divisions et multiplications d’abord, l’addition ensuite.',
     `${a} ÷ ${b} + ${c} × ${d} = ${q} + ${c * d}`,
     `= ${q + c * d}`,
-  ]);
+  ], { notion: 'priorites-produit', indices: ['Divisions et multiplications d’abord, l’addition à la fin.', `Calcule ${a} ÷ ${b} et ${c} × ${d}, puis ajoute.`] });
 }
 
 /** a − (b + c) × d, résultat positif */
@@ -53,11 +53,11 @@ function differenceParentheses(): Question {
     `${a} − (${b} + ${c}) × ${d} = ${a} − ${b + c} × ${d}`,
     `= ${a} − ${(b + c) * d}`,
     `= ${a - (b + c) * d}`,
-  ]);
+  ], { notion: 'priorites-parentheses', indices: ['Ordre : parenthèses, puis multiplication, puis soustraction.', `Commence par ${b} + ${c} = ${b + c}.`] });
 }
 
 /** Division par un décimal : a ÷ 0,5 → on multiplie les deux nombres par 10 ou 100. */
-function divisionDecimal(difficile: boolean): Question {
+export function divisionDecimal(difficile: boolean): Question {
   const diviseur = difficile ? parmi([0.04, 0.05, 0.08, 0.25, 1.2, 2.5]) : parmi([0.2, 0.4, 0.5, 1.5, 2.5]);
   const quotient = difficile ? parmi([entier(2, 9) * 10, entier(12, 40), decimalUn()]) : entier(2, 20);
   const dividende = arrondi(diviseur * quotient);
@@ -68,7 +68,7 @@ function divisionDecimal(difficile: boolean): Question {
     `${nb(dividende)} ÷ ${nb(diviseur)} = ${nb(a)} ÷ ${nb(b)}`,
     `= ${nb(quotient)}`,
     `Vérification : ${nb(quotient)} × ${nb(diviseur)} = ${nb(dividende)}`,
-  ]);
+  ], { notion: 'division-decimal', indices: ['Rends le diviseur entier : multiplie les deux nombres par 10 ou par 100, le quotient ne change pas.', `${nb(dividende)} ÷ ${nb(diviseur)} = ${nb(a)} ÷ ${nb(b)}`] });
 }
 
 function decimalUn(): number {
@@ -76,14 +76,14 @@ function decimalUn(): number {
 }
 
 /** Piège : a − b + c se calcule de gauche à droite. */
-function gaucheDroiteSoustraction(): Question {
+export function gaucheDroiteSoustraction(): Question {
   const a = entier(15, 40), b = entier(3, 12), c = entier(2, 9);
   return questionNombre(CALCULE, `${a} − ${b} + ${c}`, a - b + c, [
     'Il n’y a que des additions et des soustractions : on calcule de gauche à droite.',
     `${a} − ${b} + ${c} = ${a - b} + ${c}`,
     `= ${a - b + c}`,
     `Attention : ce n’est pas ${a} − (${b} + ${c}) = ${a - b - c}.`,
-  ]);
+  ], { notion: 'priorites-gauche-droite', indices: ['Additions et soustractions seulement : on calcule de gauche à droite.', `Commence par ${a} − ${b}.`] });
 }
 
 /** Piège : a ÷ b × c se calcule de gauche à droite. */
@@ -94,7 +94,7 @@ function gaucheDroiteDivision(): Question {
     `${a} ÷ ${b} × ${c} = ${q} × ${c}`,
     `= ${q * c}`,
     `Attention : ce n’est pas ${a} ÷ (${b} × ${c}).`,
-  ]);
+  ], { notion: 'priorites-gauche-droite', indices: ['Divisions et multiplications seulement : on calcule de gauche à droite.', `Commence par ${a} ÷ ${b}.`] });
 }
 
 /** Crochets : a × [b − (c + d)] */
@@ -106,7 +106,7 @@ function crochets(): Question {
     `${a} × [${b} − (${c} + ${d})] = ${a} × [${b} − ${c + d}]`,
     `= ${a} × ${interieur}`,
     `= ${a * interieur}`,
-  ]);
+  ], { notion: 'priorites-parentheses', indices: ['Commence par les parenthèses les plus intérieures, puis les crochets.', `Calcule d’abord ${c} + ${d}.`] });
 }
 
 export const priorites = paliers({

@@ -111,7 +111,7 @@ function debut(m: Motif): string[] {
   return lignes;
 }
 
-function questionNombre(m: Motif, k: number): Question {
+export function questionNombre(m: Motif, k: number): Question {
   const total = evaluer(m.formule, k);
   const f = poly(m.formule, 'n');
   return {
@@ -121,10 +121,15 @@ function questionNombre(m: Motif, k: number): Question {
     verifier: verifNombre(total),
     correction: [...debut(m), `À l’étape ${k} : on remplace n par ${k} dans ${f}, ce qui donne ${nb(total)} carrés.`],
     variable: null,
+    notion: 'motif-etape',
+    indices: [
+      k <= 6 ? 'Compte les carrés des étapes 1, 2 et 3 : combien en ajoute-t-on à chaque étape ?' : 'Trouve d’abord la formule du nombre de carrés en fonction de n, puis remplace n.',
+      m.lecture.replace(/ : [^:]*$/, '.'),
+    ],
   };
 }
 
-function questionFormule(m: Motif): Question {
+export function questionFormule(m: Motif): Question {
   const f = poly(m.formule, 'n');
   return {
     enonce: 'Voici les trois premières étapes d’un motif. Écris, en fonction de <strong>n</strong>, le nombre de carrés à l’étape n.',
@@ -133,10 +138,12 @@ function questionFormule(m: Motif): Question {
     verifier: verifExpression(m.formule, 'libre', 'n'),
     correction: [...debut(m), `Le nombre de carrés à l’étape n est ${f}.`, `Vérification pour n = 2 : ${nb(evaluer(m.formule, 2))} carrés.`],
     variable: 'n',
+    notion: 'motif-formule',
+    indices: ['Regarde comment chaque étape est construite : rangées, branches, côtés… et ce qui dépend du numéro de l’étape.', m.lecture.replace(/ : [^:]*$/, '.')],
   };
 }
 
-const lineaires = MOTIFS.filter((m) => !m.quadratique);
+export const lineaires = MOTIFS.filter((m) => !m.quadratique);
 
 /** Motifs les plus faciles à lire : double rangée, équerre, croix, ligne et tour. */
 const simples = MOTIFS.filter((m) => ['double rangée', 'équerre', 'croix', 'ligne et tour'].includes(m.nom));

@@ -1,6 +1,6 @@
 # Historique du projet : ce qui a été fait
 
-État au 1er décembre 2026 (lot 2, phase 0, cinq paliers, fractions et « démontrer / réfuter » inclus). Site en ligne : <https://waner1er.github.io/maths-cinquieme/>
+État au 1er décembre 2026 (lot 2, phase 0, cinq paliers, fractions et « démontrer / réfuter », fiches méthode et indices inclus). Site en ligne : <https://waner1er.github.io/maths-cinquieme/>
 Dépôt : <https://github.com/waner1er/maths-cinquieme>
 
 ## Objectif de départ
@@ -38,12 +38,15 @@ src/
     paliers.ts               cinq paliers à partir des niveaux d'un thème (Découverte, Défi)
     progression.ts           suggestion de palier après une série
     fractions.ts             outils des fractions : vérification exacte d'une réponse, simplification
-    themes.ts                registre des 19 thèmes ; Défi avec les thèmes voisins
+    themes.ts                registre des 19 thèmes (avec leurs notions) ; Défi avec les thèmes voisins
+    score.ts                 points d'une série : 1 point, ou un demi-point après un indice
+    cours/                   fiches méthode, une par notion (50), rangées par chapitre
     generators/              un fichier par thème
 tests/
   parser.test.ts             parseur et formes
   generators.test.ts         générateurs (tirages massifs)
   fractions-demontrer.test.ts  fractions et démontrer / réfuter, palier par palier
+  cours-indices.test.ts    notions, fiches, indices, demi-point, typographie
 scripts/inline.mjs           post-build : JS intégré dans le HTML
 .github/workflows/deploy.yml tests + build + publication GitHub Pages
 ```
@@ -314,6 +317,72 @@ choix, réponse recopiée (presque), juste puis fausse avec correction, série c
 (9/10), boutons < = > et fractions, Découverte avec exemple résolu, contre-exemple hors
 intervalle ; pas de défilement horizontal, aucune erreur JS. Fichier final : 111 Ko.
 
+## Phase 1, premier lot (1er décembre 2026) : fiches méthode et indices
+
+**Notions fines.** Chaque question porte l'identifiant de la notion qu'elle travaille
+(champ `notion`), à la place de l'identifiant du thème : 50 notions, de 1 à 5 par
+thème (liste `notions` de chaque thème dans `themes.ts`). Exemples :
+`priorites-gauche-droite`, `division-decimal`, `relatifs-soustraction`,
+`fractions-comparer-meme-num`, `priorites-puissance`, `substitution-carre`,
+`equation-produit`, `mise-en-equation`. Les erreurs de l'historique (stockage v2)
+sont désormais enregistrées par notion fine.
+
+**Fiches méthode** (`src/lib/cours/`, un fichier par chapitre) : pour chaque notion, un
+titre, la règle en une ou deux phrases et un exemple résolu. L'exemple est tiré au
+hasard à chaque ouverture en réutilisant les fonctions des générateurs (correction
+juste par construction), différent de la question en cours ; un bouton « Un autre
+exemple » en tire un nouveau. Elles s'ouvrent dans une fenêtre (`<dialog>`) :
+
+- **avant la série** : bouton « Revoir la méthode » sur l'écran des niveaux, avec
+  toutes les fiches du thème (repliables, la première ouverte) ;
+- **pendant la série** : bouton « Revoir la méthode » sous la question, avec la fiche
+  de sa notion (sauf en Défi, qui se joue sans aide) ;
+- **en fin de série** : la suggestion « revoir » (série sous 5/10) propose d'abord
+  « Revoir la méthode », avec les fiches des notions ratées, de la plus ratée à la
+  moins ratée (trois au plus), puis le palier inférieur. Après une série réussie
+  mais avec des erreurs, le même bouton figure parmi les actions.
+
+**Indices progressifs.** Chaque question a un ou deux indices : le premier rappelle
+la méthode, le second donne la première étape avec les nombres de la question
+(jamais la réponse). Bouton « Un indice », puis « Un autre indice ».
+
+- Une réponse juste après un indice demandé rapporte **un demi-point** (décision 3),
+  quel que soit le nombre d'indices demandés. Message : « C’est juste ! Avec un
+  indice, tu gagnes un demi-point. »
+- **Découverte** : le premier indice est visible d'emblée et ne coûte rien ; seul le
+  second, s'il est demandé, fait passer à un demi-point.
+- **Défi** : ni indice ni fiche pendant la série (« sans aide », décision 7).
+
+**Score, records, historique.** Le score peut finir par ,5 (« 8,5 / 10 » sur l'écran
+de fin, dans le compteur et sur les pastilles de l'accueil). Les records restent des
+nombres sur 10 : un ancien record entier (7) est toujours lu et comparé normalement
+(7,5 le bat, 7 non). Chaque série enregistre en plus `aides`, la liste des notions
+réussies après un indice (champ facultatif : les séries déjà enregistrées se relisent
+sans changement). Les seuils de suggestion (8/10, 5/10) fonctionnent avec les
+demi-points. Le comptage est dans `src/lib/score.ts`.
+
+**Typographie.** Espace fine insécable devant « ? », « ! », « : », « ; » et à
+l'intérieur des guillemets « », appliquée au rendu à tous les textes affichés
+(questions, corrections, indices, fiches, messages, boutons), au fur et à mesure de
+leur ajout à la page (`typo()` dans `format.ts`, appelée par un `MutationObserver`).
+Les écritures mathématiques (expressions, fractions empilées, figures) ne sont pas
+touchées, ni « ?/20 » ou « 3:4 ».
+
+Tests : 641 (175 de plus). Pour chaque thème et chacun des cinq paliers, 400 tirages :
+notion présente, annoncée par le thème (ou par le thème voisin en Défi) et pourvue de
+sa fiche, un ou deux indices propres qui ne recopient pas la réponse ; chaque notion
+annoncée est réellement tirée. Pour chaque fiche : règle d'une ou deux phrases,
+100 exemples justes, de la bonne notion et variés. Demi-point (points, série,
+records, historique relu, anciens records). Typographie sur tous les textes générés.
+
+Vérifié dans Chrome headless à 390 px (`file://`) : ancien record 7 repris, fiches du
+thème avant la série, indice 1 puis 2 puis réponse juste (« Score 0,5 »), fiche
+pendant la série, réponse fausse, série terminée à 8,5/10 (« Nouveau record ! » et
+détail du demi-point), Découverte avec le premier indice affiché, Défi sans aide,
+série ratée avec « Revoir la méthode » vers les trois notions ratées, pastille
+« 8,5 » sur l'accueil ; aucun débordement horizontal, aucune espace ordinaire devant
+? ! : ;, aucune erreur JS. Fichier final : 145 Ko.
+
 ## Écarts assumés par rapport à la demande initiale
 
 - **Une page au lieu de plusieurs** : nécessaire pour avoir un fichier unique, sans
@@ -327,9 +396,11 @@ intervalle ; pas de défilement horizontal, aucune erreur JS. Fichier final : 11
   effacer les données du site les supprime.
 - Les exercices existants comparent les réponses en décimaux avec une tolérance ; le
   calcul exact (phase 0) est réservé aux fractions.
-- Pas d'indice avant la correction, pas de rappel de cours : l'élève voit la méthode
-  seulement après une erreur, ou dans l'exemple résolu du palier Découverte. L'indice
-  « visible d'emblée » prévu en Découverte viendra avec les indices de la phase 1.
+- Le bilan de fin de série se limite pour l'instant à ouvrir les fiches des notions
+  ratées ; le piège précis reconnu (« tu as calculé (2 × 3)² ») et la courte série
+  ciblée viendront avec le bilan de cours (phase 1, lot suivant).
+- Les indices sont écrits par type de question, pas par erreur commise : ils ne
+  s'adaptent pas encore à la réponse fausse que l'élève a tapée.
 - La difficulté qui ordonne une série est une estimation automatique, pas un
   classement fait à la main question par question.
 - `./index.html` à la racine n'est à jour qu'après `npm run build`.

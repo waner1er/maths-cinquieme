@@ -7,7 +7,7 @@ import { F, fr, pgcd, ppcm, questionFraction, etapesSimplification, den } from '
 const PRENOMS = ['Léa', 'Hugo', 'Inès', 'Noah', 'Jade', 'Sami', 'Lina', 'Tom', 'Maël', 'Zoé'];
 
 /** Numérateur premier avec d, entre 1 et d − 1. */
-const numerateur = (d: number) => parmi([...Array(d - 1).keys()].map((i) => i + 1).filter((n) => pgcd(n, d) === 1));
+export const numerateur = (d: number) => parmi([...Array(d - 1).keys()].map((i) => i + 1).filter((n) => pgcd(n, d) === 1));
 
 /** Étapes de « n/d de q » : on partage en d, puis on prend n parts. */
 const etapes = (n: number, d: number, q: number, unite = '') => [
@@ -17,9 +17,12 @@ const etapes = (n: number, d: number, q: number, unite = '') => [
 ];
 
 /** « Calcule n/d de q. » */
-function deQuantite(n: number, d: number, k: number): Question {
+/** Indices de « n/d de q » : partager, puis prendre n parts. */
+const indicesQuantite = (n: number, d: number, q: number) => [`Partage ${q} en ${d} parts égales, puis prends-en ${n}.`, `Une part : ${q} ÷ ${d} = ${q / d}.`];
+
+export function deQuantite(n: number, d: number, k: number): Question {
   const q = d * k;
-  return questionNombre('Calcule.', `${fr(n, d)} de ${q}`, n * k, etapes(n, d, q));
+  return questionNombre('Calcule.', `${fr(n, d)} de ${q}`, n * k, etapes(n, d, q), { notion: 'fraction-quantite', indices: indicesQuantite(n, d, q) });
 }
 
 interface Contexte {
@@ -38,18 +41,18 @@ const CONTEXTES: Contexte[] = [
 ];
 
 /** Problème : une fraction d'une quantité, ou ce qu'il en reste. */
-function probleme(n: number, d: number, k: number, reste: boolean): Question {
+export function probleme(n: number, d: number, k: number, reste: boolean): Question {
   const q = d * k;
   const c = parmi(CONTEXTES.filter((x) => Boolean(x.reste) === reste));
   const pris = n * k;
   return questionNombre(c.texte(n, d, q), undefined, reste ? q - pris : pris, [
     ...etapes(n, d, q, c.unite),
     ...(reste ? [`Il reste ${q} − ${pris} = ${q - pris}${c.unite}.`] : []),
-  ]);
+  ], { notion: 'fraction-quantite', indices: reste ? [`Calcule d’abord ${fr(n, d)} de ${q}, puis ce qu’il reste.`, `Une part : ${q} ÷ ${d} = ${q / d}.`] : indicesQuantite(n, d, q) });
 }
 
 /** Fraction restante : 1 − a/b − c/d. */
-function fractionRestante(): Question {
+export function fractionRestante(): Question {
   for (;;) {
     const [b, d] = parmi([[2, 3], [3, 4], [2, 5], [4, 6], [3, 6], [2, 6], [4, 8], [3, 5], [5, 10]] as [number, number][]);
     const a = numerateur(b), c = numerateur(d);
@@ -69,22 +72,23 @@ function fractionRestante(): Question {
         `Part mangée : ${fr((a * m) / b, m)} + ${fr((c * m) / d, m)} = ${fr((a * m) / b + (c * m) / d, m)}. Il reste ${fr(m, m)} − ${fr((a * m) / b + (c * m) / d, m)} = ${fr(reste, m)}.`,
         ...(den(r) === m ? [] : etapesSimplification(reste, m)),
       ],
+      { notion: 'fraction-restante', indices: [`La pizza entière, c’est 1 = ${fr(m, m)}. Calcule la part mangée, puis enlève-la.`, `Écris les deux fractions avec le dénominateur ${m}.`] },
     );
   }
 }
 
 /** Retrouver le tout : les n/d d'un nombre valent v. */
-function retrouverTout(n: number, d: number, k: number): Question {
+export function retrouverTout(n: number, d: number, k: number): Question {
   const tout = d * k, v = n * k;
   return questionNombre(`${fr(n, d)} d’un nombre est égal à ${v}. Quel est ce nombre ?`, undefined, tout, [
     `${n} parts valent ${v}, donc une part vaut ${v} ÷ ${n} = ${k}.`,
     `Le nombre entier contient ${d} parts : ${d} × ${k} = ${tout}.`,
     `Vérification : ${fr(n, d)} de ${tout} = ${n} × ${tout / d} = ${v}.`,
-  ]);
+  ], { notion: 'fraction-retrouver-tout', indices: [`${n} parts valent ${v}. Combien vaut une part ?`, `Le nombre entier contient ${d} parts.`] });
 }
 
 /** Part d'un ensemble exprimée en fraction : 12 filles sur 30 élèves. */
-function quellePart(): Question {
+export function quellePart(): Question {
   const d = parmi([4, 5, 6, 8, 10]);
   const n = numerateur(d), k = entier(2, 6);
   const total = d * k, partie = n * k;
@@ -92,7 +96,7 @@ function quellePart(): Question {
   return questionFraction(`Sur ${total} billes, ${partie} sont rouges. Quelle fraction des billes est rouge ?`, undefined, r, [
     `${partie} billes sur ${total} : la fraction est ${fr(partie, total)}.`,
     ...etapesSimplification(partie, total),
-  ]);
+  ], { notion: 'fraction-proportion', indices: ['La fraction, c’est la partie sur le total.', `Écris ${fr(partie, total)}, puis simplifie-la.`] });
 }
 
 const decouverte = familles(

@@ -83,10 +83,10 @@ But : préparer l'extension sans changer ce que voit l'élève.
 
 ### Phase 1 : l'autonomie, sur les thèmes existants
 
-- **Fiche méthode** par thème : un rappel de cours court avec un exemple résolu,
-  accessible avant et pendant la série.
+- **Fiche méthode** par notion : un rappel de cours court avec un exemple résolu,
+  accessible avant et pendant la série. *(Fait le 1er décembre 2026.)*
 - **Indices progressifs** : un ou deux indices avant de montrer la correction. Une
-  réponse juste après un indice rapporte un demi-point.
+  réponse juste après un indice rapporte un demi-point. *(Fait le 1er décembre 2026.)*
 - **Bilan de cours en fin de série, adapté aux erreurs** (voir ci-dessous).
 - **Mes erreurs** : les questions ratées sont mises de côté et reproposées plus tard,
   avec d'autres nombres (répétition espacée).
@@ -117,8 +117,8 @@ fin des 10 questions, l'élève reçoit **un petit cours ciblé sur ce qu'elle a
 **Comment l'adapter aux erreurs** :
 
 - Chaque question porte l'identifiant de la **notion** qu'elle travaille (par exemple
-  `priorites-puissance`, `distributivite-signe-moins`, `relatifs-soustraction`).
-  Les générateurs existants seront tous étiquetés.
+  `priorites-puissance`, `priorites-gauche-droite`, `relatifs-soustraction`).
+  *Fait : les 19 générateurs sont étiquetés (50 notions).*
 - Chaque générateur peut déclarer des **erreurs typiques reconnaissables**, sous la forme
   d'une réponse fausse attendue associée à un piège. Par exemple, pour 2 × 3², la
   réponse 36 correspond au piège « puissance appliquée au produit ». Pour 2(x + 3), la
@@ -128,7 +128,8 @@ fin des 10 questions, l'élève reçoit **un petit cours ciblé sur ce qu'elle a
   fiches à afficher.
 - Les **fiches de cours** sont écrites une fois par notion, dans `src/lib/cours/`, à
   partir des attendus du programme. Elles contiennent un modèle d'exemple qui sera
-  rempli avec des nombres tirés au hasard.
+  rempli avec des nombres tirés au hasard. *Fait : l'exemple réutilise les fonctions
+  des générateurs ; `notionsARevoir()` classe déjà les notions ratées d'une série.*
 - Les erreurs sont aussi mémorisées sur l'appareil pour alimenter « Mes erreurs » et le
   tableau de bord.
 
@@ -190,7 +191,7 @@ ou par choix.
 
 ## 5. Points techniques à surveiller
 
-- **Taille du fichier unique** : 44 Ko aujourd'hui. Tant qu'il reste sous ~300 Ko, on
+- **Taille du fichier unique** : 145 Ko au 1er décembre 2026 (44 Ko au départ). Tant qu'il reste sous ~300 Ko, on
   garde un seul fichier. Au-delà, on découpera par domaine, avec des chemins relatifs.
 - **Contenu juste** : chaque nouvelle notion arrive avec sa batterie de tests et une
   relecture d'un échantillon de corrections, comme pour les thèmes actuels.
@@ -234,7 +235,9 @@ Aujourd'hui, trois niveaux par thème : vert, orange, rouge. Proposition :
 **Réalisé le 1er décembre 2026** (détails dans HISTORIQUE.md, « Cinq paliers ») :
 identifiants `decouverte` et `defi` ajoutés, couleurs gris et violet. En attendant les
 fiches méthode, « revoir » renvoie au palier Découverte ; l'indice visible d'emblée
-viendra avec les indices de la phase 1. Le Défi prend 40 % de ses questions dans les
+viendra avec les indices de la phase 1. *Depuis le premier lot de la phase 1 :
+« revoir » ouvre la fiche méthode des notions ratées, et le premier indice est
+affiché d'emblée en Découverte.* Le Défi prend 40 % de ses questions dans les
 thèmes voisins du chapitre.
 
 ## 7. Ordre recommandé
@@ -253,6 +256,15 @@ Ordre retenu après les décisions :
    « Nombres et calculs » est entièrement couvert.
 5. **Phase 1** : fiches méthode, indices avec demi-point, bilan de cours adapté aux
    erreurs, Mes erreurs, tableau de bord, export / import, PWA.
+   - **Premier lot, fait le 1er décembre 2026** : notions fines (50, une fiche
+     chacune dans `src/lib/cours/`), fiches méthode avant et pendant la série,
+     indices progressifs avec demi-point (premier indice d'emblée en Découverte,
+     aucun en Défi), suggestion « revoir » vers la fiche méthode, espace fine
+     insécable dans tous les textes. Détails dans HISTORIQUE.md.
+   - **Lot suivant** : bilan de cours en fin de série avec les pièges reconnus
+     (erreurs typiques déclarées par les générateurs) et le bouton « M'entraîner sur
+     ce point » (courte série ciblée sur une notion).
+   - Ensuite : Mes erreurs, tableau de bord, export / import, PWA.
 6. Phase 4 (automatismes, chronomètre activable) → Phase 3 → Phase 5 → Phase 6.
 
 Chaque étape peut être publiée seule : le site reste utilisable entre deux étapes.

@@ -11,44 +11,55 @@ const signe = (c: number) => (c < 0 ? '<' : c > 0 ? '>' : '=');
 const mot = (s: string) => (s === '<' ? 'inférieur à' : s === '>' ? 'supérieur à' : 'égal à');
 
 /** Pose la question « a/b ? c/d » ; `pourquoi` explique la comparaison. */
-function question(a: number, b: number, c: number, d: number, pourquoi: string[]): Question {
+function question(a: number, b: number, c: number, d: number, pourquoi: string[], notion: string, indices: string[]): Question {
   const s = signe(Q.compare(F(a, b), F(c, d)));
   const droite = d === 1 ? String(c) : fr(c, d);
-  return questionChoix(ENONCE, `${fr(a, b)}  ?  ${droite}`, SIGNES, s, [...pourquoi, `Donc ${fr(a, b)} ${s} ${droite}.`]);
+  return questionChoix(ENONCE, `${fr(a, b)}  ?  ${droite}`, SIGNES, s, [...pourquoi, `Donc ${fr(a, b)} ${s} ${droite}.`], { notion, indices });
 }
 
 /** Même dénominateur : on compare les numérateurs. */
-function memeDenominateur(d: number): Question {
+export function memeDenominateur(d: number): Question {
   const a = entier(1, 2 * d), c = parmi([...Array(2 * d).keys()].map((i) => i + 1).filter((x) => x !== a));
-  return question(a, d, c, d, [`Les deux fractions ont le même dénominateur ${d} : on compare les numérateurs.`, `${a} ${signe(a - c)} ${c}`]);
+  return question(a, d, c, d, [`Les deux fractions ont le même dénominateur ${d} : on compare les numérateurs.`, `${a} ${signe(a - c)} ${c}`], 'fractions-comparer-meme-den', [
+    'Même dénominateur : on compare les numérateurs.',
+  ]);
 }
 
 /** Comparer à 1. */
-function aUn(d: number): Question {
+export function aUn(d: number): Question {
   const a = parmi([...Array(2 * d - 1).keys()].map((i) => i + 1));
   const s = signe(a - d);
-  return question(a, d, 1, 1, [`1 = ${fr(d, d)}. On compare ${fr(a, d)} et ${fr(d, d)} : on compare ${a} et ${d}.`, a === d ? `Le numérateur est égal au dénominateur.` : `Le numérateur ${a} est ${mot(s)} ${d}.`]);
+  return question(a, d, 1, 1, [`1 = ${fr(d, d)}. On compare ${fr(a, d)} et ${fr(d, d)} : on compare ${a} et ${d}.`, a === d ? `Le numérateur est égal au dénominateur.` : `Le numérateur ${a} est ${mot(s)} ${d}.`], 'fractions-comparer-meme-den', [
+    `Écris 1 avec le dénominateur ${d} : 1 = ${fr(d, d)}.`,
+    `Compare ensuite les numérateurs ${a} et ${d}.`,
+  ]);
 }
 
 /** Un dénominateur est multiple de l'autre. */
-function denominateurMultiple(d: number, k: number): Question {
+export function denominateurMultiple(d: number, k: number): Question {
   const D = d * k;
   const a = parmi([...Array(d - 1).keys()].map((i) => i + 1).filter((x) => pgcd(x, d) === 1));
   const c = parmi([a * k - 1, a * k + 1, a * k, a * k + 2, a * k - 2].filter((x) => x > 0));
   const [g, dr] = pile() ? [[a, d], [c, D]] : [[c, D], [a, d]];
-  return question(g[0], g[1], dr[0], dr[1], [`${D} = ${d} × ${k} : on écrit ${fr(a, d)} avec le dénominateur ${D}.`, `${fr(a, d)} = ${fr(a * k, D)}`, `On compare ${fr(a * k, D)} et ${fr(c, D)} : ${a * k} ${signe(a * k - c)} ${c}.`]);
+  return question(g[0], g[1], dr[0], dr[1], [`${D} = ${d} × ${k} : on écrit ${fr(a, d)} avec le dénominateur ${D}.`, `${fr(a, d)} = ${fr(a * k, D)}`, `On compare ${fr(a * k, D)} et ${fr(c, D)} : ${a * k} ${signe(a * k - c)} ${c}.`], 'fractions-comparer', [
+    'Écris les deux fractions avec le même dénominateur, puis compare les numérateurs.',
+    `${D} = ${d} × ${k} : écris ${fr(a, d)} avec le dénominateur ${D}.`,
+  ]);
 }
 
 /** Même numérateur : la plus grande est celle qui a le plus petit dénominateur. */
-function memeNumerateur(n: number): Question {
+export function memeNumerateur(n: number): Question {
   const b = entier(n + 1, n + 8);
   let d = entier(n + 1, n + 8);
   if (d === b) d = b + 1;
-  return question(n, b, n, d, [`Les deux fractions ont le même numérateur ${n}.`, `Partager en ${Math.max(b, d)} parts donne des parts plus petites qu’en ${Math.min(b, d)} parts : avec le même nombre de parts, ${fr(n, Math.max(b, d))} est la plus petite.`]);
+  return question(n, b, n, d, [`Les deux fractions ont le même numérateur ${n}.`, `Partager en ${Math.max(b, d)} parts donne des parts plus petites qu’en ${Math.min(b, d)} parts : avec le même nombre de parts, ${fr(n, Math.max(b, d))} est la plus petite.`], 'fractions-comparer-meme-num', [
+    'Même numérateur : on prend le même nombre de parts. Lesquelles sont les plus grandes ?',
+    `Une part sur ${Math.min(b, d)} est plus grande qu’une part sur ${Math.max(b, d)}.`,
+  ]);
 }
 
 /** Dénominateurs quelconques : on réduit au même dénominateur (le plus petit multiple commun). */
-function quelconques(b: number, d: number): Question {
+export function quelconques(b: number, d: number): Question {
   const m = ppcm(b, d);
   const a = parmi([...Array(2 * b - 1).keys()].map((i) => i + 1).filter((x) => pgcd(x, b) === 1 && x !== b));
   const cible = (a * m) / b; // numérateur de a/b sur le dénominateur m
@@ -74,6 +85,9 @@ function deuxFractions(f1: [number, number], f2: [number, number]): Question {
     `On écrit les deux fractions avec le même dénominateur ${m}, multiple de ${g[1]} et de ${dr[1]}.`,
     `${fr(g[0], g[1])} = ${fr(g[0] * k1, m)} et ${fr(dr[0], dr[1])} = ${fr(dr[0] * k2, m)}`,
     `On compare les numérateurs : ${g[0] * k1} ${signe(g[0] * k1 - dr[0] * k2)} ${dr[0] * k2}.`,
+  ], 'fractions-comparer', [
+    'Écris les deux fractions avec le même dénominateur, puis compare les numérateurs.',
+    `Prends ${m} comme dénominateur commun : c’est un multiple de ${g[1]} et de ${dr[1]}.`,
   ]);
 }
 
@@ -96,7 +110,7 @@ function plusGrande(dens: number[]): Question {
     `On les écrit toutes avec le dénominateur ${m}.`,
     fr3.map(([n, d]) => `${fr(n, d)} = ${fr((n * m) / d, m)}`).join(' ; '),
     `Le plus grand numérateur est ${(max[0] * m) / max[1]} : la plus grande est ${fr(max[0], max[1])}.`,
-  ]);
+  ], { notion: 'fractions-comparer', indices: ['Écris les trois fractions avec le même dénominateur.', `Prends ${m} comme dénominateur commun.`] });
 }
 
 const decouverte = familles(

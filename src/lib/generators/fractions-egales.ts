@@ -8,7 +8,7 @@ const OUI = 'Oui';
 const NON = 'Non';
 
 /** Fraction irréductible n/d avec n < d (ou quelconque si `superieure`). */
-function irreductible(dMin: number, dMax: number, superieure = false): [number, number] {
+export function irreductible(dMin: number, dMax: number, superieure = false): [number, number] {
   for (;;) {
     const d = entier(dMin, dMax);
     const n = superieure ? entier(1, 2 * d - 1) : entier(1, d - 1);
@@ -17,7 +17,7 @@ function irreductible(dMin: number, dMax: number, superieure = false): [number, 
 }
 
 /** a/b = ?/(b × k) ou a/b = (a × k)/? : on multiplie. */
-function completerMultiplier(n: number, d: number, k: number): Question {
+export function completerMultiplier(n: number, d: number, k: number): Question {
   const cherche = pile() ? 'num' : 'den';
   const expr = cherche === 'num' ? `${fr(n, d)} = ?/${d * k}` : `${fr(n, d)} = ${n * k}/?`;
   const rep = cherche === 'num' ? n * k : d * k;
@@ -25,26 +25,35 @@ function completerMultiplier(n: number, d: number, k: number): Question {
     cherche === 'num' ? `On passe du dénominateur ${d} à ${d * k} en multipliant par ${k}.` : `On passe du numérateur ${n} à ${n * k} en multipliant par ${k}.`,
     'Pour obtenir une fraction égale, on multiplie le numérateur et le dénominateur par le même nombre.',
     cherche === 'num' ? `${n} × ${k} = ${rep}, donc ${fr(n, d)} = ${fr(n * k, d * k)}.` : `${d} × ${k} = ${rep}, donc ${fr(n, d)} = ${fr(n * k, d * k)}.`,
-  ]);
+  ], {
+    notion: 'fractions-egales',
+    indices: [
+      'On multiplie le numérateur et le dénominateur par le même nombre.',
+      cherche === 'num' ? `Par combien multiplie-t-on ${d} pour obtenir ${d * k} ?` : `Par combien multiplie-t-on ${n} pour obtenir ${n * k} ?`,
+    ],
+  });
 }
 
 /** (a × k)/(b × k) = ?/b : on divise. */
-function completerDiviser(n: number, d: number, k: number): Question {
+export function completerDiviser(n: number, d: number, k: number): Question {
   return questionNombre('Complète l’égalité : par quel nombre remplacer « ? » ?', `${fr(n * k, d * k)} = ?/${d}`, n, [
     `On passe du dénominateur ${d * k} à ${d} en divisant par ${k}.`,
     'On divise le numérateur et le dénominateur par le même nombre.',
     `${n * k} ÷ ${k} = ${n}, donc ${fr(n * k, d * k)} = ${fr(n, d)}.`,
-  ]);
+  ], { notion: 'fractions-egales', indices: ['On divise le numérateur et le dénominateur par le même nombre.', `Par combien divise-t-on ${d * k} pour obtenir ${d} ?`] });
 }
 
 /** Simplifier n×k / d×k jusqu'à la fraction irréductible. */
-function simplifier(n: number, d: number, k: number): Question {
+export function simplifier(n: number, d: number, k: number): Question {
   const a = n * k, b = d * k;
-  return questionFraction('Simplifie cette fraction le plus possible.', fr(a, b), F(a, b), [...etapesSimplification(a, b), `${fr(n, d)} est irréductible : on ne peut plus simplifier.`]);
+  return questionFraction('Simplifie cette fraction le plus possible.', fr(a, b), F(a, b), [...etapesSimplification(a, b), `${fr(n, d)} est irréductible : on ne peut plus simplifier.`], {
+    notion: 'fractions-simplifier',
+    indices: [`Cherche un nombre qui divise à la fois ${a} et ${b}.`, `${a} et ${b} sont tous les deux dans la table de ${k}.`],
+  });
 }
 
 /** Les deux fractions sont-elles égales ? (piège : ajouter le même nombre en haut et en bas). */
-function egales(n: number, d: number, k: number): Question {
+export function egales(n: number, d: number, k: number): Question {
   const vraie = pile();
   const [a, b] = vraie ? [n * k, d * k] : pile() ? [n + k, d + k] : [n * k + parmi([-1, 1]), d * k];
   const p1 = fr(n, d), p2 = fr(a, b);
@@ -56,11 +65,14 @@ function egales(n: number, d: number, k: number): Question {
         `Les numérateurs sont différents, donc ${p1} ≠ ${p2}.`,
         ...(a - n === b - d ? ['Attention : ajouter le même nombre au numérateur et au dénominateur ne donne pas une fraction égale.'] : []),
       ];
-  return questionChoix('Ces deux fractions sont-elles égales ?', `${p1} et ${p2}`, [OUI, NON], vraie ? OUI : NON, correction);
+  return questionChoix('Ces deux fractions sont-elles égales ?', `${p1} et ${p2}`, [OUI, NON], vraie ? OUI : NON, correction, {
+    notion: 'fractions-egales',
+    indices: ['Deux fractions sont égales si on passe de l’une à l’autre en multipliant le numérateur et le dénominateur par le même nombre.', `Regarde comment on passe de ${d} à ${b}, puis de ${n} à ${a} : multiplie-t-on par le même nombre ?`],
+  });
 }
 
 /** Plus petit dénominateur commun à deux fractions. */
-function denominateurCommun(d1: number, d2: number): Question {
+export function denominateurCommun(d1: number, d2: number): Question {
   const numerateur = (d: number) => parmi(Array.from({ length: d - 1 }, (_, i) => i + 1).filter((n) => pgcd(n, d) === 1));
   const n1 = numerateur(d1), n2 = numerateur(d2);
   const m = ppcm(d1, d2);
@@ -69,7 +81,7 @@ function denominateurCommun(d1: number, d2: number): Question {
     `On cherche le plus petit nombre qui est à la fois un multiple de ${d1} et de ${d2}.`,
     `Multiples de ${Math.max(d1, d2)} : ${multiples.join(' ; ')}.`,
     `${m} est le premier qui est aussi un multiple de ${Math.min(d1, d2)} : ${m} = ${Math.min(d1, d2)} × ${m / Math.min(d1, d2)}.`,
-  ]);
+  ], { notion: 'fractions-denominateur-commun', indices: [`Cherche le plus petit nombre qui est à la fois dans la table de ${d1} et dans celle de ${d2}.`, `Écris les multiples de ${Math.max(d1, d2)} : ${Math.max(d1, d2)} ; ${2 * Math.max(d1, d2)} ; … Lequel est aussi un multiple de ${Math.min(d1, d2)} ?`] });
 }
 
 /** La fraction est-elle irréductible ? */
@@ -86,7 +98,7 @@ function estIrreductibleQ(): Question {
   return questionChoix('Cette fraction est-elle irréductible ?', fr(a, b), [OUI, NON], oui ? OUI : NON, [
     'Une fraction est irréductible quand le numérateur et le dénominateur n’ont pas de diviseur commun autre que 1.',
     ...(oui ? [`Les diviseurs communs à ${a} et ${b} : seulement 1. On ne peut pas simplifier.`] : etapesSimplification(a, b)),
-  ]);
+  ], { notion: 'fractions-simplifier', indices: [`Cherche un diviseur commun à ${a} et ${b}, autre que 1.`, 'Essaie 2, 3, 5, 7, 11…'] });
 }
 
 /** Découverte : petits dénominateurs, multiplier par 2, 3, 5 ou 10. */
