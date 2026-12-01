@@ -4,6 +4,33 @@ Objectif : qu'une élève de 5e puisse **s'entraîner seule** sur tout le progra
 (fichier « Programme de mathématiques de 5e (2026-2027).md »), en gardant tout ce qui
 existe : les 8 thèmes actuels, leurs générateurs, le parseur et les tests.
 
+## Où en est-on ? (à cocher au fil des étapes)
+
+Dans l'ordre retenu (section 7). Le détail de chaque étape faite est dans
+docs/HISTORIQUE.md.
+
+- [x] **Phase 2, premier lot** : priorités, relatifs, arithmétique, formules,
+  programmes de calcul, problèmes et équations ; accueil par chapitre.
+- [x] **Phase 0** : registre par domaine, stockage v2, calcul exact en fractions,
+  hasard avec graine.
+- [x] **Décision 7** : cinq paliers (Découverte → Défi).
+- [x] **Phase 2, second lot** : fractions (4 thèmes), démontrer / réfuter.
+  « Nombres et calculs » est entièrement couvert.
+- **Phase 1 : l'autonomie**
+  - [x] Fiches méthode, indices avec demi-point (premier lot)
+  - [x] Bilan de cours adapté aux erreurs, pièges reconnus, « M'entraîner sur ce
+    point » (second lot)
+  - [ ] **Mes erreurs** (répétition espacée) ← *prochaine étape*
+  - [ ] Suggestion du prochain exercice (la montée après deux séries à 8/10 est déjà
+    faite ; reste : revenir sur un thème peu travaillé)
+  - [ ] Tableau de bord
+  - [ ] Profils (prénoms)
+  - [ ] Export / import, PWA
+- [ ] **Phase 4** : automatismes, chronomètre activable, défi du jour
+- [ ] **Phase 3** : proportionnalité, statistiques, probabilités, fonctions
+- [ ] **Phase 5** : géométrie interactive
+- [ ] **Phase 6** : pensée informatique
+
 ## 1. Le point de départ
 
 ### Ce qui est déjà couvert
