@@ -1,0 +1,165 @@
+/** Fractions égales : compléter une égalité, simplifier, même dénominateur. */
+import type { Question } from '../types';
+import { paliers, familles } from '../paliers';
+import { entier, parmi, pile, questionNombre, questionChoix } from '../outils';
+import { F, fr, pgcd, ppcm, questionFraction, etapesSimplification } from '../fractions';
+
+const OUI = 'Oui';
+const NON = 'Non';
+
+/** Fraction irréductible n/d avec n < d (ou quelconque si `superieure`). */
+function irreductible(dMin: number, dMax: number, superieure = false): [number, number] {
+  for (;;) {
+    const d = entier(dMin, dMax);
+    const n = superieure ? entier(1, 2 * d - 1) : entier(1, d - 1);
+    if (n !== d && pgcd(n, d) === 1) return [n, d];
+  }
+}
+
+/** a/b = ?/(b × k) ou a/b = (a × k)/? : on multiplie. */
+function completerMultiplier(n: number, d: number, k: number): Question {
+  const cherche = pile() ? 'num' : 'den';
+  const expr = cherche === 'num' ? `${fr(n, d)} = ?/${d * k}` : `${fr(n, d)} = ${n * k}/?`;
+  const rep = cherche === 'num' ? n * k : d * k;
+  return questionNombre('Complète l’égalité : par quel nombre remplacer « ? » ?', expr, rep, [
+    cherche === 'num' ? `On passe du dénominateur ${d} à ${d * k} en multipliant par ${k}.` : `On passe du numérateur ${n} à ${n * k} en multipliant par ${k}.`,
+    'Pour obtenir une fraction égale, on multiplie le numérateur et le dénominateur par le même nombre.',
+    cherche === 'num' ? `${n} × ${k} = ${rep}, donc ${fr(n, d)} = ${fr(n * k, d * k)}.` : `${d} × ${k} = ${rep}, donc ${fr(n, d)} = ${fr(n * k, d * k)}.`,
+  ]);
+}
+
+/** (a × k)/(b × k) = ?/b : on divise. */
+function completerDiviser(n: number, d: number, k: number): Question {
+  return questionNombre('Complète l’égalité : par quel nombre remplacer « ? » ?', `${fr(n * k, d * k)} = ?/${d}`, n, [
+    `On passe du dénominateur ${d * k} à ${d} en divisant par ${k}.`,
+    'On divise le numérateur et le dénominateur par le même nombre.',
+    `${n * k} ÷ ${k} = ${n}, donc ${fr(n * k, d * k)} = ${fr(n, d)}.`,
+  ]);
+}
+
+/** Simplifier n×k / d×k jusqu'à la fraction irréductible. */
+function simplifier(n: number, d: number, k: number): Question {
+  const a = n * k, b = d * k;
+  return questionFraction('Simplifie cette fraction le plus possible.', fr(a, b), F(a, b), [...etapesSimplification(a, b), `${fr(n, d)} est irréductible : on ne peut plus simplifier.`]);
+}
+
+/** Les deux fractions sont-elles égales ? (piège : ajouter le même nombre en haut et en bas). */
+function egales(n: number, d: number, k: number): Question {
+  const vraie = pile();
+  const [a, b] = vraie ? [n * k, d * k] : pile() ? [n + k, d + k] : [n * k + parmi([-1, 1]), d * k];
+  const p1 = fr(n, d), p2 = fr(a, b);
+  const correction = vraie
+    ? [`${d} × ${k} = ${b} et ${n} × ${k} = ${a} : on a multiplié le numérateur et le dénominateur par ${k}.`, `Donc ${p1} = ${p2}.`]
+    : [
+        `On écrit les deux fractions avec le même dénominateur ${ppcm(d, b)} :`,
+        `${p1} = ${fr((n * ppcm(d, b)) / d, ppcm(d, b))} et ${p2} = ${fr((a * ppcm(d, b)) / b, ppcm(d, b))}.`,
+        `Les numérateurs sont différents, donc ${p1} ≠ ${p2}.`,
+        ...(a - n === b - d ? ['Attention : ajouter le même nombre au numérateur et au dénominateur ne donne pas une fraction égale.'] : []),
+      ];
+  return questionChoix('Ces deux fractions sont-elles égales ?', `${p1} et ${p2}`, [OUI, NON], vraie ? OUI : NON, correction);
+}
+
+/** Plus petit dénominateur commun à deux fractions. */
+function denominateurCommun(d1: number, d2: number): Question {
+  const numerateur = (d: number) => parmi(Array.from({ length: d - 1 }, (_, i) => i + 1).filter((n) => pgcd(n, d) === 1));
+  const n1 = numerateur(d1), n2 = numerateur(d2);
+  const m = ppcm(d1, d2);
+  const multiples = Array.from({ length: m / Math.max(d1, d2) }, (_, i) => Math.max(d1, d2) * (i + 1));
+  return questionNombre('Quel est le plus petit dénominateur commun à ces deux fractions ?', `${fr(n1, d1)} et ${fr(n2, d2)}`, m, [
+    `On cherche le plus petit nombre qui est à la fois un multiple de ${d1} et de ${d2}.`,
+    `Multiples de ${Math.max(d1, d2)} : ${multiples.join(' ; ')}.`,
+    `${m} est le premier qui est aussi un multiple de ${Math.min(d1, d2)} : ${m} = ${Math.min(d1, d2)} × ${m / Math.min(d1, d2)}.`,
+  ]);
+}
+
+/** La fraction est-elle irréductible ? */
+function estIrreductibleQ(): Question {
+  const oui = pile();
+  let a: number, b: number;
+  if (oui) [a, b] = irreductible(10, 40);
+  else {
+    const k = parmi([3, 7, 11]);
+    [a, b] = irreductible(3, 9);
+    a *= k;
+    b *= k;
+  }
+  return questionChoix('Cette fraction est-elle irréductible ?', fr(a, b), [OUI, NON], oui ? OUI : NON, [
+    'Une fraction est irréductible quand le numérateur et le dénominateur n’ont pas de diviseur commun autre que 1.',
+    ...(oui ? [`Les diviseurs communs à ${a} et ${b} : seulement 1. On ne peut pas simplifier.`] : etapesSimplification(a, b)),
+  ]);
+}
+
+/** Découverte : petits dénominateurs, multiplier par 2, 3, 5 ou 10. */
+const decouverte = familles(
+  () => {
+    const [n, d] = irreductible(2, 6);
+    return completerMultiplier(n, d, parmi([2, 3, 5, 10]));
+  },
+  () => {
+    const [n, d] = irreductible(2, 5);
+    return simplifier(n, d, parmi([2, 5, 10]));
+  },
+  () => {
+    const [n, d] = irreductible(2, 5);
+    return egales(n, d, parmi([2, 3]));
+  },
+);
+
+function vert(): Question {
+  switch (entier(1, 3)) {
+    case 1: {
+      const [n, d] = irreductible(2, 9);
+      return completerMultiplier(n, d, entier(2, 9));
+    }
+    case 2: {
+      const [n, d] = irreductible(2, 9);
+      return simplifier(n, d, parmi([2, 3, 5, 10]));
+    }
+    default: {
+      const [n, d] = irreductible(2, 6);
+      return egales(n, d, entier(2, 5));
+    }
+  }
+}
+
+function orange(): Question {
+  switch (entier(1, 4)) {
+    case 1: {
+      const [n, d] = irreductible(2, 9);
+      return completerDiviser(n, d, entier(3, 9));
+    }
+    case 2: {
+      const [n, d] = irreductible(2, 9);
+      return simplifier(n, d, parmi([4, 6, 8, 9, 12]));
+    }
+    case 3: {
+      const [n, d] = irreductible(3, 9);
+      return egales(n, d, entier(3, 9));
+    }
+    default: {
+      const [d1, d2] = parmi([[2, 3], [3, 4], [4, 6], [2, 5], [6, 9], [4, 10], [3, 5]] as [number, number][]);
+      return denominateurCommun(d1, d2);
+    }
+  }
+}
+
+function rouge(): Question {
+  switch (entier(1, 4)) {
+    case 1: {
+      const [n, d] = irreductible(3, 12, true);
+      return simplifier(n, d, parmi([14, 15, 18, 21, 24, 25]));
+    }
+    case 2: {
+      const [d1, d2] = parmi([[6, 8], [4, 6], [6, 10], [8, 12], [9, 12], [10, 15], [6, 9], [12, 18]] as [number, number][]);
+      return denominateurCommun(d1, d2);
+    }
+    case 3:
+      return estIrreductibleQ();
+    default: {
+      const [n, d] = irreductible(5, 12, true);
+      return completerDiviser(n, d, entier(6, 12));
+    }
+  }
+}
+
+export const fractionsEgales = paliers({ decouverte, vert, orange, rouge });

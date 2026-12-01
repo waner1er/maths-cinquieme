@@ -8,7 +8,7 @@ existe : les 8 thèmes actuels, leurs générateurs, le parseur et les tests.
 
 ### Ce qui est déjà couvert
 
-Les chapitres **Puissances** et **Calcul littéral** sont presque entièrement couverts :
+Les chapitres **Puissances** et **Calcul littéral** étaient presque entièrement couverts au départ (tableau mis à jour depuis) :
 
 | Attendu du programme | Couvert ? |
 |---|---|
@@ -23,9 +23,9 @@ Les chapitres **Puissances** et **Calcul littéral** sont presque entièrement c
 | Réduire ax + bx | oui (thème 6) |
 | Équations ax = c et x + b = c par opérations inverses | oui (thème 7) |
 | Formules « en fonction de n » | en partie (thème 8, motifs) |
-| **Produire des formules** (double, triple, successeur, aire, périmètre…) | **non** |
-| **Modéliser un problème** par une équation | **non** (équations données toutes faites) |
-| **Démontrer une propriété générale** par le calcul littéral | **non** |
+| Produire des formules (double, triple, successeur, aire, périmètre…) | oui (phase 2, premier lot) |
+| Modéliser un problème par une équation | oui (phase 2, premier lot) |
+| Démontrer une propriété générale par le calcul littéral | oui (thème « Démontrer ou réfuter », phase 2) |
 
 ### Ce qui manque pour l'autonomie
 
@@ -248,7 +248,9 @@ Ordre retenu après les décisions :
    **Fait le 1er décembre 2026.** Les notions fines (une par type d'erreur) seront
    définies en phase 1, en même temps que les fiches de cours.
 3. **Décision 7, cinq paliers** : fait le 1er décembre 2026.
-4. **Phase 2, second lot** : fractions, démontrer / réfuter.
+4. **Phase 2, second lot** : fractions, démontrer / réfuter. **Fait le 1er décembre
+   2026** : chapitre Fractions (4 thèmes) et thème « Démontrer ou réfuter ».
+   « Nombres et calculs » est entièrement couvert.
 5. **Phase 1** : fiches méthode, indices avec demi-point, bilan de cours adapté aux
    erreurs, Mes erreurs, tableau de bord, export / import, PWA.
 6. Phase 4 (automatismes, chronomètre activable) → Phase 3 → Phase 5 → Phase 6.

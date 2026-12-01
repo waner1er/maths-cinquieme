@@ -37,6 +37,39 @@ function niveauCourant(n: Niveau | null) {
 
 const nomNiveau = (n: Niveau) => NIVEAUX.find((x) => x.id === n)!.nom;
 
+/**
+ * Affiche les fractions « 3/4 » (et « ?/20 ») empilées, dans tous les textes
+ * d'un bloc. Le texte lu par un lecteur d'écran reste « 3 sur 4 ».
+ */
+const FRACTION = /([\d?]+)\/([\d?]+)/g;
+function empilerFractions(racine: HTMLElement) {
+  const marcheur = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);
+  const textes: Text[] = [];
+  for (let n = marcheur.nextNode(); n; n = marcheur.nextNode()) {
+    const t = n as Text;
+    if (/[\d?]\/[\d?]/.test(t.data) && !t.parentElement?.closest('svg, .frac, input')) textes.push(t);
+  }
+  for (const t of textes) {
+    const morceaux: (Node | string)[] = [];
+    let dernier = 0;
+    for (const m of t.data.matchAll(FRACTION)) {
+      morceaux.push(t.data.slice(dernier, m.index));
+      morceaux.push(
+        el(
+          'span',
+          { class: 'frac' },
+          el('span', { class: 'num', 'aria-hidden': 'true' }, m[1]),
+          el('span', { class: 'den', 'aria-hidden': 'true' }, m[2]),
+          el('span', { class: 'lecteur' }, `${m[1]} sur ${m[2]}`),
+        ),
+      );
+      dernier = m.index! + m[0].length;
+    }
+    morceaux.push(t.data.slice(dernier));
+    t.replaceWith(...morceaux);
+  }
+}
+
 // ---------- Vue 1 : thèmes ----------
 
 function vueAccueil() {
@@ -59,6 +92,7 @@ function vueAccueil() {
     blocs.push(el('section', { class: 'chapitre' }, el('h2', {}, chapitre), grille));
   }
   app.replaceChildren(...blocs);
+  empilerFractions(app);
   document.title = 'Maths 5e : s’entraîner en autonomie';
 }
 
@@ -89,6 +123,7 @@ function vueNiveaux(t: Theme) {
     );
   }
   app.replaceChildren(el('a', { class: 'retour', href: '#' }, '‹ Thèmes'), el('h1', {}, t.titre), el('p', { class: 'intro' }, 'Choisis ton niveau.'), liste);
+  empilerFractions(liste);
   document.title = `${t.titre} – Maths 5e`;
   (liste.firstElementChild as HTMLElement).focus();
 }
@@ -164,6 +199,7 @@ function vueSerie(t: Theme, niveau: Niveau) {
         retour.className = 'retour-reponse faux';
         const etapes = el('ol', { class: 'etapes' }, ...q.correction.map((c) => el('li', {}, c)));
         retour.replaceChildren(el('strong', {}, 'Pas tout à fait.'), el('p', {}, 'La bonne réponse : ', el('span', { class: 'attendu' }, q.reponseAttendue)), el('p', { class: 'titre-etapes' }, 'Correction'), etapes);
+        empilerFractions(retour);
       }
       majProgression();
       suivant.hidden = false;
@@ -172,18 +208,21 @@ function vueSerie(t: Theme, niveau: Niveau) {
 
     if (q.choix) {
       const boutons = q.choix.map((c) => {
-        const b = el('button', { class: 'bouton choix', type: 'button' }, c);
+        const b = el('button', { class: 'bouton choix', type: 'button', 'data-valeur': c }, c);
         b.addEventListener('click', () => {
           if (termine) return;
           const juste = q.verifier(c).statut === 'juste';
           b.classList.add(juste ? 'ok' : 'ko');
-          if (!juste) boutons.find((x) => x.textContent === q.reponseAttendue)?.classList.add('ok');
+          if (!juste) boutons.find((x) => x.dataset.valeur === q.reponseAttendue)?.classList.add('ok');
           conclure(juste, () => boutons.forEach((x) => (x.disabled = true)));
         });
         return b;
       });
-      blocs.push(el('div', { class: q.choix.length > 2 ? 'choix-liste long' : 'choix-liste' }, ...boutons));
+      // Disposition : symboles (< = >) sur une ligne, phrases sur une colonne.
+      const disposition = q.choix.every((c) => c.length <= 5) ? 'court' : q.choix.some((c) => c.length > 24) ? 'long phrases' : q.choix.length > 2 ? 'long' : '';
+      blocs.push(el('div', { class: `choix-liste ${disposition}`.trim() }, ...boutons));
       zone.replaceChildren(...blocs, retour, suivant);
+      empilerFractions(zone);
       boutons[0].focus();
       return;
     }
@@ -227,9 +266,11 @@ function vueSerie(t: Theme, niveau: Niveau) {
 
     // Mini clavier : insère le caractère à la position du curseur
     const touches: [string, string][] = [];
-    if (q.variable) touches.push([q.variable, q.variable]);
-    touches.push(['²', '²']);
     const idTheme = q.origine ?? t.id;
+    if (q.variable) touches.push([q.variable, q.variable]);
+    // Fractions : la barre de fraction remplace le carré.
+    if (trouverTheme(idTheme)?.chapitre === 'Fractions') touches.push(['/', '/']);
+    else touches.push(['²', '²']);
     if (idTheme === 'carres' || idTheme === 'arithmetique') touches.push(['³', '³']);
     touches.push(['(', '('], [')', ')'], ['×', '×'], ['−', '-']);
     if (!q.variable) touches.push([',', ',']);
@@ -257,6 +298,7 @@ function vueSerie(t: Theme, niveau: Niveau) {
     clavier.append(effacer);
 
     zone.replaceChildren(...blocs, form, clavier, retour, suivant);
+    empilerFractions(zone);
     champ.focus();
   }
 

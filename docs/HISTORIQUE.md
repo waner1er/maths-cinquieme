@@ -1,6 +1,6 @@
 # Historique du projet : ce qui a été fait
 
-État au 1er décembre 2026 (lot 2, phase 0 et cinq paliers inclus). Site en ligne : <https://waner1er.github.io/maths-cinquieme/>
+État au 1er décembre 2026 (lot 2, phase 0, cinq paliers, fractions et « démontrer / réfuter » inclus). Site en ligne : <https://waner1er.github.io/maths-cinquieme/>
 Dépôt : <https://github.com/waner1er/maths-cinquieme>
 
 ## Objectif de départ
@@ -37,11 +37,13 @@ src/
     serie.ts                 série de 10 questions sans doublon, triée par difficulté ; aperçus
     paliers.ts               cinq paliers à partir des niveaux d'un thème (Découverte, Défi)
     progression.ts           suggestion de palier après une série
-    themes.ts                registre des 14 thèmes ; Défi avec les thèmes voisins
+    fractions.ts             outils des fractions : vérification exacte d'une réponse, simplification
+    themes.ts                registre des 19 thèmes ; Défi avec les thèmes voisins
     generators/              un fichier par thème
 tests/
   parser.test.ts             parseur et formes
   generators.test.ts         générateurs (tirages massifs)
+  fractions-demontrer.test.ts  fractions et démontrer / réfuter, palier par palier
 scripts/inline.mjs           post-build : JS intégré dans le HTML
 .github/workflows/deploy.yml tests + build + publication GitHub Pages
 ```
@@ -263,6 +265,55 @@ Fonctionnement :
   records et historique enregistrés, pas de défilement horizontal, aucune erreur JS.
   Fichier final : 82 Ko.
 
+## Phase 2, second lot (1er décembre 2026) : fractions, démontrer / réfuter
+
+Cinq thèmes de plus (19 au total), chacun avec ses cinq paliers via `paliers()` et ses
+attendus du programme dans `themes.ts`.
+
+**Nouveau chapitre « Fractions »** (entre Nombres relatifs et Puissances, dans l'ordre du
+programme), corrigé en **calcul exact** (`src/lib/fractions.ts`, sur `rationnel.ts`) :
+
+| Thème | Découverte | Facile | Moyen | Difficile |
+|---|---|---|---|---|
+| Fractions égales (`fractions-egales`) | compléter 3/4 = ?/20, simplifier par 2, 5 ou 10, égales ou non | multiplier par 2 à 9, simplifier par 2, 3, 5, 10 | compléter en divisant, simplifier par 4 à 12, piège « ajouter le même nombre », plus petit dénominateur commun | grandes fractions (189/147), dénominateur commun (6 et 8), irréductible ou non |
+| Comparer des fractions (`fractions-comparer`) | même dénominateur, comparer à 1 | idem, dénominateur double | dénominateur multiple, même numérateur, dénominateurs simples | dénominateurs quelconques, égalité cachée (4/6 et 6/9), la plus grande de trois |
+| Additionner et soustraire (`fractions-addition`) | même dénominateur, résultat irréductible | même dénominateur, dénominateur multiple | entier ± fraction, résultat à simplifier | dénominateurs quelconques, trois fractions |
+| Fraction d'une quantité (`fractions-quantite`) | 1/4 de 20, 3/5 de 35 | calcul et petit problème | ce qui reste, « quelle fraction des billes ? » | fraction restante d'une pizza, retrouver le tout |
+
+- Réponse fractionnaire : `3/4`, `3 / 4` ou `3:4`. Valeur juste mais fraction
+  simplifiable (« on peut encore simplifier »), écriture décimale ou calcul recopié
+  (« une seule fraction ») : **presque**, sans perte de point. Division par 0 :
+  message clair.
+- Les fractions sont **affichées empilées** partout (énoncé, correction, exemples,
+  boutons, écran de choix), et restent lues « 3 sur 4 » par un lecteur d'écran.
+- Clavier à l'écran : touche « / » à la place de « ² » dans le chapitre Fractions.
+- Boutons de choix : < = > et fractions sur une ligne, raisonnements longs en colonne
+  avec un texte plus petit.
+
+**Démontrer ou réfuter** (`demontrer`, chapitre Calcul littéral). « Vrai ou faux » teste
+des égalités d'expressions en x ; ce thème porte sur des **affirmations en mots**
+(parité, multiples, nombres premiers) :
+
+- *Que peut-on conclure ?* (vraie / fausse / on ne peut pas encore conclure) après des
+  essais réussis, un contre-exemple ou un calcul littéral. La correction dit si
+  l'affirmation est en fait vraie (avec sa preuve) ou fausse (avec un contre-exemple).
+- *Trouve un contre-exemple* : toute valeur qui réfute est acceptée ; hors de
+  l'intervalle demandé ou non entière : message, sans perte de point. Contre-exemples
+  « loin » (6n − 1 premier : seul n = 6 ; n² − n + 11 : n = 11) et, en Difficile,
+  décimaux ou négatifs (x² > x, 2x > x).
+- *Quel raisonnement démontre ?* : le calcul littéral, un seul exemple ou trois essais.
+- *Réduis l'expression de la démonstration* : n + (n + 1) + (n + 2) → 3n + 3 ou
+  3(n + 1) ; l'expression recopiée est « presque ».
+
+Tests : 466 (147 de plus). Pour chaque palier de chaque nouveau thème : réponses
+recalculées en exact (égalités, signe de comparaison, sommes, quantités), formes
+« presque », énoncés sans fraction de type 8/4, contre-exemples acceptés et refusés
+sur tout l'intervalle, démonstrations justes, variété des conclusions. Vérifié dans
+Chrome headless à 390 px (`file://`) : accueil avec le chapitre Fractions, écran de
+choix, réponse recopiée (presque), juste puis fausse avec correction, série complète
+(9/10), boutons < = > et fractions, Découverte avec exemple résolu, contre-exemple hors
+intervalle ; pas de défilement horizontal, aucune erreur JS. Fichier final : 111 Ko.
+
 ## Écarts assumés par rapport à la demande initiale
 
 - **Une page au lieu de plusieurs** : nécessaire pour avoir un fichier unique, sans
@@ -282,3 +333,6 @@ Fonctionnement :
 - La difficulté qui ordonne une série est une estimation automatique, pas un
   classement fait à la main question par question.
 - `./index.html` à la racine n'est à jour qu'après `npm run build`.
+- Fractions : nombres positifs seulement (les fractions négatives ne sont pas au
+  programme de 5e). Les énoncés « Démontrer » utilisent une seule lettre n pour les
+  réponses à saisir ; les preuves à deux lettres (2a + 2b) sont proposées en choix.

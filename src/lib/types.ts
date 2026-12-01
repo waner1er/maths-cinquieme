@@ -66,7 +66,7 @@ export interface Generateur {
   generate(niveau: Niveau): Question;
 }
 
-export const CHAPITRES = ['Opérations', 'Nombres relatifs', 'Puissances', 'Calcul littéral'] as const;
+export const CHAPITRES = ['Opérations', 'Nombres relatifs', 'Fractions', 'Puissances', 'Calcul littéral'] as const;
 export type Chapitre = (typeof CHAPITRES)[number];
 
 /** Domaines du programme et leurs chapitres (les autres domaines viendront avec leurs thèmes). */
