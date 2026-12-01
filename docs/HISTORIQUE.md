@@ -1,6 +1,6 @@
 # Historique du projet : ce qui a été fait
 
-État au 1er décembre 2026 (lot 2 inclus). Site en ligne : <https://waner1er.github.io/maths-cinquieme/>
+État au 1er décembre 2026 (lot 2 et phase 0 inclus). Site en ligne : <https://waner1er.github.io/maths-cinquieme/>
 Dépôt : <https://github.com/waner1er/maths-cinquieme>
 
 ## Objectif de départ
@@ -188,6 +188,29 @@ Autres changements :
 - Le clavier à l'écran propose ³ aussi pour les multiples et diviseurs.
 - 126 tests (41 de plus), testés dans Chrome à 390 px ; fichier final : 69 Ko.
 
+## Phase 0 (1er décembre 2026) : consolidation du socle
+
+Rien ne change à l'écran ; ces fondations servent aux étapes suivantes.
+
+- **Hasard avec graine** (`src/lib/hasard.ts`) : tous les tirages passent par `alea()`.
+  `avecGraine("2026-12-01", …)` rend une série reproductible (défi du jour, tests).
+- **Calcul exact en fractions** (`src/lib/rationnel.ts`, `versPolyExact`,
+  `valeurExacte` dans le parseur) : 1/3 + 1/6 = 1/2 exactement, 0,1 + 0,2 = 3/10.
+  `forme.ts` reconnaît une écriture fractionnaire a/b et vérifie qu'elle est
+  irréductible. Le calcul décimal existant est inchangé.
+- **Stockage v2** (`src/lib/stockage.ts`, clé `maths5e:v2`) : records et historique
+  des séries (score, date, notions ratées), limité à 300 séries. Organisé par profil
+  (un seul, « défaut », pour l'instant) pour accueillir les prénoms plus tard sans
+  migration. Les anciens records sont repris automatiquement ; un JSON corrompu ou un
+  stockage bloqué ne casse rien.
+- **Lien avec le programme** : chaque thème liste ses attendus du programme
+  2026-2027 ; les chapitres sont rattachés au domaine « Nombres et calculs ».
+- **Notion des erreurs** : chaque réponse fausse est enregistrée avec sa notion
+  (pour l'instant l'identifiant du thème ; les notions fines viendront avec les fiches
+  de cours de la phase 1).
+- 143 tests (17 de plus). Migration vérifiée dans Chrome : un ancien record 7/10 est
+  bien repris, une série jouée est enregistrée au nouveau format.
+
 ## Écarts assumés par rapport à la demande initiale
 
 - **Une page au lieu de plusieurs** : nécessaire pour avoir un fichier unique, sans
@@ -199,8 +222,8 @@ Autres changements :
 
 - Les meilleurs scores restent **sur l'appareil et le navigateur** utilisés ;
   effacer les données du site les supprime.
-- Le parseur calcule en nombres à virgule (avec une tolérance) : il ne gère pas les
-  fractions de façon exacte.
+- Les exercices existants comparent les réponses en décimaux avec une tolérance ; le
+  calcul exact (phase 0) est réservé aux fractions.
 - Pas d'indice avant la correction, pas de rappel de cours : l'élève voit la méthode
   seulement après une erreur.
 - `./index.html` à la racine n'est à jour qu'après `npm run build`.

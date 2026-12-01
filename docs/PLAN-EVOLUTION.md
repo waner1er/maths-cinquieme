@@ -235,10 +235,12 @@ Aujourd'hui, trois niveaux par thème : vert, orange, rouge. Proposition :
 
 Ordre retenu après les décisions :
 
-1. **Phase 2, premier lot** (en cours) : priorités opératoires, nombres relatifs,
+1. **Phase 2, premier lot** (fait le 1er décembre 2026) : priorités opératoires, nombres relatifs,
    arithmétique, produire des formules, programmes de calcul, problèmes et équations.
    L'accueil est regroupé par chapitre.
 2. **Phase 0** : registre par domaine, stockage versionné, calcul exact en fractions.
+   **Fait le 1er décembre 2026.** Les notions fines (une par type d'erreur) seront
+   définies en phase 1, en même temps que les fiches de cours.
 3. **Phase 2, second lot** : fractions, démontrer / réfuter.
 4. **Phase 1** : fiches méthode, indices avec demi-point, bilan de cours adapté aux
    erreurs, Mes erreurs, tableau de bord, export / import, PWA.

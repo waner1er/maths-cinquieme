@@ -37,6 +37,11 @@ export interface Question {
   variable?: 'x' | 'n' | null;
   /** Texte placé devant le champ, par ex. « x = ». */
   prefixe?: string;
+  /**
+   * Notion travaillée (identifiant), pour le bilan de cours en fin de série.
+   * Par défaut, l'identifiant du thème.
+   */
+  notion?: string;
 }
 
 export interface Generateur {
@@ -46,9 +51,16 @@ export interface Generateur {
 export const CHAPITRES = ['Opérations', 'Nombres relatifs', 'Puissances', 'Calcul littéral'] as const;
 export type Chapitre = (typeof CHAPITRES)[number];
 
+/** Domaines du programme et leurs chapitres (les autres domaines viendront avec leurs thèmes). */
+export const DOMAINES: { nom: string; chapitres: readonly Chapitre[] }[] = [
+  { nom: 'Nombres et calculs', chapitres: CHAPITRES },
+];
+
 export interface Theme {
   id: string;
   chapitre: Chapitre;
+  /** Attendus du programme 2026-2027 travaillés par ce thème. */
+  attendus: string[];
   titre: string;
   resume: string;
   generateur: Generateur;

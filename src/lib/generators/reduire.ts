@@ -1,17 +1,9 @@
 import type { Generateur, Niveau, Question } from '../types';
 import { nb, termes, exposant, arrondi } from '../format';
-import { entier, coef, parmi, pile, decimal, verifExpression } from '../outils';
+import { entier, coef, parmi, pile, decimal, verifExpression, melanger } from '../outils';
 
 type Terme = [number, number];
 
-function melanger<T>(t: T[]): T[] {
-  const r = [...t];
-  for (let i = r.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [r[i], r[j]] = [r[j], r[i]];
-  }
-  return r;
-}
 
 /** Construit la question à partir de la liste de termes (dans l'ordre d'affichage). */
 export function reduire(liste: Terme[]): Question {

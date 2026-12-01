@@ -3,12 +3,13 @@ import { analyser, versPoly, egaux, degre, ErreurSaisie, type Noeud, type Poly }
 import { estReduite, estDeveloppee, factorisation } from './forme';
 import { arrondi, nb } from './format';
 import type { Question, Verdict } from './types';
+import { alea } from './hasard';
 
 // ---------- Hasard ----------
 
 /** Entier entre a et b inclus. */
 export function entier(a: number, b: number): number {
-  return a + Math.floor(Math.random() * (b - a + 1));
+  return a + Math.floor(alea() * (b - a + 1));
 }
 
 /** Entier entre a et b, différent des valeurs interdites (par défaut 0, 1 et −1). */
@@ -23,15 +24,15 @@ export function entierSauf(a: number, b: number, interdits: number[] = [0, 1, -1
 /** Entier non trivial, de signe aléatoire si `negatif`. */
 export function coef(max: number, negatif = false): number {
   const v = entier(2, max);
-  return negatif && Math.random() < 0.5 ? -v : v;
+  return negatif && alea() < 0.5 ? -v : v;
 }
 
 export function parmi<T>(liste: readonly T[]): T {
-  return liste[Math.floor(Math.random() * liste.length)];
+  return liste[Math.floor(alea() * liste.length)];
 }
 
 export function pile(): boolean {
-  return Math.random() < 0.5;
+  return alea() < 0.5;
 }
 
 /** Décimal à un chiffre après la virgule, non entier, entre a et b. */
@@ -136,7 +137,7 @@ export function questionChoix(enonce: string, expression: string | undefined, ch
 export function melanger<T>(t: readonly T[]): T[] {
   const r = [...t];
   for (let i = r.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(alea() * (i + 1));
     [r[i], r[j]] = [r[j], r[i]];
   }
   return r;

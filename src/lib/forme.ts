@@ -121,3 +121,30 @@ export function puissanceDeNombre(n: Noeud): { base: number; exp: number } | nul
   if (b.k === 'oppose' && b.a.k === 'num') return { base: -b.a.v, exp: n.exp };
   return null;
 }
+
+/**
+ * Écriture fractionnaire simple : a/b, −a/b, ou un entier seul.
+ * Renvoie { num, den } (den = 1 pour un entier), ou null si l'écriture est autre
+ * (calcul non effectué, décimal, etc.).
+ */
+export function ecritureFraction(n: Noeud): { num: number; den: number } | null {
+  let signe = 1;
+  while (n.k === 'oppose') {
+    signe = -signe;
+    n = n.a;
+  }
+  const entier = (x: Noeud) => (x.k === 'num' && Number.isInteger(x.v) ? x.v : null);
+  if (n.k === 'num') return entier(n) === null ? null : { num: signe * n.v, den: 1 };
+  if (n.k !== 'quotient') return null;
+  const a = entier(n.a), b = entier(n.b);
+  if (a === null || b === null || b === 0) return null;
+  return { num: signe * a, den: b };
+}
+
+/** Fraction irréductible : numérateur et dénominateur sans diviseur commun autre que 1, dénominateur ≠ 1. */
+export function estIrreductible(n: Noeud): boolean {
+  const f = ecritureFraction(n);
+  if (!f) return false;
+  if (f.den === 1) return true;
+  return pgcd(f.num, f.den) === 1;
+}

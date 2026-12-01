@@ -7,33 +7,14 @@
 import { THEMES, theme as trouverTheme } from '../lib/themes';
 import { CHAPITRES, NIVEAUX, type Niveau, type Question, type Theme } from '../lib/types';
 import { creerSerie, TAILLE_SERIE } from '../lib/serie';
+import { Stockage } from '../lib/stockage';
 
 const app = document.getElementById('app')!;
 
-// ---------- Meilleurs scores (localStorage, peut être indisponible) ----------
+// ---------- Données de l'élève (localStorage, voir lib/stockage.ts) ----------
 
-const cleRecord = (t: string, n: Niveau) => `maths5e:record:${t}:${n}`;
-
-function lireRecord(t: string, n: Niveau): number | null {
-  try {
-    const v = localStorage.getItem(cleRecord(t, n));
-    return v === null ? null : Number(v);
-  } catch {
-    return null;
-  }
-}
-
-/** Enregistre le score s'il bat le record. Renvoie true si c'est un nouveau record. */
-function enregistrer(t: string, n: Niveau, score: number): boolean {
-  const ancien = lireRecord(t, n);
-  if (ancien !== null && ancien >= score) return false;
-  try {
-    localStorage.setItem(cleRecord(t, n), String(score));
-  } catch {
-    /* stockage bloqué : tant pis */
-  }
-  return true;
-}
+const stockage = new Stockage();
+const lireRecord = (t: string, n: Niveau) => stockage.record(t, n);
 
 // ---------- Utilitaires DOM ----------
 
@@ -109,6 +90,7 @@ function vueSerie(t: Theme, niveau: Niveau) {
   const serie = creerSerie(t.generateur, niveau);
   let index = 0;
   let score = 0;
+  const erreurs: string[] = [];
 
   const barre = el('div', { class: 'barre' }, el('div', { class: 'remplissage' }));
   const compteur = el('span', { class: 'compteur' });
@@ -151,6 +133,7 @@ function vueSerie(t: Theme, niveau: Niveau) {
         retour.className = 'retour-reponse juste';
         retour.replaceChildren(el('strong', {}, 'Bravo, c’est juste !'));
       } else {
+        erreurs.push(q.notion ?? t.id);
         retour.className = 'retour-reponse faux';
         const etapes = el('ol', { class: 'etapes' }, ...q.correction.map((c) => el('li', {}, c)));
         retour.replaceChildren(el('strong', {}, 'Pas tout à fait.'), el('p', {}, 'La bonne réponse : ', el('span', { class: 'attendu' }, q.reponseAttendue)), el('p', { class: 'titre-etapes' }, 'Correction'), etapes);
@@ -253,7 +236,7 @@ function vueSerie(t: Theme, niveau: Niveau) {
     index = TAILLE_SERIE;
     majProgression();
     compteur.textContent = 'Série terminée';
-    const record = enregistrer(t.id, niveau, score);
+    const record = stockage.enregistrerSerie({ theme: t.id, niveau, score, total: TAILLE_SERIE, erreurs });
     const meilleur = lireRecord(t.id, niveau);
     const message = score === 10 ? 'Parfait !' : score >= 8 ? 'Très bien !' : score >= 5 ? 'Bien, continue comme ça.' : 'Courage, rejoue pour progresser.';
     const rejouer = el('button', { class: 'bouton principal', type: 'button' }, 'Rejouer');

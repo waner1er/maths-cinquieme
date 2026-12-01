@@ -17,20 +17,20 @@ import { problemes } from './generators/problemes';
 // Les identifiants servent dans les adresses (#reduire/rouge) et les records :
 // ne jamais les renommer.
 export const THEMES: Theme[] = [
-  { id: 'priorites', chapitre: 'Opérations', titre: 'Priorités opératoires', resume: 'Enchaîner les opérations, diviser par un décimal', generateur: priorites },
-  { id: 'arithmetique', chapitre: 'Opérations', titre: 'Multiples et diviseurs', resume: 'Divisibilité, nombres premiers, décomposition', generateur: arithmetique },
-  { id: 'relatifs', chapitre: 'Nombres relatifs', titre: 'Nombres relatifs', resume: 'Comparer, additionner, soustraire', generateur: relatifs },
-  { id: 'carres', chapitre: 'Puissances', titre: 'Carrés et cubes', resume: 'Calculer a², a³ et des expressions avec puissances', generateur: carres },
-  { id: 'formules', chapitre: 'Calcul littéral', titre: 'Produire une formule', resume: 'Double, successeur, aire, périmètre…', generateur: formules },
-  { id: 'programmes', chapitre: 'Calcul littéral', titre: 'Programmes de calcul', resume: 'Appliquer, traduire en expression, remonter', generateur: programmes },
-  { id: 'substitution', chapitre: 'Calcul littéral', titre: 'Substitution', resume: 'Calculer une expression pour une valeur de x', generateur: substitution },
-  { id: 'somme-produit', chapitre: 'Calcul littéral', titre: 'Somme ou produit ?', resume: 'Reconnaître la nature d’une expression', generateur: sommeProduit },
-  { id: 'vrai-faux', chapitre: 'Calcul littéral', titre: 'Vrai ou faux', resume: 'Tester une égalité, trouver un contre-exemple', generateur: vraiFaux },
-  { id: 'developper', chapitre: 'Calcul littéral', titre: 'Développer / factoriser', resume: 'k(a + b) = ka + kb dans les deux sens', generateur: developperFactoriser },
-  { id: 'reduire', chapitre: 'Calcul littéral', titre: 'Réduire', resume: 'Regrouper les termes : 3x + 5x = 8x', generateur: reduireGenerateur },
-  { id: 'equations', chapitre: 'Calcul littéral', titre: 'Équations', resume: 'Résoudre ax = c et x + b = c', generateur: equations },
-  { id: 'problemes', chapitre: 'Calcul littéral', titre: 'Problèmes et équations', resume: 'Mettre un problème en équation et le résoudre', generateur: problemes },
-  { id: 'motifs', chapitre: 'Calcul littéral', titre: 'Motifs évolutifs', resume: 'Compter les carrés et trouver la formule', generateur: motifs },
+  { id: 'priorites', chapitre: 'Opérations', attendus: ['Enchaîner des opérations et appliquer les priorités opératoires', 'Diviser par un décimal'], titre: 'Priorités opératoires', resume: 'Enchaîner les opérations, diviser par un décimal', generateur: priorites },
+  { id: 'arithmetique', chapitre: 'Opérations', attendus: ['Multiples et diviseurs', 'Critères de divisibilité par 3 et 9', 'Nombres premiers jusqu’à 30 et décomposition en facteurs premiers'], titre: 'Multiples et diviseurs', resume: 'Divisibilité, nombres premiers, décomposition', generateur: arithmetique },
+  { id: 'relatifs', chapitre: 'Nombres relatifs', attendus: ['Opposé et distance à zéro', 'Comparer et ranger des nombres relatifs', 'Additionner, soustraire, enchaîner des opérations, utiliser et simplifier les parenthèses'], titre: 'Nombres relatifs', resume: 'Comparer, additionner, soustraire', generateur: relatifs },
+  { id: 'carres', chapitre: 'Puissances', attendus: ['Connaître les carrés des entiers de 0 à 12 et le cube de 10', 'Écrire un nombre sous la forme d’une puissance de 2 ou de 3', 'Calculer des expressions combinant puissances simples, sommes, différences et produits'], titre: 'Carrés et cubes', resume: 'Calculer a², a³ et des expressions avec puissances', generateur: carres },
+  { id: 'formules', chapitre: 'Calcul littéral', attendus: ['Produire des formules (double, triple, carré, successeur, prédécesseur, aire, périmètre…)'], titre: 'Produire une formule', resume: 'Double, successeur, aire, périmètre…', generateur: formules },
+  { id: 'programmes', chapitre: 'Calcul littéral', attendus: ['Traduire un programme de calcul en une expression'], titre: 'Programmes de calcul', resume: 'Appliquer, traduire en expression, remonter', generateur: programmes },
+  { id: 'substitution', chapitre: 'Calcul littéral', attendus: ['Calculer une expression littérale par substitution', 'Calculer la valeur d’une expression littérale contenant une puissance simple'], titre: 'Substitution', resume: 'Calculer une expression pour une valeur de x', generateur: substitution },
+  { id: 'somme-produit', chapitre: 'Calcul littéral', attendus: ['Distinguer une somme d’un produit, des termes et des facteurs'], titre: 'Somme ou produit ?', resume: 'Reconnaître la nature d’une expression', generateur: sommeProduit },
+  { id: 'vrai-faux', chapitre: 'Calcul littéral', attendus: ['Tester si une égalité entre expressions est vraie ou fausse', 'Réfuter une affirmation par un contre-exemple'], titre: 'Vrai ou faux', resume: 'Tester une égalité, trouver un contre-exemple', generateur: vraiFaux },
+  { id: 'developper', chapitre: 'Calcul littéral', attendus: ['Utiliser k(a + b) = ka + kb et k(a − b) = ka − kb pour développer ou factoriser'], titre: 'Développer / factoriser', resume: 'k(a + b) = ka + kb dans les deux sens', generateur: developperFactoriser },
+  { id: 'reduire', chapitre: 'Calcul littéral', attendus: ['Réduire une expression de la forme ax + bx'], titre: 'Réduire', resume: 'Regrouper les termes : 3x + 5x = 8x', generateur: reduireGenerateur },
+  { id: 'equations', chapitre: 'Calcul littéral', attendus: ['Résoudre des équations ax = c ou x + b = c par opérations inverses'], titre: 'Équations', resume: 'Résoudre ax = c et x + b = c', generateur: equations },
+  { id: 'problemes', chapitre: 'Calcul littéral', attendus: ['Donner à la lettre le statut d’inconnue et modéliser un problème par une équation ax = c ou x + b = c'], titre: 'Problèmes et équations', resume: 'Mettre un problème en équation et le résoudre', generateur: problemes },
+  { id: 'motifs', chapitre: 'Calcul littéral', attendus: ['Produire une formule en fonction de n', 'Notion de « en fonction de » (première approche des fonctions)'], titre: 'Motifs évolutifs', resume: 'Compter les carrés et trouver la formule', generateur: motifs },
 ];
 
 export function theme(id: string): Theme | undefined {

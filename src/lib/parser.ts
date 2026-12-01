@@ -10,6 +10,8 @@
  * c + b·x + a·x².
  */
 
+import * as Q from './rationnel';
+
 export type Noeud =
   | { k: 'num'; v: number }
   | { k: 'var' }
@@ -336,4 +338,76 @@ export function egaux(p: Poly, q: Poly): boolean {
 
 export function evaluer(p: Poly, x: number): number {
   return p.reduce((acc, c, i) => acc + c * x ** i, 0);
+}
+
+// ---------- Polynômes exacts (fractions) ----------
+
+
+/** Polynôme à coefficients rationnels exacts, indice = degré. */
+export type PolyExact = Q.Rationnel[];
+
+function nettoyerExact(p: PolyExact): PolyExact {
+  const r = [...p];
+  while (r.length > 1 && Q.estNul(r[r.length - 1])) r.pop();
+  return r.length ? r : [Q.ZERO];
+}
+
+function multiplierExact(p: PolyExact, q: PolyExact): PolyExact {
+  const r: PolyExact = new Array(p.length + q.length - 1).fill(Q.ZERO);
+  p.forEach((a, i) => q.forEach((b, j) => (r[i + j] = Q.plus(r[i + j], Q.fois(a, b)))));
+  const n = nettoyerExact(r);
+  if (n.length - 1 > DEGRE_MAX) throw new ErreurSaisie('Expression de degré trop élevé.');
+  return n;
+}
+
+function additionnerExact(p: PolyExact, q: PolyExact, signe: 1 | -1): PolyExact {
+  const r: PolyExact = [];
+  for (let i = 0; i < Math.max(p.length, q.length); i++) {
+    const b = q[i] ?? Q.ZERO;
+    r[i] = Q.plus(p[i] ?? Q.ZERO, signe === 1 ? b : Q.oppose(b));
+  }
+  return nettoyerExact(r);
+}
+
+/** Comme versPoly, mais en calcul exact : 1/3 + 1/6 donne exactement 1/2. */
+export function versPolyExact(n: Noeud): PolyExact {
+  switch (n.k) {
+    case 'num':
+      return [Q.depuisNombre(n.v)];
+    case 'var':
+      return [Q.ZERO, Q.UN];
+    case 'parentheses':
+      return versPolyExact(n.a);
+    case 'oppose':
+      return nettoyerExact(versPolyExact(n.a).map(Q.oppose));
+    case 'somme':
+      return n.termes.reduce<PolyExact>((acc, t) => additionnerExact(acc, versPolyExact(t.n), t.signe), [Q.ZERO]);
+    case 'produit':
+      return n.facteurs.reduce<PolyExact>((acc, f) => multiplierExact(acc, versPolyExact(f)), [Q.UN]);
+    case 'quotient': {
+      const b = versPolyExact(n.b);
+      if (b.length > 1) throw new ErreurSaisie('On ne peut diviser que par un nombre.');
+      if (Q.estNul(b[0])) throw new ErreurSaisie('Division par zéro.');
+      return nettoyerExact(versPolyExact(n.a).map((c) => Q.divise(c, b[0])));
+    }
+    case 'puissance': {
+      if (n.exp < 0 || n.exp > DEGRE_MAX) throw new ErreurSaisie('Exposant trop grand.');
+      let r: PolyExact = [Q.UN];
+      const base = versPolyExact(n.base);
+      for (let i = 0; i < n.exp; i++) r = multiplierExact(r, base);
+      return r;
+    }
+  }
+}
+
+export function egauxExact(p: PolyExact, q: PolyExact): boolean {
+  const a = nettoyerExact(p), b = nettoyerExact(q);
+  return a.length === b.length && a.every((c, i) => Q.egal(c, b[i]));
+}
+
+/** Valeur exacte d'une saisie numérique (lève ErreurSaisie si elle contient la variable). */
+export function valeurExacte(saisie: string): Q.Rationnel {
+  const p = versPolyExact(analyser(saisie, { variable: null }));
+  if (p.length > 1) throw new ErreurSaisie('La réponse doit être un nombre.');
+  return p[0];
 }
