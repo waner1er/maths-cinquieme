@@ -209,9 +209,9 @@ ou par choix.
 | 4 | Quelle partie du programme ajouter en premier | **A : terminer « Nombres et calculs »**, commencé tout de suite (phase 2 avancée avant les phases 0 et 1, sauf les fractions qui attendent le calcul exact de la phase 0). |
 | 5 | Comptes en ligne (option D, service externe) | **Écartés** : pas d'authentification, tout reste sur l'appareil. |
 | 6 | Cours en fin de série | **Oui** : bilan de cours adapté aux erreurs de la série (phase 1). |
-| 7 | Niveaux plus marqués et plus nombreux | **En attente**, voir ci-dessous. |
+| 7 | Niveaux plus marqués et plus nombreux | **Oui** : exemple de question sur l'écran de choix, cinq paliers (Découverte, Facile, Moyen, Difficile, Défi), séries ordonnées du plus simple au plus difficile, suggestion de montée ou de descente. |
 
-### Proposition pour la décision 7 : des niveaux plus progressifs
+### Décision 7 : des niveaux plus progressifs (validée)
 
 Aujourd'hui, trois niveaux par thème : vert, orange, rouge. Proposition :
 
