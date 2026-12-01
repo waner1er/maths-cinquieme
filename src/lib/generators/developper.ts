@@ -2,6 +2,8 @@ import type { Question } from '../types';
 import { paliers, familles } from '../paliers';
 import { nb, termes, monome, arrondi, MOINS } from '../format';
 import { entier, coef, parmi, pile, verifExpression } from '../outils';
+import { piege } from '../pieges';
+import type { Piege } from '../types';
 
 type Terme = [number, number]; // [coefficient, degré]
 
@@ -40,6 +42,19 @@ function ligneDistribution(k: number, d: number, inter: Terme[]): string {
     .join('');
 }
 
+/** Pièges du développement : seul le premier terme multiplié, erreur de signe sur le second. */
+function piegesDeveloppement(k: number, d: number, inter: Terme[]): Piege[] {
+  const f = facteur(k, d);
+  const juste = produitTermes(k, d, inter);
+  const premier: Terme[] = [juste[0], ...inter.slice(1)];
+  const pieges = [piege('distribuer-premier-terme', termes(premier), `Tu as écrit ${termes(premier)} : tu as multiplié seulement le premier terme par ${f}. Il multiplie chaque terme de la parenthèse.`)];
+  if (k < 0 || inter.some(([c]) => c < 0)) {
+    const signe: Terme[] = juste.map(([c, e], i) => [i === 1 ? -c : c, e] as Terme);
+    pieges.push(piege('signe-distribution', termes(signe), `Erreur de signe sur le deuxième terme : ${k < 0 ? `(${f})` : f} × ${inter[1][0] < 0 ? `(${MOINS}${monome(inter[1][0], inter[1][1])})` : monome(inter[1][0], inter[1][1])} = ${termes([juste[1]])}.`));
+  }
+  return pieges;
+}
+
 /** Développer k·xᵈ(inter). */
 export function developper(k: number, d: number, inter: Terme[]): Question {
   const depart = ecritFacteur(k, d, inter);
@@ -57,6 +72,7 @@ export function developper(k: number, d: number, inter: Terme[]): Question {
     ],
     variable: 'x',
     notion: 'developper',
+    pieges: piegesDeveloppement(k, d, inter),
     indices: [`Multiplie ${facteur(k, d)} par chaque terme de la parenthèse : k(a + b) = ka + kb.`, `${depart} = ${ligneDistribution(k, d, inter)}`],
   };
 }
@@ -85,6 +101,11 @@ export function factoriser(k: number, d: number, inter: Terme[]): Question {
     ],
     variable: 'x',
     notion: 'factoriser',
+    pieges: d > 0 ? [] : (() => {
+      const reste = produitTermes(k, d, inter).slice(1);
+      const faux = ecritFacteur(k, d, [inter[0], ...reste]);
+      return [piege('facteur-non-divise', faux, `Tu as écrit ${faux} : ${termes(reste)} est resté tel quel dans la parenthèse. Chaque terme doit être divisé par le facteur commun ${f}.`)];
+    })(),
     indices: ['Cherche le plus grand facteur commun à tous les termes, puis utilise ka + kb = k(a + b).', `Le facteur commun est ${f}.`],
   };
 }
@@ -111,6 +132,7 @@ function doubleDeveloppement(): Question {
     ],
     variable: 'x',
     notion: 'developper',
+    pieges: [piege('distribuer-premier-terme', termes([[a + c, 1], [b + d, 0]]), `Tu as multiplié seulement les x : ${ecritFacteur(a, 0, e1)} = ${t1}, le nombre aussi est multiplié.`)],
     indices: ['Développe chaque produit séparément, puis regroupe les termes en x et les nombres.', `${ecritFacteur(a, 0, e1)} = ${t1}`],
   };
 }

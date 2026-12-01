@@ -3,6 +3,8 @@ import { paliers } from '../paliers';
 import { polynome, egaux, evaluer } from '../parser';
 import { nb, nbp, arrondi } from '../format';
 import { entier, coef, parmi, pile, verifChoix } from '../outils';
+import { piege } from '../pieges';
+import type { Piege } from '../types';
 
 export const VRAI = 'Vrai';
 export const FAUX = 'Faux';
@@ -152,6 +154,7 @@ export function question(modele: Modele): Question {
   const vraie = estVraie(e);
   const attendu = vraie ? VRAI : FAUX;
   let correction: string[];
+  let pieges: Piege[] = [];
   if (vraie) {
     correction = [`C’est vrai pour toutes les valeurs de x.`, e.regle];
   } else {
@@ -164,6 +167,7 @@ export function question(modele: Modele): Question {
       `${nb(g)} ≠ ${nb(d)}, donc l’égalité n’est pas toujours vraie.`,
       e.regle,
     ];
+    pieges = [piege('contre-exemple-oublie', VRAI, `L’égalité n’est pas toujours vraie : pour x = ${nb(x)}, ${e.gauche} vaut ${nb(g)} et ${e.droite} vaut ${nb(d)}.`)];
   }
   return {
     enonce: 'Cette égalité est-elle vraie pour toutes les valeurs de x ?',
@@ -173,6 +177,7 @@ export function question(modele: Modele): Question {
     correction,
     choix: [VRAI, FAUX],
     notion: 'tester-egalite',
+    pieges,
     indices: ['Essaie une valeur de x, par exemple x = 2 : les deux membres donnent-ils le même nombre ?', 'Un seul contre-exemple suffit pour qu’une égalité soit fausse. Si elle te semble vraie, cherche la règle de calcul qui le montre.'],
   };
 }

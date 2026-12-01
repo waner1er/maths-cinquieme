@@ -87,7 +87,8 @@ But : préparer l'extension sans changer ce que voit l'élève.
   accessible avant et pendant la série. *(Fait le 1er décembre 2026.)*
 - **Indices progressifs** : un ou deux indices avant de montrer la correction. Une
   réponse juste après un indice rapporte un demi-point. *(Fait le 1er décembre 2026.)*
-- **Bilan de cours en fin de série, adapté aux erreurs** (voir ci-dessous).
+- **Bilan de cours en fin de série, adapté aux erreurs** (voir ci-dessous). *(Fait le
+  1er décembre 2026.)*
 - **Mes erreurs** : les questions ratées sont mises de côté et reproposées plus tard,
   avec d'autres nombres (répétition espacée).
 - **Suggestion du prochain exercice** : passer à l'orange après deux séries à 8/10 en
@@ -124,14 +125,17 @@ fin des 10 questions, l'élève reçoit **un petit cours ciblé sur ce qu'elle a
   réponse 36 correspond au piège « puissance appliquée au produit ». Pour 2(x + 3), la
   réponse 2x + 3 correspond à « distribuer seulement au premier terme ». Le parseur
   compare déjà les expressions, il suffit de comparer aussi à ces réponses fausses.
+  *Fait : 54 pièges (`src/lib/pieges.ts`), 46 notions sur 50 en ont au moins un ;
+  message en tête de la correction.*
 - Le bilan regroupe les erreurs de la série par notion et par piège, puis choisit les
-  fiches à afficher.
+  fiches à afficher. *Fait : `bilanSerie()`, bouton « M'entraîner sur ce point » vers
+  `#theme/niveau/notion` (5 questions de la notion, hors records).*
 - Les **fiches de cours** sont écrites une fois par notion, dans `src/lib/cours/`, à
   partir des attendus du programme. Elles contiennent un modèle d'exemple qui sera
   rempli avec des nombres tirés au hasard. *Fait : l'exemple réutilise les fonctions
   des générateurs ; `notionsARevoir()` classe déjà les notions ratées d'une série.*
 - Les erreurs sont aussi mémorisées sur l'appareil pour alimenter « Mes erreurs » et le
-  tableau de bord.
+  tableau de bord. *Fait : notion et piège de chaque erreur dans l'historique.*
 
 **Tests** : chaque piège déclaré doit être reconnu sur des centaines de tirages, et
 chaque notion utilisée par un générateur doit avoir sa fiche.
@@ -261,10 +265,15 @@ Ordre retenu après les décisions :
      indices progressifs avec demi-point (premier indice d'emblée en Découverte,
      aucun en Défi), suggestion « revoir » vers la fiche méthode, espace fine
      insécable dans tous les textes. Détails dans HISTORIQUE.md.
-   - **Lot suivant** : bilan de cours en fin de série avec les pièges reconnus
-     (erreurs typiques déclarées par les générateurs) et le bouton « M'entraîner sur
-     ce point » (courte série ciblée sur une notion).
-   - Ensuite : Mes erreurs, tableau de bord, export / import, PWA.
+   - **Second lot, fait le 1er décembre 2026** : bilan de cours en fin de série avec
+     les pièges reconnus (54 erreurs typiques déclarées par les générateurs, message
+     en tête de la correction, piège enregistré avec chaque erreur) et le bouton
+     « M'entraîner sur ce point » (5 questions de la notion, adresse
+     `#theme/niveau/notion`) ; « Pour aller plus loin » si tout est juste.
+   - **Lot suivant** : Mes erreurs (questions ratées reproposées avec d'autres
+     nombres, en s'appuyant sur les notions et pièges de l'historique).
+   - Ensuite : suggestion du prochain exercice, tableau de bord, profils,
+     export / import, PWA.
 6. Phase 4 (automatismes, chronomètre activable) → Phase 3 → Phase 5 → Phase 6.
 
 Chaque étape peut être publiée seule : le site reste utilisable entre deux étapes.

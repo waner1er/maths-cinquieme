@@ -2,6 +2,8 @@ import type { Question } from '../types';
 import { paliers, familles } from '../paliers';
 import { nb, termes, exposant, arrondi } from '../format';
 import { entier, coef, parmi, pile, decimal, verifExpression, melanger } from '../outils';
+import { piege } from '../pieges';
+import type { Piege } from '../types';
 
 type Terme = [number, number];
 
@@ -26,7 +28,17 @@ export function reduire(liste: Terme[]): Question {
     }
   }
   const fin = termes(regroupe);
+  const pieges: Piege[] = [];
+  if (degres.every((d) => d <= 1) && degres.includes(1)) {
+    const enCarre = termes(regroupe.map(([c, d]) => [c, d === 1 ? 2 : d] as Terme));
+    pieges.push(piege('reduire-en-carre', enCarre, `Tu as écrit ${enCarre} : additionner des x donne encore des x, pas des x². Par exemple x + x = 2x.`));
+  }
+  if (degres.length === 2 && degres[0] === 1 && degres[1] === 0) {
+    const tout = arrondi(liste.reduce((s, [c]) => s + c, 0));
+    pieges.push(piege('tout-regrouper', termes([[tout, 1]]), `Tu as regroupé les nombres avec les x : un nombre seul et un terme en x ne s’additionnent pas.`));
+  }
   return {
+    pieges,
     enonce: 'Réduis l’expression.',
     expression: depart,
     reponseAttendue: fin,

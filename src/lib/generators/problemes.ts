@@ -2,6 +2,8 @@ import type { Question } from '../types';
 import { paliers, familles } from '../paliers';
 import { nb, nbp, arrondi, MOINS } from '../format';
 import { entier, parmi, pile, decimal, questionNombre, questionChoix, melanger, verifNombre } from '../outils';
+import { piege } from '../pieges';
+import { piegeAddition, piegesProduit } from './equations';
 
 /** Équation x + b = c (b peut être négatif : x − 5 = c) ou a·x = c. */
 type Equation = { t: 'add'; b: number; c: number } | { t: 'mul'; a: number; c: number };
@@ -69,6 +71,7 @@ export function resoudre(p: Probleme): Question {
     prefixe: 'x =',
     verifier: verifNombre(x, { prefixe: true }),
     notion: 'probleme-resoudre',
+    pieges: p.eq.t === 'add' ? [piegeAddition(p.eq.b, p.eq.c)] : piegesProduit(p.eq.a, p.eq.c).filter((x) => x.id !== 'signe-resultat'),
     indices: ['Traduis l’énoncé par une équation en x, puis résous-la avec l’opération inverse.', `L’équation est ${ecrire(p.eq)}.`],
   });
 }
@@ -91,6 +94,9 @@ export function modeliser(p: Probleme): Question {
     `Pour vérifier, on remplace x par la solution ${nbp(solution(e))} : l’égalité est vraie.`,
   ], {
     notion: 'mise-en-equation',
+    pieges: leurres[0] && ecrire(leurres[0]) !== juste ? [piege('sens-operation', ecrire(leurres[0]), e.t === 'add'
+      ? `Tu as choisi ${ecrire(leurres[0])} : dans l’histoire, on ${e.b > 0 ? 'ajoute' : 'enlève'} ${nb(Math.abs(e.b))} à x, l’équation doit dire la même chose.`
+      : `Tu as choisi ${ecrire(leurres[0])} : dans l’histoire, x est pris ${nb(e.a)} fois, c’est une multiplication.`)] : [],
     indices: [
       'Suis l’histoire dans l’ordre : pars de x, applique ce qui se passe, et écris que c’est égal au résultat donné.',
       e.t === 'add' ? (e.b > 0 ? 'Dans l’histoire, on ajoute quelque chose à x.' : 'Dans l’histoire, on enlève quelque chose à x.') : 'Dans l’histoire, x est pris plusieurs fois : c’est une multiplication.',

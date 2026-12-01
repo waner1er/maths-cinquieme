@@ -2,6 +2,7 @@ import type { Question } from '../types';
 import { paliers, familles } from '../paliers';
 import { nb, arrondi } from '../format';
 import { entier, parmi, questionNombre } from '../outils';
+import { piege } from '../pieges';
 
 const CALCULE = 'Calcule en respectant les priorités.';
 
@@ -12,7 +13,7 @@ export function sommeProduit(maxA = 20, max = 9): Question {
     'La multiplication est prioritaire sur l’addition.',
     `${a} + ${b} × ${c} = ${a} + ${b * c}`,
     `= ${a + b * c}`,
-  ], { notion: 'priorites-produit', indices: ['La multiplication passe avant l’addition.', `Commence par calculer ${b} × ${c}.`] });
+  ], { notion: 'priorites-produit', indices: ['La multiplication passe avant l’addition.', `Commence par calculer ${b} × ${c}.`], pieges: [piege('addition-avant-produit', (a + b) * c, `Tu as calculé (${a} + ${b}) × ${c} au lieu de ${a} + ${b} × ${c} : la multiplication passe avant l’addition.`)] });
 }
 
 /** (a + b) × c */
@@ -22,7 +23,7 @@ export function parenthesesProduit(max = 9): Question {
     'On calcule d’abord ce qui est entre parenthèses.',
     `(${a} + ${b}) × ${c} = ${a + b} × ${c}`,
     `= ${(a + b) * c}`,
-  ], { notion: 'priorites-parentheses', indices: ['Les parenthèses passent avant tout le reste.', `Commence par calculer ${a} + ${b}.`] });
+  ], { notion: 'priorites-parentheses', indices: ['Les parenthèses passent avant tout le reste.', `Commence par calculer ${a} + ${b}.`], pieges: [piege('parentheses-oubliees', a + b * c, `Tu as calculé ${a} + ${b} × ${c} : tu as oublié les parenthèses, il fallait d’abord faire ${a} + ${b}.`)] });
 }
 
 /** a − b × c, résultat positif */
@@ -32,7 +33,7 @@ function differenceProduit(): Question {
     'La multiplication est prioritaire sur la soustraction.',
     `${a} − ${b} × ${c} = ${a} − ${b * c}`,
     `= ${a - b * c}`,
-  ], { notion: 'priorites-produit', indices: ['La multiplication passe avant la soustraction.', `Commence par calculer ${b} × ${c}.`] });
+  ], { notion: 'priorites-produit', indices: ['La multiplication passe avant la soustraction.', `Commence par calculer ${b} × ${c}.`], pieges: [piege('addition-avant-produit', (a - b) * c, `Tu as calculé (${a} − ${b}) × ${c} au lieu de ${a} − ${b} × ${c} : la multiplication passe avant la soustraction.`)] });
 }
 
 /** a ÷ b + c × d, divisions exactes */
@@ -42,7 +43,7 @@ function quotientEtProduit(): Question {
     'Divisions et multiplications d’abord, l’addition ensuite.',
     `${a} ÷ ${b} + ${c} × ${d} = ${q} + ${c * d}`,
     `= ${q + c * d}`,
-  ], { notion: 'priorites-produit', indices: ['Divisions et multiplications d’abord, l’addition à la fin.', `Calcule ${a} ÷ ${b} et ${c} × ${d}, puis ajoute.`] });
+  ], { notion: 'priorites-produit', indices: ['Divisions et multiplications d’abord, l’addition à la fin.', `Calcule ${a} ÷ ${b} et ${c} × ${d}, puis ajoute.`], pieges: [piege('addition-avant-produit', (q + c) * d, `Tu as calculé (${q} + ${c}) × ${d} : la multiplication ${c} × ${d} passe avant l’addition.`)] });
 }
 
 /** a − (b + c) × d, résultat positif */
@@ -53,7 +54,10 @@ function differenceParentheses(): Question {
     `${a} − (${b} + ${c}) × ${d} = ${a} − ${b + c} × ${d}`,
     `= ${a} − ${(b + c) * d}`,
     `= ${a - (b + c) * d}`,
-  ], { notion: 'priorites-parentheses', indices: ['Ordre : parenthèses, puis multiplication, puis soustraction.', `Commence par ${b} + ${c} = ${b + c}.`] });
+  ], { notion: 'priorites-parentheses', indices: ['Ordre : parenthèses, puis multiplication, puis soustraction.', `Commence par ${b} + ${c} = ${b + c}.`], pieges: [
+    piege('parentheses-oubliees', a - b + c * d, `Tu as calculé ${a} − ${b} + ${c} × ${d} : tu as oublié les parenthèses, il fallait d’abord faire ${b} + ${c}.`),
+    piege('addition-avant-produit', (a - (b + c)) * d, `Tu as calculé (${a} − ${b + c}) × ${d} : la multiplication passe avant la soustraction.`),
+  ] });
 }
 
 /** Division par un décimal : a ÷ 0,5 → on multiplie les deux nombres par 10 ou 100. */
@@ -68,7 +72,7 @@ export function divisionDecimal(difficile: boolean): Question {
     `${nb(dividende)} ÷ ${nb(diviseur)} = ${nb(a)} ÷ ${nb(b)}`,
     `= ${nb(quotient)}`,
     `Vérification : ${nb(quotient)} × ${nb(diviseur)} = ${nb(dividende)}`,
-  ], { notion: 'division-decimal', indices: ['Rends le diviseur entier : multiplie les deux nombres par 10 ou par 100, le quotient ne change pas.', `${nb(dividende)} ÷ ${nb(diviseur)} = ${nb(a)} ÷ ${nb(b)}`] });
+  ], { notion: 'division-decimal', indices: ['Rends le diviseur entier : multiplie les deux nombres par 10 ou par 100, le quotient ne change pas.', `${nb(dividende)} ÷ ${nb(diviseur)} = ${nb(a)} ÷ ${nb(b)}`], pieges: [piege('dividende-oublie', arrondi(dividende / b), `Tu as calculé ${nb(dividende)} ÷ ${nb(b)} : si on multiplie le diviseur par ${facteur}, il faut aussi multiplier ${nb(dividende)} par ${facteur}.`)] });
 }
 
 function decimalUn(): number {
@@ -83,7 +87,7 @@ export function gaucheDroiteSoustraction(): Question {
     `${a} − ${b} + ${c} = ${a - b} + ${c}`,
     `= ${a - b + c}`,
     `Attention : ce n’est pas ${a} − (${b} + ${c}) = ${a - b - c}.`,
-  ], { notion: 'priorites-gauche-droite', indices: ['Additions et soustractions seulement : on calcule de gauche à droite.', `Commence par ${a} − ${b}.`] });
+  ], { notion: 'priorites-gauche-droite', indices: ['Additions et soustractions seulement : on calcule de gauche à droite.', `Commence par ${a} − ${b}.`], pieges: [piege('droite-a-gauche', a - (b + c), `Tu as calculé ${a} − (${b} + ${c}) au lieu de ${a} − ${b} + ${c} : sans parenthèses, on calcule de gauche à droite.`)] });
 }
 
 /** Piège : a ÷ b × c se calcule de gauche à droite. */
@@ -94,7 +98,7 @@ function gaucheDroiteDivision(): Question {
     `${a} ÷ ${b} × ${c} = ${q} × ${c}`,
     `= ${q * c}`,
     `Attention : ce n’est pas ${a} ÷ (${b} × ${c}).`,
-  ], { notion: 'priorites-gauche-droite', indices: ['Divisions et multiplications seulement : on calcule de gauche à droite.', `Commence par ${a} ÷ ${b}.`] });
+  ], { notion: 'priorites-gauche-droite', indices: ['Divisions et multiplications seulement : on calcule de gauche à droite.', `Commence par ${a} ÷ ${b}.`], pieges: [piege('droite-a-gauche', arrondi(a / (b * c)), `Tu as calculé ${a} ÷ (${b} × ${c}) au lieu de ${a} ÷ ${b} × ${c} : sans parenthèses, on calcule de gauche à droite.`)] });
 }
 
 /** Crochets : a × [b − (c + d)] */
@@ -106,7 +110,7 @@ function crochets(): Question {
     `${a} × [${b} − (${c} + ${d})] = ${a} × [${b} − ${c + d}]`,
     `= ${a} × ${interieur}`,
     `= ${a * interieur}`,
-  ], { notion: 'priorites-parentheses', indices: ['Commence par les parenthèses les plus intérieures, puis les crochets.', `Calcule d’abord ${c} + ${d}.`] });
+  ], { notion: 'priorites-parentheses', indices: ['Commence par les parenthèses les plus intérieures, puis les crochets.', `Calcule d’abord ${c} + ${d}.`], pieges: [piege('moins-devant-parentheses', a * (b - c + d), `Tu as calculé ${a} × [${b} − ${c} + ${d}] : le signe − porte sur toute la parenthèse (${c} + ${d}).`)] });
 }
 
 export const priorites = paliers({

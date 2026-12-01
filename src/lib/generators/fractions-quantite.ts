@@ -3,6 +3,7 @@ import type { Question } from '../types';
 import { paliers, familles } from '../paliers';
 import { entier, parmi, pile, questionNombre } from '../outils';
 import { F, fr, pgcd, ppcm, questionFraction, etapesSimplification, den } from '../fractions';
+import { piege } from '../pieges';
 
 const PRENOMS = ['Léa', 'Hugo', 'Inès', 'Noah', 'Jade', 'Sami', 'Lina', 'Tom', 'Maël', 'Zoé'];
 
@@ -20,9 +21,12 @@ const etapes = (n: number, d: number, q: number, unite = '') => [
 /** Indices de « n/d de q » : partager, puis prendre n parts. */
 const indicesQuantite = (n: number, d: number, q: number) => [`Partage ${q} en ${d} parts égales, puis prends-en ${n}.`, `Une part : ${q} ÷ ${d} = ${q / d}.`];
 
+/** Piège : une seule part calculée (q ÷ d) au lieu de n parts. */
+const uneSeulePart = (n: number, d: number, q: number) => (n > 1 ? [piege('une-seule-part', q / d, `Tu as calculé une seule part (${q} ÷ ${d} = ${q / d}) : il faut en prendre ${n}, soit ${n} × ${q / d}.`)] : []);
+
 export function deQuantite(n: number, d: number, k: number): Question {
   const q = d * k;
-  return questionNombre('Calcule.', `${fr(n, d)} de ${q}`, n * k, etapes(n, d, q), { notion: 'fraction-quantite', indices: indicesQuantite(n, d, q) });
+  return questionNombre('Calcule.', `${fr(n, d)} de ${q}`, n * k, etapes(n, d, q), { notion: 'fraction-quantite', indices: indicesQuantite(n, d, q), pieges: uneSeulePart(n, d, q) });
 }
 
 interface Contexte {
@@ -48,7 +52,11 @@ export function probleme(n: number, d: number, k: number, reste: boolean): Quest
   return questionNombre(c.texte(n, d, q), undefined, reste ? q - pris : pris, [
     ...etapes(n, d, q, c.unite),
     ...(reste ? [`Il reste ${q} − ${pris} = ${q - pris}${c.unite}.`] : []),
-  ], { notion: 'fraction-quantite', indices: reste ? [`Calcule d’abord ${fr(n, d)} de ${q}, puis ce qu’il reste.`, `Une part : ${q} ÷ ${d} = ${q / d}.`] : indicesQuantite(n, d, q) });
+  ], {
+    notion: 'fraction-quantite',
+    indices: reste ? [`Calcule d’abord ${fr(n, d)} de ${q}, puis ce qu’il reste.`, `Une part : ${q} ÷ ${d} = ${q / d}.`] : indicesQuantite(n, d, q),
+    pieges: reste ? [piege('reste-oublie', pris, `Tu as calculé ${fr(n, d)} de ${q}, soit ${pris}${c.unite} : la question demande ce qu’il reste, ${q} − ${pris}.`)] : uneSeulePart(n, d, q),
+  });
 }
 
 /** Fraction restante : 1 − a/b − c/d. */
@@ -72,7 +80,7 @@ export function fractionRestante(): Question {
         `Part mangée : ${fr((a * m) / b, m)} + ${fr((c * m) / d, m)} = ${fr((a * m) / b + (c * m) / d, m)}. Il reste ${fr(m, m)} − ${fr((a * m) / b + (c * m) / d, m)} = ${fr(reste, m)}.`,
         ...(den(r) === m ? [] : etapesSimplification(reste, m)),
       ],
-      { notion: 'fraction-restante', indices: [`La pizza entière, c’est 1 = ${fr(m, m)}. Calcule la part mangée, puis enlève-la.`, `Écris les deux fractions avec le dénominateur ${m}.`] },
+      { notion: 'fraction-restante', pieges: [piege('reste-oublie', fr((a * m) / b + (c * m) / d, m), `Tu as calculé la part mangée (${fr((a * m) / b + (c * m) / d, m)}) : la question demande ce qu’il reste, 1 − ${fr((a * m) / b + (c * m) / d, m)}.`)], indices: [`La pizza entière, c’est 1 = ${fr(m, m)}. Calcule la part mangée, puis enlève-la.`, `Écris les deux fractions avec le dénominateur ${m}.`] },
     );
   }
 }
@@ -84,7 +92,10 @@ export function retrouverTout(n: number, d: number, k: number): Question {
     `${n} parts valent ${v}, donc une part vaut ${v} ÷ ${n} = ${k}.`,
     `Le nombre entier contient ${d} parts : ${d} × ${k} = ${tout}.`,
     `Vérification : ${fr(n, d)} de ${tout} = ${n} × ${tout / d} = ${v}.`,
-  ], { notion: 'fraction-retrouver-tout', indices: [`${n} parts valent ${v}. Combien vaut une part ?`, `Le nombre entier contient ${d} parts.`] });
+  ], { notion: 'fraction-retrouver-tout', indices: [`${n} parts valent ${v}. Combien vaut une part ?`, `Le nombre entier contient ${d} parts.`], pieges: [
+    ...((v * n) % d === 0 ? [piege('fraction-du-resultat', (v * n) / d, `Tu as calculé ${fr(n, d)} de ${v} : ici ${v} est déjà la partie, on cherche le nombre entier.`)] : []),
+    ...(n > 1 ? [piege('une-seule-part', k, `Tu as trouvé une seule part (${v} ÷ ${n} = ${k}) : le nombre entier contient ${d} parts.`)] : []),
+  ] });
 }
 
 /** Part d'un ensemble exprimée en fraction : 12 filles sur 30 élèves. */
@@ -96,7 +107,7 @@ export function quellePart(): Question {
   return questionFraction(`Sur ${total} billes, ${partie} sont rouges. Quelle fraction des billes est rouge ?`, undefined, r, [
     `${partie} billes sur ${total} : la fraction est ${fr(partie, total)}.`,
     ...etapesSimplification(partie, total),
-  ], { notion: 'fraction-proportion', indices: ['La fraction, c’est la partie sur le total.', `Écris ${fr(partie, total)}, puis simplifie-la.`] });
+  ], { notion: 'fraction-proportion', indices: ['La fraction, c’est la partie sur le total.', `Écris ${fr(partie, total)}, puis simplifie-la.`], pieges: [piege('fraction-inversee', fr(total, partie), `Tu as écrit la fraction à l’envers : c’est la partie (${partie}) sur le total (${total}).`)] });
 }
 
 const decouverte = familles(

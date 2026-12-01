@@ -3,6 +3,8 @@ import { paliers, familles } from '../paliers';
 import type { Noeud } from '../parser';
 import { exposant } from '../format';
 import { entier, parmi, pile, lire, questionNombre, questionChoix } from '../outils';
+import { piege } from '../pieges';
+import type { Piege } from '../types';
 
 const OUI = 'Oui';
 const NON = 'Non';
@@ -41,21 +43,28 @@ const ecrireDecompo = (d: [number, number][]) => d.map(([p, e]) => p + exposant(
 export function divisibilite(n: number, d: 3 | 9): Question {
   const s = sommeChiffres(n);
   const oui = s % d === 0;
+  const pieges: Piege[] = [];
+  if (d === 9 && !oui && s % 3 === 0) pieges.push(piege('critere-3-pour-9', OUI, `La somme des chiffres, ${s}, est dans la table de 3 mais pas dans celle de 9 : ${n} est divisible par 3, pas par 9.`));
+  const fin = n % 10;
+  if (d === 3) pieges.push(piege('dernier-chiffre', fin % 3 === 0 && fin !== 0 ? OUI : NON, `Tu as regardé le dernier chiffre (${fin}) : pour la divisibilité par 3, c’est la somme des chiffres qui compte, ${detailChiffres(n)} = ${s}.`));
   return questionChoix(`Le nombre ${n} est-il divisible par ${d} ?`, undefined, [OUI, NON], oui ? OUI : NON, [
     `Un nombre est divisible par ${d} si la somme de ses chiffres est divisible par ${d}.`,
     `${detailChiffres(n)} = ${s}`,
     oui ? `${s} est divisible par ${d}, donc ${n} aussi : ${n} = ${d} × ${n / d}.` : `${s} n’est pas divisible par ${d}, donc ${n} non plus.`,
-  ], { notion: 'divisibilite', indices: [`Additionne les chiffres de ${n}.`, `${detailChiffres(n)} = ${s}. Ce nombre est-il dans la table de ${d} ?`] });
+  ], { notion: 'divisibilite', indices: [`Additionne les chiffres de ${n}.`, `${detailChiffres(n)} = ${s}. Ce nombre est-il dans la table de ${d} ?`], pieges });
 }
 
 export function premier(n: number): Question {
   const p = estPremier(n);
   const plusPetitDiviseur = diviseurs(n).find((d) => d > 1 && d < n);
+  const pieges: Piege[] = [];
+  if (!p && n % 2 === 1) pieges.push(piege('impair-premier', OUI, `${n} est impair, mais ${n} = ${plusPetitDiviseur} × ${n / plusPetitDiviseur!} : un nombre impair n’est pas forcément premier.`));
+  if (n === 2) pieges.push(piege('deux-premier', NON, '2 est premier : ses seuls diviseurs sont 1 et 2. C’est le seul nombre premier pair.'));
   return questionChoix(`Le nombre ${n} est-il premier ?`, undefined, [OUI, NON], p ? OUI : NON, [
     'Un nombre premier a exactement deux diviseurs : 1 et lui-même.',
     p ? `${n} n’est divisible que par 1 et par ${n} : il est premier.` : `${n} = ${plusPetitDiviseur} × ${n / plusPetitDiviseur!} : il a d’autres diviseurs que 1 et ${n}, il n’est pas premier.`,
     'Les nombres premiers jusqu’à 30 : 2, 3, 5, 7, 11, 13, 17, 19, 23, 29.',
-  ], { notion: 'nombres-premiers', indices: ['Un nombre premier a exactement deux diviseurs : 1 et lui-même.', `Essaie de diviser ${n} par 2, 3, 5, 7… Une division tombe-t-elle juste ?`] });
+  ], { notion: 'nombres-premiers', indices: ['Un nombre premier a exactement deux diviseurs : 1 et lui-même.', `Essaie de diviser ${n} par 2, 3, 5, 7… Une division tombe-t-elle juste ?`], pieges });
 }
 
 /** « Donne un diviseur de n autre que 1 et n » : plusieurs réponses possibles. */
@@ -89,7 +98,11 @@ export function nombreDiviseurs(n: number): Question {
     `On cherche les produits égaux à ${n} : ${paires.join(' ; ')}.`,
     `Les diviseurs de ${n} sont : ${liste.join(' ; ')}.`,
     `${n} a donc ${liste.length} diviseurs.`,
-  ], { notion: 'diviseurs', indices: [`Cherche les diviseurs par paires : des produits égaux à ${n}.`, `Commence par 1 × ${n}, puis 2 × …, 3 × … N’oublie ni 1 ni ${n}.`] });
+  ], { notion: 'diviseurs', indices: [`Cherche les diviseurs par paires : des produits égaux à ${n}.`, `Commence par 1 × ${n}, puis 2 × …, 3 × … N’oublie ni 1 ni ${n}.`], pieges: [
+    piege('diviseurs-oublies', liste.length - 2, `Tu as oublié 1 et ${n} : ils sont toujours des diviseurs de ${n}.`),
+    piege('diviseurs-oublies', liste.length - 1, `Tu as oublié 1 ou ${n} : ils sont toujours des diviseurs de ${n}.`),
+    ...(Number.isInteger(Math.sqrt(n)) ? [piege('carre-compte-deux-fois', liste.length + 1, `${Math.sqrt(n)} × ${Math.sqrt(n)} = ${n} : le diviseur ${Math.sqrt(n)} ne compte qu’une fois.`)] : []),
+  ] });
 }
 
 export function plusPetitMultiple(k: number, seuil: number): Question {
@@ -98,7 +111,7 @@ export function plusPetitMultiple(k: number, seuil: number): Question {
     `Les multiples de ${k} sont les résultats de la table de ${k}.`,
     `${k} × ${m / k - 1} = ${m - k}, c’est encore ≤ ${seuil}.`,
     `${k} × ${m / k} = ${m} : c’est le premier qui dépasse ${seuil}.`,
-  ], { notion: 'multiples', indices: [`Les multiples de ${k} sont les nombres de la table de ${k}.`, `${k} × ${m / k - 1} = ${m - k}. Quel est le multiple suivant ?`] });
+  ], { notion: 'multiples', indices: [`Les multiples de ${k} sont les nombres de la table de ${k}.`, `${k} × ${m / k - 1} = ${m - k}. Quel est le multiple suivant ?`], pieges: m - k === seuil ? [piege('multiple-trop-petit', seuil, `${seuil} est bien un multiple de ${k}, mais on cherche un multiple strictement supérieur à ${seuil}.`)] : [] });
 }
 
 /** Facteurs d'un produit saisi : 2 × 2 × 3, 2² × 3. Renvoie null si ce n'est pas un produit de nombres ou puissances. */

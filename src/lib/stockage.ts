@@ -30,6 +30,16 @@ export interface SerieJouee {
    * Absent dans les séries enregistrées avant les indices.
    */
   aides?: string[];
+  /**
+   * Piège reconnu pour chaque erreur (même ordre que `erreurs`), null si aucun.
+   * Absent dans les séries enregistrées avant les pièges.
+   */
+  pieges?: (string | null)[];
+  /**
+   * Série ciblée « M'entraîner sur ce point » : la notion travaillée. Ces courtes
+   * séries ne comptent ni pour les records ni pour les suggestions de palier.
+   */
+  cible?: string;
 }
 
 export interface Profil {
@@ -133,12 +143,16 @@ export class Stockage {
     return this.profil.records[theme]?.[niveau] ?? null;
   }
 
-  /** Enregistre une série terminée. Renvoie true si c'est un nouveau record. */
+  /** Enregistre une série terminée. Renvoie true si c'est un nouveau record (jamais pour une série ciblée). */
   enregistrerSerie(serie: Omit<SerieJouee, 'date'> & { date?: string }): boolean {
     const p = this.profil;
     const complete: SerieJouee = { ...serie, date: serie.date ?? new Date().toISOString() };
     p.historique.push(complete);
     if (p.historique.length > HISTORIQUE_MAX) p.historique.splice(0, p.historique.length - HISTORIQUE_MAX);
+    if (serie.cible) {
+      this.sauver();
+      return false;
+    }
     const ancien = this.record(serie.theme, serie.niveau);
     const nouveau = ancien === null || serie.score > ancien;
     if (nouveau) (p.records[serie.theme] ??= {})[serie.niveau] = serie.score;

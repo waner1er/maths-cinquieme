@@ -76,3 +76,8 @@ for (const t of THEMES) {
 export function theme(id: string): Theme | undefined {
   return THEMES.find((t) => t.id === id);
 }
+
+/** Thème qui travaille une notion (chaque notion appartient à un seul thème). */
+export function themeDeNotion(notion: string): Theme | undefined {
+  return THEMES.find((t) => t.notions.includes(notion));
+}

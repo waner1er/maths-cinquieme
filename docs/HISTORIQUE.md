@@ -383,6 +383,77 @@ série ratée avec « Revoir la méthode » vers les trois notions ratées, past
 « 8,5 » sur l'accueil ; aucun débordement horizontal, aucune espace ordinaire devant
 ? ! : ;, aucune erreur JS. Fichier final : 145 Ko.
 
+## Phase 1, second lot (1er décembre 2026) : bilan de cours adapté aux erreurs
+
+**Pièges reconnus.** Une question peut déclarer des erreurs typiques (champ
+`pieges`) : une réponse fausse attendue, l'identifiant d'un piège et un message
+propre aux nombres de la question. Le catalogue (`src/lib/pieges.ts`, 54 pièges)
+donne à chaque identifiant un nom court ; les identifiants sont enregistrés dans
+l'historique, il ne faut jamais les renommer. Exemples :
+
+- `puissance-produit` : 2 × 3² → 36 (« Tu as calculé (2 × 3)² au lieu de 2 × 3² ») ;
+- `distribuer-premier-terme` : 2(x + 3) → 2x + 3 ;
+- `droite-a-gauche` : a − b + c calculé a − (b + c) ;
+- `soustraction-signe` : −3 − 5 → 2 ;
+- `terme-a-terme` : a/b + c/d → (a + c)/(b + d) ;
+- et aussi `juxtaposition` (3x pour x = 4 lu 34), `negatifs-distance`,
+  `ajout-meme-nombre`, `reduire-en-carre` (3x + 5x = 8x²), `aire-perimetre`,
+  `operation-non-inversee` (x + 5 = 10 → 15), `exemples-preuve`, etc.
+
+46 notions sur 50 ont au moins un piège (sans piège : décomposition en facteurs
+premiers, comparer des fractions de même dénominateur, contre-exemple,
+démonstration par le calcul).
+
+**Reconnaissance.** Une réponse fausse est comparée aux réponses des pièges avec le
+parseur : même valeur pour un nombre (36, 6² ou 30 + 6), même expression pour une
+réponse en x, même bouton pour un choix. Chaque question tirée passe par
+`nettoyerPieges()` (dans `paliers()`) : un piège dont la réponse serait juste pour
+ces nombres-là (2 × 2 = 2² pour a = 2), illisible ou en double est retiré.
+
+**À la correction**, si un piège est reconnu, son message s'affiche en tête, dans
+un encadré « Le piège », avant la bonne réponse et la correction.
+
+**Écran de fin de série.** Le bilan « Ce que tu dois revoir » remplace le bouton
+« Revoir la méthode » : au plus trois notions ratées, de la plus ratée à la moins
+ratée (`bilanSerie()`, qui s'appuie sur `notionsARevoir()`). Pour chacune : le
+nombre d'erreurs, le piège le plus souvent reconnu sur cette notion (le premier
+rencontré en cas d'égalité), la règle, un exemple résolu différent des questions
+ratées, et le bouton « M'entraîner sur ce point ». Si tout est juste : « Pour aller
+plus loin » vers le palier supérieur (en Défi : le Défi d'un thème voisin). Les
+messages « série ratée » renvoient désormais au bilan.
+
+**Série ciblée.** Adresse `#theme/niveau/notion` (par exemple
+`#priorites/vert/priorites-produit`) : 5 questions distinctes de cette notion, au
+palier joué (si ce palier ne la produit pas, adresse tapée à la main, on complète
+avec les paliers voisins). Le thème est celui qui travaille la notion. Une notion
+inconnue dans l'adresse donne la série complète ; les adresses `#theme` et
+`#theme/niveau` ne changent pas. Fin de série ciblée : « Encore 5 questions »,
+« Série complète ». Elle est enregistrée dans l'historique avec `cible: <notion>`,
+mais ne compte ni pour les records ni pour les suggestions de palier.
+
+**Historique (stockage v2).** Chaque série enregistre `pieges`, le piège reconnu
+pour chaque erreur, dans le même ordre que `erreurs` (null si aucun). Champs
+facultatifs : les séries plus anciennes se relisent sans changement.
+
+Tests : 677 (36 de plus). Sur 400 tirages par thème et par palier (38 000
+questions) : chaque piège est du catalogue, sa réponse est fausse, il est reconnu
+quand on tape sa réponse et jamais sur la bonne réponse (ni sur la bonne réponse
+écrite autrement) ; chacun des 54 pièges est tiré ; les cinq exemples de la demande
+sont reconnus. Série ciblée : pour chaque thème, palier et notion, 5 questions
+distinctes, toutes de la notion. Bilan : ordre, limite à trois, piège le plus
+fréquent, exemple différent des questions ratées. Historique : pièges relus,
+anciennes séries, série ciblée sans record ni suggestion.
+
+Vérifié dans Chrome headless à 390 px (`file://`) : trois pièges reconnus en
+Priorités / Facile (« Tu as calculé (5 + 9) × 3 au lieu de 5 + 9 × 3 »), aucune
+mention de piège pour une réponse quelconque, bilan à 6/10, « M'entraîner sur ce
+point » vers `#priorites/vert/priorites-produit` (5 questions de la notion, 5/5,
+« Encore 5 questions » relance la même adresse), historique avec `pieges` et
+`cible`, record inchangé par la série ciblée, Découverte 10/10 avec « Pour aller
+plus loin », piège sur un choix (Somme ou produit ?) et en relatifs ; aucun
+débordement horizontal, aucune espace ordinaire devant ? ! : ;, aucune erreur JS.
+Fichier final : 171 Ko.
+
 ## Écarts assumés par rapport à la demande initiale
 
 - **Une page au lieu de plusieurs** : nécessaire pour avoir un fichier unique, sans
@@ -396,11 +467,12 @@ série ratée avec « Revoir la méthode » vers les trois notions ratées, past
   effacer les données du site les supprime.
 - Les exercices existants comparent les réponses en décimaux avec une tolérance ; le
   calcul exact (phase 0) est réservé aux fractions.
-- Le bilan de fin de série se limite pour l'instant à ouvrir les fiches des notions
-  ratées ; le piège précis reconnu (« tu as calculé (2 × 3)² ») et la courte série
-  ciblée viendront avec le bilan de cours (phase 1, lot suivant).
+- Un piège n'est reconnu que si la réponse fausse est exactement celle prévue : une
+  erreur de calcul en plus du piège (ou une erreur non répertoriée) donne la
+  correction normale, sans message de piège.
+- Quatre notions n'ont pas encore de piège (voir « Phase 1, second lot »).
 - Les indices sont écrits par type de question, pas par erreur commise : ils ne
-  s'adaptent pas encore à la réponse fausse que l'élève a tapée.
+  s'adaptent pas à la réponse fausse que l'élève a tapée (seule la correction le fait).
 - La difficulté qui ordonne une série est une estimation automatique, pas un
   classement fait à la main question par question.
 - `./index.html` à la racine n'est à jour qu'après `npm run build`.

@@ -4,6 +4,8 @@ import { paliers, familles } from '../paliers';
 import { entier, parmi, pile, questionChoix, melanger } from '../outils';
 import * as Q from '../rationnel';
 import { F, fr, pgcd, ppcm } from '../fractions';
+import { piege } from '../pieges';
+import type { Piege } from '../types';
 
 export const SIGNES = ['<', '=', '>'];
 const ENONCE = 'Quel signe faut-il mettre à la place de « ? » ?';
@@ -11,11 +13,15 @@ const signe = (c: number) => (c < 0 ? '<' : c > 0 ? '>' : '=');
 const mot = (s: string) => (s === '<' ? 'inférieur à' : s === '>' ? 'supérieur à' : 'égal à');
 
 /** Pose la question « a/b ? c/d » ; `pourquoi` explique la comparaison. */
-function question(a: number, b: number, c: number, d: number, pourquoi: string[], notion: string, indices: string[]): Question {
+function question(a: number, b: number, c: number, d: number, pourquoi: string[], notion: string, indices: string[], pieges: Piege[] = []): Question {
   const s = signe(Q.compare(F(a, b), F(c, d)));
   const droite = d === 1 ? String(c) : fr(c, d);
-  return questionChoix(ENONCE, `${fr(a, b)}  ?  ${droite}`, SIGNES, s, [...pourquoi, `Donc ${fr(a, b)} ${s} ${droite}.`], { notion, indices });
+  return questionChoix(ENONCE, `${fr(a, b)}  ?  ${droite}`, SIGNES, s, [...pourquoi, `Donc ${fr(a, b)} ${s} ${droite}.`], { notion, indices, pieges });
 }
+
+/** Piège : comparer les numérateurs sans mettre au même dénominateur. */
+const numerateurs = (a: number, b: number, c: number, d: number): Piege[] =>
+  b === d ? [] : [piege('comparer-numerateurs', signe(a - c), `Tu as comparé les numérateurs ${a} et ${c} alors que les dénominateurs sont différents : écris d’abord ${fr(a, b)} et ${fr(c, d)} avec le même dénominateur.`)];
 
 /** Même dénominateur : on compare les numérateurs. */
 export function memeDenominateur(d: number): Question {
@@ -44,7 +50,7 @@ export function denominateurMultiple(d: number, k: number): Question {
   return question(g[0], g[1], dr[0], dr[1], [`${D} = ${d} × ${k} : on écrit ${fr(a, d)} avec le dénominateur ${D}.`, `${fr(a, d)} = ${fr(a * k, D)}`, `On compare ${fr(a * k, D)} et ${fr(c, D)} : ${a * k} ${signe(a * k - c)} ${c}.`], 'fractions-comparer', [
     'Écris les deux fractions avec le même dénominateur, puis compare les numérateurs.',
     `${D} = ${d} × ${k} : écris ${fr(a, d)} avec le dénominateur ${D}.`,
-  ]);
+  ], numerateurs(g[0], g[1], dr[0], dr[1]));
 }
 
 /** Même numérateur : la plus grande est celle qui a le plus petit dénominateur. */
@@ -55,7 +61,7 @@ export function memeNumerateur(n: number): Question {
   return question(n, b, n, d, [`Les deux fractions ont le même numérateur ${n}.`, `Partager en ${Math.max(b, d)} parts donne des parts plus petites qu’en ${Math.min(b, d)} parts : avec le même nombre de parts, ${fr(n, Math.max(b, d))} est la plus petite.`], 'fractions-comparer-meme-num', [
     'Même numérateur : on prend le même nombre de parts. Lesquelles sont les plus grandes ?',
     `Une part sur ${Math.min(b, d)} est plus grande qu’une part sur ${Math.max(b, d)}.`,
-  ]);
+  ], [piege('plus-grand-denominateur', signe(b - d), `Tu as comparé les dénominateurs comme des nombres entiers : partager en ${Math.max(b, d)} parts donne des parts plus petites qu’en ${Math.min(b, d)} parts.`)]);
 }
 
 /** Dénominateurs quelconques : on réduit au même dénominateur (le plus petit multiple commun). */
@@ -88,7 +94,7 @@ function deuxFractions(f1: [number, number], f2: [number, number]): Question {
   ], 'fractions-comparer', [
     'Écris les deux fractions avec le même dénominateur, puis compare les numérateurs.',
     `Prends ${m} comme dénominateur commun : c’est un multiple de ${g[1]} et de ${dr[1]}.`,
-  ]);
+  ], numerateurs(g[0], g[1], dr[0], dr[1]));
 }
 
 /** La plus grande de trois fractions. */
@@ -106,11 +112,13 @@ function plusGrande(dens: number[]): Question {
   }
   const textes = fr3.map(([n, d]) => fr(n, d));
   const max = fr3.reduce((best, f) => (Q.compare(F(f[0], f[1]), F(best[0], best[1])) > 0 ? f : best));
+  const plusGrandNum = fr3.reduce((best, f) => (f[0] > best[0] ? f : best));
+  const unique = fr3.filter((f) => f[0] === plusGrandNum[0]).length === 1;
   return questionChoix('Quelle est la plus grande de ces trois fractions ?', textes.join(' ; '), melanger(textes), fr(max[0], max[1]), [
     `On les écrit toutes avec le dénominateur ${m}.`,
     fr3.map(([n, d]) => `${fr(n, d)} = ${fr((n * m) / d, m)}`).join(' ; '),
     `Le plus grand numérateur est ${(max[0] * m) / max[1]} : la plus grande est ${fr(max[0], max[1])}.`,
-  ], { notion: 'fractions-comparer', indices: ['Écris les trois fractions avec le même dénominateur.', `Prends ${m} comme dénominateur commun.`] });
+  ], { notion: 'fractions-comparer', indices: ['Écris les trois fractions avec le même dénominateur.', `Prends ${m} comme dénominateur commun.`], pieges: unique ? [piege('comparer-numerateurs', fr(plusGrandNum[0], plusGrandNum[1]), `Tu as choisi la fraction qui a le plus grand numérateur : il faut d’abord écrire les trois fractions avec le même dénominateur ${m}.`)] : [] });
 }
 
 const decouverte = familles(

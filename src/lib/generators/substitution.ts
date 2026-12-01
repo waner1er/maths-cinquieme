@@ -1,4 +1,5 @@
-import type { Question } from '../types';
+import type { Piege, Question } from '../types';
+import { piege } from '../pieges';
 import { paliers, familles } from '../paliers';
 import { nb, nbp, termes, arrondi, MOINS } from '../format';
 import { entier, entierSauf, coef, parmi, decimal, verifNombre } from '../outils';
@@ -17,6 +18,28 @@ function enchaine(morceaux: [number, string][]): string {
   return morceaux
     .map(([signe, s], i) => (i === 0 ? (signe < 0 ? MOINS : '') + s : (signe < 0 ? ` ${MOINS} ` : ' + ') + s))
     .join('');
+}
+
+/** Pièges de la substitution : 3x lu « 3 suivi de x », carré mal placé, carré d'un négatif. */
+function piegesTermes(liste: Terme[], x: number): Piege[] {
+  const v = nbp(x);
+  const somme = (f: (c: number, d: number) => number) => arrondi(liste.reduce((s, [c, d]) => s + f(c, d), 0));
+  const vrai = (c: number, d: number) => c * x ** d;
+  const pieges: Piege[] = [];
+  const lineaire = liste.find(([c, d]) => d === 1 && Math.abs(c) !== 1);
+  if (lineaire && Number.isInteger(x) && x > 0) {
+    const a = Math.abs(lineaire[0]);
+    const colle = (c: number) => Math.sign(c) * Number(`${nb(Math.abs(c))}${x}`);
+    pieges.push(piege('juxtaposition', somme((c, d) => (d === 1 && Math.abs(c) !== 1 && Number.isInteger(c) ? colle(c) : vrai(c, d))), `Tu as lu ${nb(a)}x comme le nombre ${nb(a)}${x} : ${nb(a)}x veut dire ${nb(a)} × ${v}.`));
+  }
+  const carre = liste.find(([, d]) => d === 2);
+  if (carre) {
+    const a = Math.abs(carre[0]);
+    if (a !== 1) pieges.push(piege('puissance-produit', somme((c, d) => (d === 2 ? Math.sign(c) * (Math.abs(c) * x) ** 2 : vrai(c, d))), `Tu as calculé (${nb(a)} × ${v})² au lieu de ${nb(a)} × ${v}² : le carré porte seulement sur x.`));
+    pieges.push(piege('puissance-fois-exposant', somme((c, d) => (d === 2 ? c * 2 * x : vrai(c, d))), `Tu as calculé ${v} × 2 au lieu de ${v}² = ${v} × ${v}.`));
+    if (x < 0) pieges.push(piege('carre-negatif', somme((c, d) => (d === 2 ? -c * x * x : vrai(c, d))), `Tu as pris ${v}² = ${nb(-x * x)} : le carré d’un nombre négatif est positif, ${v} × ${v} = ${nb(x * x)}.`));
+  }
+  return pieges;
 }
 
 /** Question sur un polynôme écrit sous forme de somme de termes. */
@@ -50,6 +73,7 @@ export function depuisTermes(liste: Terme[], x: number): Question {
     verifier: verifNombre(total),
     correction: etapes,
     variable: null,
+    pieges: piegesTermes(liste, x),
     ...(liste.some(([, d]) => d === 2)
       ? {
           notion: 'substitution-carre',
@@ -81,6 +105,7 @@ export function factorisee(k: number, b: number, x: number): Question {
     ],
     variable: null,
     notion: 'substitution',
+    pieges: [piege('distribuer-premier-terme', arrondi(k * x + b), `Tu as calculé ${nb(k)} × ${nbp(x)} ${b < 0 ? MOINS : '+'} ${nb(Math.abs(b))} : ${nb(k)} multiplie toute la parenthèse, calcule d’abord ${nb(x)}${b < 0 ? ` ${MOINS} ${nb(-b)}` : ` + ${nb(b)}`}.`)],
     indices: ['Remplace x par sa valeur, puis calcule d’abord la parenthèse.', `On obtient ${nb(k)} × (${nb(x)}${b < 0 ? ` ${MOINS} ${nb(-b)}` : ` + ${nb(b)}`}).`],
   };
 }

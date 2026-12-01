@@ -1,6 +1,7 @@
 import type { Niveau, NiveauBase, Question } from '../types';
 import { paliers, niveauDefi } from '../paliers';
 import { entier, coef, parmi, verifChoix } from '../outils';
+import { piege } from '../pieges';
 
 export const SOMME = 'Somme';
 export const PRODUIT = 'Produit';
@@ -83,6 +84,14 @@ export function question(m: Modele): Question {
           `C’est donc un produit. Ses facteurs sont ${m.parties.join(', ')}.`,
         ];
   if (m.piege) correction.splice(1, 0, m.piege);
+  // Piège : se fier à une opération visible plutôt qu'à la dernière effectuée.
+  const autre = m.type === SOMME ? PRODUIT : SOMME;
+  const voitAutre = m.type === SOMME ? /[×(]|\dx/.test(m.expr) : /[+−]/.test(m.expr);
+  const pieges = voitAutre
+    ? [piege('derniere-operation', autre, m.type === SOMME
+        ? 'Il y a bien une multiplication, mais elle se fait avant : la dernière opération est une addition, c’est une somme.'
+        : 'Il y a bien une addition, mais elle est dans les parenthèses et se fait avant : la dernière opération est une multiplication, c’est un produit.')]
+    : [];
   return {
     enonce: 'Cette expression est-elle une somme ou un produit ?',
     expression: m.expr,
@@ -91,6 +100,7 @@ export function question(m: Modele): Question {
     correction,
     choix: [SOMME, PRODUIT],
     notion: 'somme-produit',
+    pieges,
     indices: ['Cherche la dernière opération à effectuer si on calculait l’expression.', 'Si la dernière opération est une addition ou une soustraction, c’est une somme ; si c’est une multiplication, c’est un produit. Ce qui est entre parenthèses se calcule avant.'],
   };
 }

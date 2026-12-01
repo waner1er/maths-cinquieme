@@ -3,6 +3,8 @@ import { paliers } from '../paliers';
 import { evaluer } from '../parser';
 import { nb, poly } from '../format';
 import { entier, parmi, pile, verifNombre, verifExpression } from '../outils';
+import { piege } from '../pieges';
+import type { Piege } from '../types';
 
 type Case = [number, number]; // [colonne, ligne]
 
@@ -111,6 +113,24 @@ function debut(m: Motif): string[] {
   return lignes;
 }
 
+/** Pièges d'un motif linéaire an + c : proportionnalité à partir de l'étape 1, nombre de départ oublié. */
+function piegesMotif(m: Motif, k: number | null): Piege[] {
+  if (m.quadratique) return [];
+  const [c, a] = m.formule;
+  const n1 = evaluer(m.formule, 1);
+  const fixes = `${c} carré${c > 1 ? 's' : ''} présent${c > 1 ? 's' : ''}`;
+  if (k === null) {
+    return [
+      piege('constante-oubliee', `${a}n`, `Tu as écrit ${a}n : on ajoute bien ${a} carrés à chaque étape, mais il y a aussi ${fixes} à toutes les étapes.`),
+      piege('proportionnalite', `${n1}n`, `Tu as écrit ${n1}n à partir de l’étape 1 : le motif n’est pas proportionnel, on n’ajoute que ${a} carrés à chaque étape.`),
+    ];
+  }
+  return [
+    piege('proportionnalite', n1 * k, `Tu as multiplié l’étape 1 (${n1} carrés) par ${k} : le motif n’est pas proportionnel, on n’ajoute que ${a} carrés à chaque étape.`),
+    piege('constante-oubliee', a * k, `Tu as calculé ${a} × ${k} : il faut ajouter ${c > 1 ? 'les' : 'le'} ${fixes} à toutes les étapes (${poly(m.formule, 'n')}).`),
+  ];
+}
+
 export function questionNombre(m: Motif, k: number): Question {
   const total = evaluer(m.formule, k);
   const f = poly(m.formule, 'n');
@@ -122,6 +142,7 @@ export function questionNombre(m: Motif, k: number): Question {
     correction: [...debut(m), `À l’étape ${k} : on remplace n par ${k} dans ${f}, ce qui donne ${nb(total)} carrés.`],
     variable: null,
     notion: 'motif-etape',
+    pieges: piegesMotif(m, k),
     indices: [
       k <= 6 ? 'Compte les carrés des étapes 1, 2 et 3 : combien en ajoute-t-on à chaque étape ?' : 'Trouve d’abord la formule du nombre de carrés en fonction de n, puis remplace n.',
       m.lecture.replace(/ : [^:]*$/, '.'),
@@ -139,6 +160,7 @@ export function questionFormule(m: Motif): Question {
     correction: [...debut(m), `Le nombre de carrés à l’étape n est ${f}.`, `Vérification pour n = 2 : ${nb(evaluer(m.formule, 2))} carrés.`],
     variable: 'n',
     notion: 'motif-formule',
+    pieges: piegesMotif(m, null),
     indices: ['Regarde comment chaque étape est construite : rangées, branches, côtés… et ce qui dépend du numéro de l’étape.', m.lecture.replace(/ : [^:]*$/, '.')],
   };
 }

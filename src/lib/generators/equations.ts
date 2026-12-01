@@ -1,12 +1,14 @@
-import type { Question } from '../types';
+import type { Piege, Question } from '../types';
+import { piege } from '../pieges';
 import { paliers, familles } from '../paliers';
 import { nb, nbp, arrondi, MOINS } from '../format';
 import { entier, entierSauf, coef, parmi, pile, decimal, verifNombre } from '../outils';
 
-function question(equation: string, solution: number, etapes: string[], notion: string, indices: string[]): Question {
+function question(equation: string, solution: number, etapes: string[], notion: string, indices: string[], pieges: Piege[] = []): Question {
   return {
     notion,
     indices,
+    pieges,
     enonce: 'Résous l’équation.',
     expression: equation,
     reponseAttendue: `x = ${nb(solution)}`,
@@ -32,7 +34,24 @@ export function addition(b: number, c: number, inverse = false): Question {
   ], 'equation-addition', [
     'Pour isoler x, fais l’opération inverse des deux côtés du signe =.',
     b < 0 ? `On enlève ${nb(-b)} à x : pour annuler, ajoute ${nb(-b)} aux deux membres.` : `On ajoute ${nb(b)} à x : pour annuler, soustrais ${nb(b)} aux deux membres.`,
-  ]);
+  ], [piegeAddition(b, c)]);
+}
+
+/** Piège de x + b = c : faire la même opération au lieu de l'opération inverse. */
+export function piegeAddition(b: number, c: number): Piege {
+  return piege('operation-non-inversee', arrondi(c + b), b < 0
+    ? `Tu as soustrait ${nb(-b)} : pour défaire « − ${nb(-b)} », il faut ajouter ${nb(-b)} aux deux membres.`
+    : `Tu as ajouté ${nb(b)} : pour défaire « + ${nb(b)} », il faut soustraire ${nb(b)} aux deux membres.`);
+}
+
+/** Pièges de a × x = c : multiplier ou soustraire au lieu de diviser, signe. */
+export function piegesProduit(a: number, c: number): Piege[] {
+  const x = arrondi(c / a);
+  return [
+    piege('operation-non-inversee', arrondi(c * a), `Tu as multiplié par ${nbp(a)} : pour défaire « × ${nbp(a)} », il faut diviser par ${nbp(a)}.`),
+    piege('soustraire-au-lieu-diviser', arrondi(c - a), `Tu as soustrait ${nbp(a)} : ${nb(a)}x veut dire ${nbp(a)} × x, il faut donc diviser par ${nbp(a)}.`),
+    ...(a < 0 || c < 0 ? [piege('signe-resultat', -x, `Tu as trouvé ${nb(-x)} : attention au signe, ${nb(c)} ÷ ${nbp(a)} = ${nb(x)}.`)] : []),
+  ];
 }
 
 /** a × x = c. `inverse` : écrit c = ax. */
@@ -46,7 +65,7 @@ export function produit(a: number, x: number, inverse = false): Question {
     `x = ${nb(c)} ÷ ${nbp(a)}`,
     `x = ${nb(x)}`,
     `Vérification : ${nbp(a)} × ${nbp(x)} = ${nb(c)}`,
-  ], 'equation-produit', [`${ax} veut dire ${nbp(a)} × x. Quelle est l’opération inverse de « multiplier par ${nbp(a)} » ?`, `Divise les deux membres par ${nbp(a)} : x = ${nb(c)} ÷ ${nbp(a)}.`]);
+  ], 'equation-produit', [`${ax} veut dire ${nbp(a)} × x. Quelle est l’opération inverse de « multiplier par ${nbp(a)} » ?`, `Divise les deux membres par ${nbp(a)} : x = ${nb(c)} ÷ ${nbp(a)}.`], piegesProduit(a, c));
 }
 
 /** Découverte : x + b = c ou ax = c avec de tout petits nombres positifs. */

@@ -1,4 +1,4 @@
-import type { Generateur, Niveau, Question } from './types';
+import { ORDRE_NIVEAUX, type Generateur, type Niveau, type Question } from './types';
 import { avecGraine } from './hasard';
 
 export const TAILLE_SERIE = 10;
@@ -36,15 +36,40 @@ const rangTri = (q: Question) => (q.rang ?? 0) * 1000 + difficulte(q);
 
 /** Tire `taille` questions distinctes, rangées de la plus simple à la plus difficile. */
 export function creerSerie(g: Generateur, niveau: Niveau, taille = TAILLE_SERIE): Question[] {
+  return ranger(tirerDistinctes(g, [niveau], taille, taille * 50));
+}
+
+/** Questions distinctes (et acceptées par `filtre`), en essayant les niveaux dans l'ordre. */
+function tirerDistinctes(g: Generateur, niveaux: readonly Niveau[], taille: number, essais: number, filtre: (q: Question) => boolean = () => true): Question[] {
   const vues = new Set<string>();
   const serie: Question[] = [];
-  for (let essai = 0; serie.length < taille && essai < taille * 50; essai++) {
-    const q = g.generate(niveau);
-    const k = cle(q);
-    if (vues.has(k)) continue;
-    vues.add(k);
-    serie.push(q);
+  for (const niveau of niveaux) {
+    for (let essai = 0; serie.length < taille && essai < essais; essai++) {
+      const q = g.generate(niveau);
+      const k = cle(q);
+      if (vues.has(k) || !filtre(q)) continue;
+      vues.add(k);
+      serie.push(q);
+    }
   }
+  return serie;
+}
+
+/** Taille d'une série ciblée « M'entraîner sur ce point ». */
+export const TAILLE_CIBLEE = 5;
+
+/**
+ * Courte série ciblée : `taille` questions de la notion demandée, au palier joué.
+ * Si ce palier ne produit pas assez de questions de cette notion (adresse tapée à
+ * la main), on complète avec les paliers les plus proches.
+ */
+export function creerSerieCiblee(g: Generateur, niveau: Niveau, notion: string, taille = TAILLE_CIBLEE): Question[] {
+  const i = ORDRE_NIVEAUX.indexOf(niveau);
+  const proches = [...ORDRE_NIVEAUX].sort((a, b) => Math.abs(ORDRE_NIVEAUX.indexOf(a) - i) - Math.abs(ORDRE_NIVEAUX.indexOf(b) - i));
+  return ranger(tirerDistinctes(g, proches, taille, 600, (q) => q.notion === notion && !q.origine));
+}
+
+function ranger(serie: Question[]): Question[] {
   return serie
     .map((q) => ({ q, r: rangTri(q) }))
     .sort((a, b) => a.r - b.r)

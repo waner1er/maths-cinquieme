@@ -31,6 +31,19 @@ export interface Verdict {
   message?: string;
 }
 
+/**
+ * Erreur typique reconnaissable : une réponse fausse attendue, associée à un
+ * piège du catalogue (src/lib/pieges.ts) et à un message propre à la question.
+ */
+export interface Piege {
+  /** Identifiant du piège (catalogue PIEGES). Ne jamais renommer : il est enregistré dans l'historique. */
+  id: string;
+  /** Réponse fausse attendue, écrite comme l'élève la taperait (ou le texte du bouton choisi). */
+  reponse: string;
+  /** Message affiché en tête de la correction, par ex. « Tu as calculé (2 × 3)² au lieu de 2 × 3². » */
+  message: string;
+}
+
 export interface Question {
   /** Texte de la consigne (HTML simple généré par l'application). */
   enonce: string;
@@ -59,6 +72,12 @@ export interface Question {
    * Une réponse juste après un indice demandé rapporte un demi-point.
    */
   indices?: string[];
+  /**
+   * Erreurs typiques reconnues à la correction et dans le bilan de fin de série.
+   * Une réponse fausse égale (en valeur ou en expression) à l'une d'elles est
+   * associée à son piège.
+   */
+  pieges?: Piege[];
   /** Palier Découverte : un exemple résolu du même type, avec d'autres nombres. */
   exemple?: Question;
   /** Palier Défi : identifiant du thème voisin d'où vient la question. */

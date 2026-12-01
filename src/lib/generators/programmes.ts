@@ -2,6 +2,8 @@ import type { Question } from '../types';
 import { paliers, familles } from '../paliers';
 import { nb, nbp, arrondi, poly as ecrirePoly } from '../format';
 import { entier, parmi, pile, decimal, questionNombre, verifExpression, verifNombre } from '../outils';
+import { piege } from '../pieges';
+import type { Piege } from '../types';
 
 /** Une étape de programme de calcul. */
 type Op = { t: 'fois'; k: number } | { t: 'plus'; k: number } | { t: 'moins'; k: number } | { t: 'carre' };
@@ -64,6 +66,34 @@ function expression(ops: Op[], v = 'x'): { etapes: string[]; finale: string; pol
   return { etapes, finale: e, poly: p };
 }
 
+/**
+ * Expression écrite sans les parenthèses nécessaires : quand on multiplie (ou
+ * élève au carré) une somme, seul un morceau est touché. `cible` : le terme en x
+ * (« 5x + 3 ») ou le nombre ajouté (« x + 3 × 5 »).
+ */
+function sansParentheses(ops: Op[], cible: 'x' | 'nombre'): number[] {
+  let p = [0, 1];
+  let composee = false;
+  for (const o of ops) {
+    if (o.t === 'plus' || o.t === 'moins') {
+      p = [...p];
+      p[0] = arrondi(p[0] + (o.t === 'plus' ? o.k : -o.k));
+      composee = true;
+    } else if (o.t === 'fois') {
+      p = p.map((c, i) => (!composee || (cible === 'x' ? i > 0 : i === 0) ? arrondi(c * o.k) : c));
+      composee = false;
+    } else {
+      // carré terme à terme : (x + 3)² écrit x² + 3²
+      const q = Array(p.length * 2 - 1).fill(0);
+      if (composee) p.forEach((c, i) => (q[2 * i] = arrondi(c * c)));
+      else p.forEach((a, i) => p.forEach((b, j) => (q[i + j] = arrondi(q[i + j] + a * b))));
+      p = q;
+      composee = false;
+    }
+  }
+  return p;
+}
+
 function afficherProgramme(ops: Op[]): string {
   return `<ol class="programme"><li>Choisis un nombre.</li>${ops.map((o) => `<li>${texteOp(o)}</li>`).join('')}</ol>`;
 }
@@ -71,15 +101,22 @@ function afficherProgramme(ops: Op[]): string {
 export function calculer(ops: Op[], depart: number): Question {
   const lignes: string[] = [];
   let v = depart;
+  let carreNegatif: number | null = null; // résultat si le carré d'un négatif est pris négatif
+  let negatif = 0;
   for (const o of ops) {
     lignes.push(ligneCalcul(o, v));
+    if (o.t === 'carre' && v < 0 && carreNegatif === null) negatif = v;
+    if (o.t === 'carre' && v < 0 && carreNegatif === null) carreNegatif = ops.slice(ops.indexOf(o) + 1).reduce((w, x) => appliquer(x, w), arrondi(-v * v));
     v = appliquer(o, v);
   }
+  const pieges: Piege[] = [];
+  if (carreNegatif !== null) pieges.push(piege('carre-negatif', carreNegatif, `Tu as pris ${nbp(negatif)}² = ${nb(-negatif * negatif)} : le carré d’un nombre négatif est positif, ${nbp(negatif)} × ${nbp(negatif)} = ${nb(negatif * negatif)}.`));
+  pieges.push(piege('ordre-etapes', [...ops].reverse().reduce((w, o) => appliquer(o, w), depart), 'Tu as appliqué les étapes dans le désordre : il faut les faire dans l’ordre, de haut en bas.'));
   return questionNombre(`Voici un programme de calcul.${afficherProgramme(ops)}Quel résultat obtient-on en choisissant <strong>${nb(depart)}</strong> ?`, undefined, v, [
     `On part de ${nb(depart)} et on applique les étapes dans l’ordre :`,
     ...lignes,
     `Le résultat est ${nb(v)}.`,
-  ], { notion: 'programme-appliquer', indices: ['Applique les étapes dans l’ordre, une par une, en notant chaque résultat.', `Première étape : ${lignes[0].replace(/ = [^=]*$/, '')} = …`] });
+  ], { notion: 'programme-appliquer', pieges, indices: ['Applique les étapes dans l’ordre, une par une, en notant chaque résultat.', `Première étape : ${lignes[0].replace(/ = [^=]*$/, '')} = …`] });
 }
 
 export function ecrire(ops: Op[]): Question {
@@ -92,6 +129,12 @@ export function ecrire(ops: Op[]): Question {
     correction: [`On applique chaque étape à x : ${etapes.join(' → ')}.`, finale === reduite ? `Le résultat est ${finale}.` : `Le résultat est ${finale}, qu’on peut aussi écrire ${reduite}.`],
     variable: 'x',
     notion: 'programme-expression',
+    pieges: (['x', 'nombre'] as const).map((cible) => {
+      const faux = ecrirePoly(sansParentheses(ops, cible));
+      return ops.some((o) => o.t === 'carre')
+        ? piege('carre-somme', faux, `Tu as écrit ${faux} : le carré porte sur toute la somme, il faut des parenthèses, ${finale}.`)
+        : piege('parentheses-oubliees', faux, `Tu as écrit ${faux} : quand on multiplie une somme, la multiplication porte sur toute la somme. Il faut des parenthèses : ${finale}.`);
+    }),
     indices: ['Applique chaque étape à x, comme si c’était un nombre. Mets des parenthèses quand tu multiplies une somme.', `Après la première étape : ${etapes[1]}.`],
   };
 }
@@ -111,7 +154,13 @@ export function remonter(ops: Op[], depart: number): Question {
     lignes.push(`${nom} : ${inverse} = ${nb(avant)}`);
     v = avant;
   }
+  const inverse = (o: Op, w: number) => (o.t === 'fois' ? arrondi(w / o.k) : o.t === 'plus' ? arrondi(w - o.k) : o.t === 'moins' ? arrondi(w + o.k) : w);
+  const pieges = [
+    piege('operation-non-inversee', [...ops].reverse().reduce((w, o) => appliquer(o, w), cible), 'Tu as refait les mêmes opérations en remontant : il faut les opérations inverses (diviser au lieu de multiplier, soustraire au lieu d’ajouter).'),
+    piege('ordre-non-inverse', ops.reduce((w, o) => inverse(o, w), cible), 'Tu as fait les opérations inverses dans l’ordre du programme : en remontant, on part de la dernière étape.'),
+  ];
   return {
+    pieges,
     enonce: `Voici un programme de calcul.${afficherProgramme(ops)}Quel nombre faut-il choisir pour obtenir <strong>${nb(cible)}</strong> ?`,
     reponseAttendue: nb(depart),
     verifier: verifNombre(depart),

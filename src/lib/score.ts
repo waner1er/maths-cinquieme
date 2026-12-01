@@ -5,7 +5,7 @@
  * En Découverte, le premier indice est affiché d'emblée : il ne compte pas comme
  * demandé. Seuls les indices obtenus en appuyant sur « Un indice » comptent.
  */
-import type { Question } from './types';
+import type { Piege, Question } from './types';
 import { nb } from './format';
 
 export const POINT = 1;
@@ -20,23 +20,38 @@ export function points(juste: boolean, indicesDemandes: number): number {
 /** « 7 », « 7,5 ». */
 export const ecrireScore = (s: number) => nb(s);
 
+/** Une erreur de la série : sa notion, la question, et le piège reconnu éventuel. */
+export interface ErreurSerie {
+  notion: string;
+  question: Question;
+  piege?: Piege;
+}
+
 export class ScoreSerie {
   score = 0;
   /** Notions des questions ratées (une entrée par erreur). */
   readonly erreurs: string[] = [];
   /** Notions des questions réussies après un indice. */
   readonly aides: string[] = [];
+  /** Piège reconnu pour chaque erreur (même ordre que `erreurs`), null si aucun. */
+  readonly pieges: (string | null)[] = [];
+  /** Détail des erreurs, pour le bilan de fin de série. */
+  readonly detail: ErreurSerie[] = [];
 
   /**
    * Enregistre la réponse à une question et renvoie les points gagnés.
    * `theme` : identifiant du thème de la série, utilisé si la question n'a pas de notion.
+   * `piege` : erreur typique reconnue dans la réponse fausse, s'il y en a une.
    */
-  repondre(q: Question, juste: boolean, indicesDemandes: number, theme: string): number {
+  repondre(q: Question, juste: boolean, indicesDemandes: number, theme: string, piege?: Piege): number {
     const notion = q.notion ?? q.origine ?? theme;
     const p = points(juste, indicesDemandes);
     this.score += p;
-    if (!juste) this.erreurs.push(notion);
-    else if (p < POINT) this.aides.push(notion);
+    if (!juste) {
+      this.erreurs.push(notion);
+      this.pieges.push(piege?.id ?? null);
+      this.detail.push({ notion, question: q, ...(piege ? { piege } : {}) });
+    } else if (p < POINT) this.aides.push(notion);
     return p;
   }
 }

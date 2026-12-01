@@ -9,6 +9,7 @@
 import type { Question, Verdict } from '../types';
 import { paliers, familles } from '../paliers';
 import { entier, parmi, melanger, lire, sansPrefixe, questionChoix } from '../outils';
+import { piege } from '../pieges';
 import { analyser, versPoly, egaux } from '../parser';
 import { estReduite, factorisation } from '../forme';
 import { nb, nbp } from '../format';
@@ -295,6 +296,10 @@ export const SIMPLES_VRAIES = VRAIES.slice(0, 4);
 
 // ---------- Que peut-on conclure ? ----------
 
+const EXEMPLES_PREUVE = 'Des exemples qui marchent ne prouvent rien : il faudrait que ce soit vrai pour toutes les valeurs. Seul un calcul avec une lettre le démontre.';
+const piegeExemples = (reponse: string) => piege('exemples-preuve', reponse, EXEMPLES_PREUVE);
+const piegeContreExemple = piege('contre-exemple-suffit', ON_NE_SAIT_PAS, 'Un seul contre-exemple suffit : dès qu’une valeur ne marche pas, l’affirmation est fausse.');
+
 const INDICES_DEMONSTRATION = [
   'Des exemples qui marchent ne prouvent rien : il faudrait vérifier toutes les valeurs.',
   'Un seul contre-exemple suffit pour réfuter. Un calcul avec une lettre vaut pour toutes les valeurs : c’est une démonstration.',
@@ -324,7 +329,7 @@ export function conclure(scenario: Scenario, vraies: AffirmationVraie[], fausses
       CONCLUSIONS,
       FAUSSE,
       [`${a.lettre ? `n = ${v}` : v} est un contre-exemple : l’affirmation ne marche pas pour cette valeur.`, 'Un seul contre-exemple suffit pour montrer qu’une affirmation est fausse.'],
-      { notion: 'demonstration', indices: INDICES_DEMONSTRATION },
+      { notion: 'demonstration', indices: INDICES_DEMONSTRATION, pieges: [piegeContreExemple] },
     );
   }
   // Quelques essais réussis : on ne peut pas conclure, que l'affirmation soit vraie ou fausse.
@@ -338,7 +343,7 @@ export function conclure(scenario: Scenario, vraies: AffirmationVraie[], fausses
       CONCLUSIONS,
       ON_NE_SAIT_PAS,
       ['Quelques exemples qui marchent ne suffisent pas : il faudrait que ce soit vrai pour toutes les valeurs.', 'Ici l’affirmation est vraie, mais seule une démonstration le prouve :', ...a.preuve],
-      { notion: 'demonstration', indices: INDICES_DEMONSTRATION },
+      { notion: 'demonstration', indices: INDICES_DEMONSTRATION, pieges: [piegeExemples(VRAIE)] },
     );
   }
   const a = parmi(fausses.filter((f) => f.domaine && f.lettre));
@@ -350,7 +355,7 @@ export function conclure(scenario: Scenario, vraies: AffirmationVraie[], fausses
     CONCLUSIONS,
     ON_NE_SAIT_PAS,
     ['Quelques exemples qui marchent ne suffisent pas : il faudrait que ce soit vrai pour toutes les valeurs.', `D’ailleurs, l’affirmation est fausse : pour n = ${ce}, ${a.essai(ce)}.`],
-    { notion: 'demonstration', indices: INDICES_DEMONSTRATION },
+    { notion: 'demonstration', indices: INDICES_DEMONSTRATION, pieges: [piegeExemples(VRAIE)] },
   );
 }
 
@@ -371,7 +376,7 @@ export function choisirPreuve(a: AffirmationVraie): Question {
     'Quelques essais réussis ne prouvent rien non plus : il resterait toutes les autres valeurs.',
     'Le calcul avec des lettres est valable pour toutes les valeurs : c’est une démonstration.',
     ...a.preuve,
-  ], { notion: 'demonstration', indices: INDICES_DEMONSTRATION });
+  ], { notion: 'demonstration', indices: INDICES_DEMONSTRATION, pieges: [piegeExemples(essais), piegeExemples(a.unExemple)] });
 }
 
 // ---------- Réduire l'expression d'une démonstration ----------

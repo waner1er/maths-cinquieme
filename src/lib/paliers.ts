@@ -12,6 +12,7 @@ import type { Generateur, Niveau, NiveauBase, Question } from './types';
 import { alea } from './hasard';
 import { cle } from './serie';
 import { parmi } from './outils';
+import { nettoyerPieges } from './pieges';
 
 export type Fabrique = () => Question;
 
@@ -50,18 +51,22 @@ export const RANG: Record<NiveauBase, number> = { vert: 1, orange: 2, rouge: 3 }
 export const familles = (...liste: Fabrique[]) => () => parmi(liste);
 
 export function paliers(p: Paliers): Generateur {
+  function tirer(niveau: Niveau): Question {
+    switch (niveau) {
+      case 'decouverte':
+        return avecExemple(p.decouverte());
+      case 'defi': {
+        const n = niveauDefi();
+        return { ...p[n](), rang: RANG[n] };
+      }
+      default:
+        return p[niveau]();
+    }
+  }
   return {
     generate(niveau: Niveau): Question {
-      switch (niveau) {
-        case 'decouverte':
-          return avecExemple(p.decouverte());
-        case 'defi': {
-          const n = niveauDefi();
-          return { ...p[n](), rang: RANG[n] };
-        }
-        default:
-          return p[niveau]();
-      }
+      // Pièges déclarés : on ne garde que ceux qui sont vraiment faux pour ces nombres.
+      return nettoyerPieges(tirer(niveau));
     },
   };
 }

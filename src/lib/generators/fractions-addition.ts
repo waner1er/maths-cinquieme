@@ -4,6 +4,8 @@ import { paliers, familles } from '../paliers';
 import { entier, parmi, pile } from '../outils';
 import * as Q from '../rationnel';
 import { F, fr, pgcd, ppcm, num, den, questionFraction, etapesSimplification } from '../fractions';
+import { piege } from '../pieges';
+import type { Piege } from '../types';
 
 const ENONCE = 'Calcule. Donne le résultat sous forme de fraction simplifiée le plus possible.';
 
@@ -37,7 +39,7 @@ export function memeDen(a: number, c: number, d: number, signe: 1 | -1): Questio
     `Même dénominateur ${d} : on ${signe > 0 ? 'additionne' : 'soustrait'} les numérateurs et on garde le dénominateur.`,
     `${fr(a, d)} ${op} ${fr(c, d)} = ${fr(n, d)}`,
     ...fin(n, d),
-  ], { notion: 'fractions-addition-meme-den', indices: [`Même dénominateur : on ${signe > 0 ? 'additionne' : 'soustrait'} les numérateurs et on garde le dénominateur ${d}.`, 'Pense à simplifier le résultat si c’est possible.'] });
+  ], { notion: 'fractions-addition-meme-den', indices: [`Même dénominateur : on ${signe > 0 ? 'additionne' : 'soustrait'} les numérateurs et on garde le dénominateur ${d}.`, 'Pense à simplifier le résultat si c’est possible.'], pieges: signe > 0 ? [piege('terme-a-terme', fr(n, 2 * d), `Tu as additionné les dénominateurs : ${fr(a, d)} + ${fr(c, d)}, ce sont ${a} + ${c} parts de taille 1/${d}, le dénominateur reste ${d}.`)] : [] });
 }
 
 /** a/b ± c/d avec des dénominateurs quelconques (ou l'un multiple de l'autre). */
@@ -50,12 +52,17 @@ export function deuxFractions(a: number, b: number, c: number, d: number, signe:
   const op = signe > 0 ? '+' : '−';
   const n = n1 + signe * n2;
   const reecrire = [g, dr].filter(([, de]) => de !== m).map(([nu, de]) => `${fr(nu, de)} = ${fr((nu * m) / de, m)}`);
+  const pieges: Piege[] = [];
+  const nTerme = g[0] + signe * dr[0], dTerme = g[1] + signe * dr[1];
+  if (nTerme > 0 && dTerme > 0) pieges.push(piege('terme-a-terme', fr(nTerme, dTerme), `Tu as ${signe > 0 ? 'additionné' : 'soustrait'} les numérateurs entre eux et les dénominateurs entre eux (${fr(nTerme, dTerme)}) : il faut d’abord mettre les fractions au même dénominateur.`));
+  const nBrut = g[0] + signe * dr[0];
+  if (nBrut > 0) pieges.push(piege('numerateurs-non-convertis', fr(nBrut, m), `Tu as pris le dénominateur ${m} sans changer les numérateurs : ${reecrire.join(' et ')}.`));
   return questionFraction(ENONCE, `${fr(g[0], g[1])} ${op} ${fr(dr[0], dr[1])}`, F(n, m), [
     `On met les deux fractions au même dénominateur ${m}, multiple de ${g[1]} et de ${dr[1]}.`,
     reecrire.join(' et '),
     `${fr(n1, m)} ${op} ${fr(n2, m)} = ${fr(n, m)}`,
     ...fin(n, m),
-  ], { notion: 'fractions-addition', indices: ['Mets d’abord les deux fractions au même dénominateur.', `Prends ${m} comme dénominateur commun : ${reecrire.join(' et ')}.`] });
+  ], { notion: 'fractions-addition', indices: ['Mets d’abord les deux fractions au même dénominateur.', `Prends ${m} comme dénominateur commun : ${reecrire.join(' et ')}.`], pieges });
 }
 
 /** Entier ± fraction : 1 + 2/3, 2 − 3/4. */
@@ -66,7 +73,7 @@ export function entierEtFraction(e: number, c: number, d: number, signe: 1 | -1)
     `On écrit ${e} comme une fraction de dénominateur ${d} : ${e} = ${fr(e * d, d)}.`,
     `${fr(e * d, d)} ${op} ${fr(c, d)} = ${fr(n, d)}`,
     ...fin(n, d),
-  ], { notion: 'fractions-entier', indices: [`Écris ${e} comme une fraction de dénominateur ${d}.`, `${e} = ${fr(e * d, d)}`] });
+  ], { notion: 'fractions-entier', indices: [`Écris ${e} comme une fraction de dénominateur ${d}.`, `${e} = ${fr(e * d, d)}`], pieges: e + signe * c > 0 ? [piege('entier-au-numerateur', fr(e + signe * c, d), `Tu as calculé ${e} ${op} ${c} au numérateur seulement (${fr(e + signe * c, d)}) : il faut d’abord écrire ${e} avec le dénominateur ${d}, ${e} = ${fr(e * d, d)}.`)] : [] });
 }
 
 /** Trois fractions : a/b + c/d − e/f. */

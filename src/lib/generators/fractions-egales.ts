@@ -3,6 +3,7 @@ import type { Question } from '../types';
 import { paliers, familles } from '../paliers';
 import { entier, parmi, pile, questionNombre, questionChoix } from '../outils';
 import { F, fr, pgcd, ppcm, questionFraction, etapesSimplification } from '../fractions';
+import { piege } from '../pieges';
 
 const OUI = 'Oui';
 const NON = 'Non';
@@ -31,6 +32,11 @@ export function completerMultiplier(n: number, d: number, k: number): Question {
       'On multiplie le numérateur et le dénominateur par le même nombre.',
       cherche === 'num' ? `Par combien multiplie-t-on ${d} pour obtenir ${d * k} ?` : `Par combien multiplie-t-on ${n} pour obtenir ${n * k} ?`,
     ],
+    pieges: [
+      cherche === 'num'
+        ? piege('ajout-meme-nombre', n + d * k - d, `Tu as ajouté ${d * k - d} au numérateur comme au dénominateur : pour obtenir une fraction égale, on multiplie les deux par ${k}.`)
+        : piege('ajout-meme-nombre', d + n * k - n, `Tu as ajouté ${n * k - n} au dénominateur comme au numérateur : pour obtenir une fraction égale, on multiplie les deux par ${k}.`),
+    ],
   });
 }
 
@@ -40,7 +46,7 @@ export function completerDiviser(n: number, d: number, k: number): Question {
     `On passe du dénominateur ${d * k} à ${d} en divisant par ${k}.`,
     'On divise le numérateur et le dénominateur par le même nombre.',
     `${n * k} ÷ ${k} = ${n}, donc ${fr(n * k, d * k)} = ${fr(n, d)}.`,
-  ], { notion: 'fractions-egales', indices: ['On divise le numérateur et le dénominateur par le même nombre.', `Par combien divise-t-on ${d * k} pour obtenir ${d} ?`] });
+  ], { notion: 'fractions-egales', indices: ['On divise le numérateur et le dénominateur par le même nombre.', `Par combien divise-t-on ${d * k} pour obtenir ${d} ?`], pieges: n * k - (d * k - d) > 0 ? [piege('ajout-meme-nombre', n * k - (d * k - d), `Tu as enlevé ${d * k - d} au numérateur comme au dénominateur : pour obtenir une fraction égale, on divise les deux par ${k}.`)] : [] });
 }
 
 /** Simplifier n×k / d×k jusqu'à la fraction irréductible. */
@@ -68,6 +74,7 @@ export function egales(n: number, d: number, k: number): Question {
   return questionChoix('Ces deux fractions sont-elles égales ?', `${p1} et ${p2}`, [OUI, NON], vraie ? OUI : NON, correction, {
     notion: 'fractions-egales',
     indices: ['Deux fractions sont égales si on passe de l’une à l’autre en multipliant le numérateur et le dénominateur par le même nombre.', `Regarde comment on passe de ${d} à ${b}, puis de ${n} à ${a} : multiplie-t-on par le même nombre ?`],
+    pieges: !vraie && a - n === b - d ? [piege('ajout-meme-nombre', OUI, `On a ajouté ${k} en haut et en bas : ajouter le même nombre ne donne pas une fraction égale, il faut multiplier.`)] : [],
   });
 }
 
@@ -81,7 +88,7 @@ export function denominateurCommun(d1: number, d2: number): Question {
     `On cherche le plus petit nombre qui est à la fois un multiple de ${d1} et de ${d2}.`,
     `Multiples de ${Math.max(d1, d2)} : ${multiples.join(' ; ')}.`,
     `${m} est le premier qui est aussi un multiple de ${Math.min(d1, d2)} : ${m} = ${Math.min(d1, d2)} × ${m / Math.min(d1, d2)}.`,
-  ], { notion: 'fractions-denominateur-commun', indices: [`Cherche le plus petit nombre qui est à la fois dans la table de ${d1} et dans celle de ${d2}.`, `Écris les multiples de ${Math.max(d1, d2)} : ${Math.max(d1, d2)} ; ${2 * Math.max(d1, d2)} ; … Lequel est aussi un multiple de ${Math.min(d1, d2)} ?`] });
+  ], { notion: 'fractions-denominateur-commun', indices: [`Cherche le plus petit nombre qui est à la fois dans la table de ${d1} et dans celle de ${d2}.`, `Écris les multiples de ${Math.max(d1, d2)} : ${Math.max(d1, d2)} ; ${2 * Math.max(d1, d2)} ; … Lequel est aussi un multiple de ${Math.min(d1, d2)} ?`], pieges: [piege('produit-denominateurs', d1 * d2, `${d1} × ${d2} = ${d1 * d2} est bien un dénominateur commun, mais pas le plus petit : ${m} est déjà un multiple de ${d1} et de ${d2}.`)] });
 }
 
 /** La fraction est-elle irréductible ? */
@@ -98,7 +105,7 @@ function estIrreductibleQ(): Question {
   return questionChoix('Cette fraction est-elle irréductible ?', fr(a, b), [OUI, NON], oui ? OUI : NON, [
     'Une fraction est irréductible quand le numérateur et le dénominateur n’ont pas de diviseur commun autre que 1.',
     ...(oui ? [`Les diviseurs communs à ${a} et ${b} : seulement 1. On ne peut pas simplifier.`] : etapesSimplification(a, b)),
-  ], { notion: 'fractions-simplifier', indices: [`Cherche un diviseur commun à ${a} et ${b}, autre que 1.`, 'Essaie 2, 3, 5, 7, 11…'] });
+  ], { notion: 'fractions-simplifier', indices: [`Cherche un diviseur commun à ${a} et ${b}, autre que 1.`, 'Essaie 2, 3, 5, 7, 11…'], pieges: oui ? [] : [piege('diviseur-commun-cache', OUI, `${a} et ${b} sont tous les deux divisibles par ${pgcd(a, b)} : la fraction se simplifie.`)] });
 }
 
 /** Découverte : petits dénominateurs, multiplier par 2, 3, 5 ou 10. */
