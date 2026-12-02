@@ -123,6 +123,8 @@ export interface Clic {
   annonce?(i: number, j: number): string;
   /** Nom du point à placer (« B »), dessiné à côté. */
   nom?: string;
+  /** Consigne affichée sous la figure, à la place de « Touche la figure pour placer le point… » (phase 6 : case d'arrivée du lutin). */
+  consigne?: string;
 }
 
 export interface Generateur {
@@ -135,21 +137,24 @@ export const CHAPITRES = ['Opérations', 'Nombres relatifs', 'Fractions', 'Puiss
 export const CHAPITRES_DONNEES = ['Proportionnalité', 'Statistiques', 'Probabilités', 'Fonctions'] as const;
 /** Chapitres du domaine « Espace et géométrie » (phase 5). */
 export const CHAPITRES_GEOMETRIE = ['Repérage', 'Aires et conversions', 'Solides', 'Triangles et angles', 'Symétrie centrale'] as const;
+/** Chapitres du domaine « Pensée informatique » (phase 6). */
+export const CHAPITRES_INFORMATIQUE = ['Variables et séquences', 'Boucles', 'Conditions', 'Lutin sur une grille'] as const;
 /** Chapitres du programme, plus « Automatismes » (mode à part, hors de la grille des chapitres). */
-export type Chapitre = (typeof CHAPITRES)[number] | (typeof CHAPITRES_DONNEES)[number] | (typeof CHAPITRES_GEOMETRIE)[number] | 'Automatismes';
+export type Chapitre = (typeof CHAPITRES)[number] | (typeof CHAPITRES_DONNEES)[number] | (typeof CHAPITRES_GEOMETRIE)[number] | (typeof CHAPITRES_INFORMATIQUE)[number] | 'Automatismes';
 
 /**
  * Pages du site : une par domaine, chacune autonome (un seul fichier HTML), pour
  * que chaque fichier reste léger. L'accueil et les automatismes sont sur index.html.
  */
-export type Page = 'index' | 'donnees' | 'geometrie';
-export const FICHIER_PAGE: Record<Page, string> = { index: 'index.html', donnees: 'donnees.html', geometrie: 'geometrie.html' };
+export type Page = 'index' | 'donnees' | 'geometrie' | 'informatique';
+export const FICHIER_PAGE: Record<Page, string> = { index: 'index.html', donnees: 'donnees.html', geometrie: 'geometrie.html', informatique: 'informatique.html' };
 
-/** Domaines du programme, leurs chapitres et la page qui les joue (la pensée informatique viendra avec ses thèmes). */
+/** Domaines du programme, leurs chapitres et la page qui les joue. */
 export const DOMAINES: { nom: string; page: Page; chapitres: readonly Chapitre[] }[] = [
   { nom: 'Nombres et calculs', page: 'index', chapitres: CHAPITRES },
   { nom: 'Données, probabilités, proportionnalité', page: 'donnees', chapitres: CHAPITRES_DONNEES },
   { nom: 'Espace et géométrie', page: 'geometrie', chapitres: CHAPITRES_GEOMETRIE },
+  { nom: 'Pensée informatique', page: 'informatique', chapitres: CHAPITRES_INFORMATIQUE },
 ];
 
 /** Ce que le catalogue sait d'un thème, sans son générateur. */

@@ -1,8 +1,8 @@
 /**
- * Interface : une page par domaine (index.html, donnees.html, geometrie.html),
+ * Interface : une page par domaine (index.html, donnees.html, geometrie.html, informatique.html),
  * chacune ne jouant que ses thèmes ; un thème d'une autre page y renvoie (voir
  * router). Dans une page, les vues sont pilotées par l'ancre de l'URL.
- *   #                → choix du thème (index.html ; #donnees, #geometrie : section du domaine)
+ *   #                → choix du thème (index.html ; #donnees, #geometrie, #informatique : section du domaine)
  *   #theme           → choix du niveau
  *   #theme/niveau    → série de 10 questions
  *   #theme/niveau/notion → courte série ciblée sur une notion du thème (« M'entraîner sur ce point »)
@@ -18,7 +18,7 @@ import { AUTOMATISMES, theme as trouverTheme, themeDeNotion, voisins } from '../
 import { INFOS_THEMES, pageDuTheme } from '../lib/catalogue';
 import { creerSerieAutomatismes, dateDuJour, defiDuJour } from '../lib/automatismes';
 import { Chronometre, formatCourt, formatLong, parQuestion, reglages } from '../lib/chrono';
-import { CHAPITRES_GEOMETRIE, DOMAINES, FICHIER_PAGE, NIVEAUX, ORDRE_NIVEAUX, estNiveau, type Chapitre, type Clic, type Niveau, type Page, type Piege, type Question, type Theme } from '../lib/types';
+import { CHAPITRES_GEOMETRIE, CHAPITRES_INFORMATIQUE, DOMAINES, FICHIER_PAGE, NIVEAUX, ORDRE_NIVEAUX, estNiveau, type Chapitre, type Clic, type Niveau, type Page, type Piege, type Question, type Theme } from '../lib/types';
 import { caseSous, noeudProche, position, texteCases, type Noeud } from '../lib/clic';
 import { apercu, creerSerie, creerSerieCiblee, exemplePalier } from '../lib/serie';
 import { suggestion } from '../lib/progression';
@@ -451,7 +451,7 @@ function jouerSerie(cfg: ConfigSerie) {
       const c = q.clic;
       const fig = zoneFigure(blocs);
       const inter = figureInteractive(fig, c);
-      const consigne = el('p', { class: 'aide-clic' }, c.mode === 'point' ? `Touche la figure pour placer le point ${c.nom ?? ''}, puis valide. Au clavier : flèches, puis Espace.` : 'Touche les cases pour les cocher (touche encore pour décocher), puis valide. Au clavier : flèches, puis Espace.');
+      const consigne = el('p', { class: 'aide-clic' }, c.consigne ?? (c.mode === 'point' ? `Touche la figure pour placer le point ${c.nom ?? ''}, puis valide. Au clavier : flèches, puis Espace.` : 'Touche les cases pour les cocher (touche encore pour décocher), puis valide. Au clavier : flèches, puis Espace.'));
       const valider = el('button', { class: 'bouton principal', type: 'button' }, 'Valider');
       const effacer = el('button', { class: 'bouton', type: 'button' }, 'Tout effacer');
       effacer.addEventListener('click', () => inter.effacer());
@@ -460,7 +460,7 @@ function jouerSerie(cfg: ConfigSerie) {
         const saisie = inter.saisie();
         if (!saisie) {
           retour.className = 'retour-reponse invalide';
-          retour.replaceChildren(el('strong', {}, c.mode === 'point' ? `Place d’abord le point ${c.nom ?? ''} sur la figure.` : 'Coche d’abord des cases sur la figure.'));
+          retour.replaceChildren(el('strong', {}, c.consigne ? 'Touche d’abord une case de la figure.' : c.mode === 'point' ? `Place d’abord le point ${c.nom ?? ''} sur la figure.` : 'Coche d’abord des cases sur la figure.'));
           return;
         }
         const v = q.verifier(saisie);
@@ -548,8 +548,9 @@ function jouerSerie(cfg: ConfigSerie) {
     // Probabilités, fréquences : fraction, décimal ou pourcentage.
     const donnees = chapitre === 'Statistiques' || chapitre === 'Probabilités' || idTheme === 'auto-probabilites';
     const geometrie = (CHAPITRES_GEOMETRIE as readonly (Chapitre | undefined)[]).includes(chapitre);
+    const informatique = (CHAPITRES_INFORMATIQUE as readonly (Chapitre | undefined)[]).includes(chapitre);
     if (chapitre === 'Fractions' || donnees || idTheme === 'auto-fractions' || q.notion === 'droite-graduee-fraction') touches.push(['/', '/']);
-    else if (chapitre !== 'Proportionnalité' && chapitre !== 'Fonctions' && !geometrie) touches.push(['²', '²']);
+    else if (chapitre !== 'Proportionnalité' && chapitre !== 'Fonctions' && !geometrie && !informatique) touches.push(['²', '²']);
     // Géométrie : π pour les valeurs exactes, point-virgule pour les coordonnées.
     if (q.reponseAttendue.includes('π')) touches.push(['π', 'π']);
     if (q.reponseAttendue.includes(';')) touches.push([';', ' ; ']);
@@ -760,12 +761,12 @@ function figureInteractive(fig: HTMLElement, c: Clic) {
   fig.setAttribute('tabindex', '0');
   fig.setAttribute('role', 'application');
   fig.setAttribute('aria-roledescription', 'figure interactive');
-  fig.setAttribute('aria-label', c.mode === 'point' ? `Placer le point ${c.nom ?? ''} : flèches pour déplacer le curseur, Espace pour placer le point.` : 'Cocher des cases : flèches pour déplacer le curseur, Espace pour cocher ou décocher la case.');
+  fig.setAttribute('aria-label', c.consigne ? `${c.consigne.replace(/\. Au clavier.*$/, '')} : flèches pour déplacer le curseur, Espace pour choisir la case.` : c.mode === 'point' ? `Placer le point ${c.nom ?? ''} : flèches pour déplacer le curseur, Espace pour placer le point.` : 'Cocher des cases : flèches pour déplacer le curseur, Espace pour cocher ou décocher la case.');
   fig.setAttribute('aria-describedby', description.id);
 
   const position1 = ([i, j]: Noeud) => (c.mode === 'point' ? (c.annonce?.(i, j) ?? `${i} ; ${j}`) : `colonne ${i + 1}, ligne ${j + 1}`);
   function etat(n: Noeud): string {
-    if (c.mode === 'point') return choisis.has(cle(n)) ? `point ${c.nom ?? ''} placé ici` : '';
+    if (c.mode === 'point') return choisis.has(cle(n)) ? (c.consigne ? 'case choisie' : `point ${c.nom ?? ''} placé ici`) : '';
     return fixes.has(cle(n)) ? 'case de la figure' : choisis.has(cle(n)) ? 'cochée' : 'vide';
   }
   const annoncer = () => {

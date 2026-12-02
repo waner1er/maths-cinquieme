@@ -27,7 +27,7 @@ describe('registre des automatismes', () => {
   });
 
   it('les identifiants des thèmes existants ne changent pas', () => {
-    expect(THEMES.map((t) => t.id)).toEqual(['priorites', 'arithmetique', 'relatifs', 'fractions-egales', 'fractions-comparer', 'fractions-addition', 'fractions-quantite', 'carres', 'formules', 'programmes', 'substitution', 'somme-produit', 'vrai-faux', 'demontrer', 'developper', 'reduire', 'equations', 'problemes', 'motifs', 'proportionnalite', 'pourcentages', 'ratio', 'effectifs', 'moyenne', 'diagrammes', 'probabilites-vocabulaire', 'probabilites', 'tableaux-valeurs', 'courbes', 'abscisses', 'coordonnees', 'aires', 'conversions', 'volumes', 'solides', 'triangles', 'angles', 'symetrie-centrale']);
+    expect(THEMES.map((t) => t.id)).toEqual(['priorites', 'arithmetique', 'relatifs', 'fractions-egales', 'fractions-comparer', 'fractions-addition', 'fractions-quantite', 'carres', 'formules', 'programmes', 'substitution', 'somme-produit', 'vrai-faux', 'demontrer', 'developper', 'reduire', 'equations', 'problemes', 'motifs', 'proportionnalite', 'pourcentages', 'ratio', 'effectifs', 'moyenne', 'diagrammes', 'probabilites-vocabulaire', 'probabilites', 'tableaux-valeurs', 'courbes', 'abscisses', 'coordonnees', 'aires', 'conversions', 'volumes', 'solides', 'triangles', 'angles', 'symetrie-centrale', 'variables', 'entrees-sorties', 'boucles', 'conditions', 'boucles-conditions', 'lutin', 'lutin-boucles']);
     expect(ORDRE_NIVEAUX).toEqual(['decouverte', 'vert', 'orange', 'rouge', 'defi']);
   });
 

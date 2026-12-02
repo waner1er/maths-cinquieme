@@ -1,6 +1,6 @@
 # Historique du projet : ce qui a été fait
 
-État au 2 décembre 2026 (lot 2, phase 0, cinq paliers, fractions et « démontrer / réfuter », fiches méthode et indices, bilan de cours ; depuis le 2 décembre, aucune progression enregistrée, voir « Plus aucune progression enregistrée » ; phase 4, automatismes et défi du jour ; phase 3, données, proportionnalité, probabilités et fonctions ; phase 5, espace et géométrie, et découpage en trois pages). Site en ligne : <https://waner1er.github.io/maths-cinquieme/>
+État au 2 décembre 2026 (lot 2, phase 0, cinq paliers, fractions et « démontrer / réfuter », fiches méthode et indices, bilan de cours ; depuis le 2 décembre, aucune progression enregistrée, voir « Plus aucune progression enregistrée » ; phase 4, automatismes et défi du jour ; phase 3, données, proportionnalité, probabilités et fonctions ; phase 5, espace et géométrie, et découpage en trois pages ; phase 6, pensée informatique, quatrième page). Site en ligne : <https://waner1er.github.io/maths-cinquieme/>
 Dépôt : <https://github.com/waner1er/maths-cinquieme>
 
 ## Objectif de départ
@@ -28,7 +28,8 @@ src/
   pages/index.astro          accueil, Nombres et calculs, automatismes (index.html)
   pages/donnees.astro        Données, probabilités, proportionnalité (donnees.html)
   pages/geometrie.astro      Espace et géométrie (geometrie.html)
-  layouts/Page.astro         mise en page commune aux trois pages
+  pages/informatique.astro   Pensée informatique (informatique.html)
+  layouts/Page.astro         mise en page commune aux quatre pages
   scripts/app.ts             interface : thèmes, niveaux, exercices, score, figures interactives
   scripts/page-*.ts          point d'entrée de chaque page : enregistre son domaine, puis demarrer()
   styles/global.css          styles (mobile d'abord, couleur du niveau en accent)
@@ -44,11 +45,12 @@ src/
     fractions.ts             outils des fractions : vérification exacte d'une réponse, simplification
     catalogue.ts             les 38 thèmes et 9 automatismes sans générateurs (titres, chapitres, notions) ; page de chaque thème
     registre.ts              thèmes jouables sur la page (remplis par domaines/) ; Défi avec les thèmes voisins
-    domaines/                générateurs et fiches de chaque page (nombres, donnees, geometrie ; tous : pour les tests)
+    domaines/                générateurs et fiches de chaque page (nombres, donnees, geometrie, informatique ; tous : pour les tests)
     themes.ts                registre complet (tous les domaines), pour les tests
     figures.ts               figures SVG (barres, disque, urne, roue, courbe) et tableaux, avec leur description
     figures-geo.ts           figures de géométrie : repère, quadrillage, aires, solides, patrons, angles, triangle
     clic.ts                  réponses au clic : nœud ou case sous le clic, codage, coordonnées
+    blocs.ts                 programmes par blocs : exécution (et pièges), texte lu par les lecteurs d'écran, blocs HTML, grille du lutin
     mesures.ts               réponses avec π (exacte ou arrondi annoncé), unités
     automatismes.ts          série mélangée des automatismes, défi du jour (graine = date)
     chrono.ts                chronomètre des automatismes (réglage de la visite, désactivé par défaut)
@@ -65,7 +67,8 @@ tests/
   automatismes.test.ts     automatismes, série mélangée, défi du jour, chronomètre, aucun stockage
   donnees.test.ts          phase 3 : registre, calcul exact, réponses recalculées, figures
   geometrie.test.ts        phase 5 : registre, clic, π, réponses recalculées, patrons, symétries
-  pages.test.ts            une page ne connaît que les thèmes et fiches de son domaine
+  informatique.test.ts     phase 6 : registre, réponses recalculées par un interpréteur écrit dans le test, accessibilité, pièges
+  pages.test.ts            une page ne connaît que les thèmes et fiches de son domaine (pages-informatique.test.ts : informatique.html)
 scripts/inline.mjs           post-build : JS regroupé (rolldown) et intégré dans chaque page HTML
 .github/workflows/deploy.yml tests + build + publication GitHub Pages
 ```
@@ -187,7 +190,8 @@ correction étape par étape.
   upload-pages-artifact v5, deploy-pages v5, Node 24).
 - GitHub Pages est activé en mode « GitHub Actions ».
 - Pour le FTP : déposer `dist/index.html` seul (depuis la phase 5 : les trois pages
-  `index.html`, `donnees.html`, `geometrie.html`, ensemble).
+  `index.html`, `donnees.html`, `geometrie.html`, ensemble ; depuis la phase 6,
+  avec `informatique.html` : quatre fichiers).
 
 ## Historique Git
 
@@ -1084,11 +1088,91 @@ après relecture des captures (couleur du choix de l'élève, qui se confondait 
 la solution au palier Facile ; patron trop grand sur téléphone). Aucun
 débordement, aucune écriture dans le stockage, aucune erreur JS.
 
+## Phase 6 (2 décembre 2026) : pensée informatique, quatrième page
+
+**Ce que voit l'élève.** Un quatrième domaine sur l'accueil, « Pensée
+informatique », avec quatre chapitres et sept thèmes (39 à 45), sur sa propre page
+`informatique.html` (117 Ko). Les programmes sont **affichés** en blocs colorés
+emboîtés, style Scratch (pas d'éditeur) : chapeau « quand ⚑ est cliqué », blocs de
+variables, « dire », « demander … et attendre », boucles « répéter n fois » et
+« si … alors … sinon » en forme de C, déplacements du lutin. Chaque thème a ses
+cinq paliers, l'écran de choix avec exemples, les fiches, indices, pièges, le
+bilan et les séries ciblées.
+
+| Chapitre | Thème | Identifiant | Notions | Exemples |
+|---|---|---|---|---|
+| Variables et séquences | Variables | `variables` | `variable-affecter`, `variable-suivre` | mettre / ajouter ; plusieurs variables, échange avec une troisième variable ; « Que vaut a à la fin ? » |
+| | Entrées et sorties | `entrees-sorties` | `entree-sortie`, `entree-retrouver` | on répond 6 : que dit le lutin ? ; le lutin a dit 26 : qu'avait-on répondu ? |
+| Boucles | Répéter n fois | `boucles` | `boucle-tours`, `boucle-valeur` | combien de fois « Hop » (boucles à la suite, imbriquées) ; valeur après la boucle (ajouts, doublements, compteur) |
+| Conditions | Si … alors … sinon | `conditions` | `condition-branche`, `condition-valeur` | que dit le lutin (choix, deux « si » emboîtés à trois messages, égalité au seuil) ; valeur après le « si » |
+| | Boucles et conditions | `boucles-conditions` | `boucle-condition-compter`, `boucle-condition-valeur` | condition testée à chaque tour : combien de « Hop », valeur d'une variable |
+| Lutin sur une grille | Déplacer un lutin | `lutin` | `lutin-position`, `lutin-orientation` | avancer, tourner : toucher la case d'arrivée ; vers où est-il tourné (choix) |
+| | Lutin et boucles | `lutin-boucles` | `lutin-boucle-position`, `lutin-distance` | escalier, carré (retour au départ) ; de combien de cases avance-t-il en tout |
+
+**Comment c'est fait.**
+
+- **Moteur** (`src/lib/blocs.ts`) : un programme est une liste d'instructions
+  (mettre, ajouter, dire, demander, répéter, si, avancer, tourner). `executer()`
+  donne les réponses, et sait aussi exécuter *de travers* pour calculer la réponse
+  des pièges (boucle avec un tour de plus ou un seul tour, conditions à l'envers,
+  ignorées, comparaison large ou deux branches, variable figée à sa première
+  valeur, « ajouter » et « mettre » confondus, rotations inversées ou oubliées).
+  `journal()` écrit la correction pas à pas (une phrase par bloc, une par tour de
+  boucle). Les générateurs (`src/lib/generators/variables.ts`, …,
+  `lutin-boucles.ts`) gardent l'interface `generate(niveau)` via `paliers()`.
+- **Affichage** : blocs en HTML et CSS (classes préfixées `pi-`), couleurs par
+  famille (variables, apparence, capteurs, mouvement, contrôle, opérateurs),
+  assez sombres pour un texte blanc lisible, en clair et en sombre. Le dessin est
+  caché aux lecteurs d'écran (`aria-hidden`), qui lisent à la place le texte du
+  programme ligne par ligne (liste invisible : « répéter 4 fois », « fin de
+  répéter », « si a > 5 alors », « sinon », « fin de si »). Pas de SVG dans les
+  blocs ; sur téléphone, le programme passe au-dessus de la grille.
+- **Grille du lutin** : SVG décrit (taille, départ, direction, et texte du
+  programme, lu dans la figure interactive). La réponse au clic réutilise le mode
+  « point » de la phase 5 avec les nœuds placés au centre des cases : un clic va à
+  la case touchée ; réponse « colonne 3, ligne 2 » (numérotées depuis le coin en
+  bas à gauche, comme les quadrillages). Nouveau champ facultatif `consigne` de
+  `Clic` (« Touche la case d'arrivée du lutin ») ; au clavier, le lecteur d'écran
+  annonce « colonne 5, ligne 4, case choisie ». Le départ est tiré pour que le
+  lutin ne sorte jamais de la grille ; un piège n'est proposé que si sa case est
+  dans la grille.
+- **Clavier** : pas de touche ² sur cette page.
+- **14 notions** avec leur fiche (`src/lib/cours/informatique.ts`) et **10 pièges**
+  nouveaux (101 au catalogue) : `ajouter-mettre`, `variable-non-mise-a-jour`,
+  `boucle-un-tour-de-trop`, `boucle-une-seule-fois`,
+  `boucles-imbriquees-additionnees`, `condition-inversee`, `deux-branches`,
+  `condition-ignoree`, `droite-gauche-inversees`, `rotation-oubliee` (plus des
+  pièges réutilisés : `ordre-etapes`, `operation-non-inversee`,
+  `ordre-non-inverse`, `bornes-incluses`).
+
+Tests : 1703 (207 de plus) : les tests génériques couvrent les 7 nouveaux
+générateurs (400 tirages par palier, séries, aperçus, Découverte, Défi, notions
+et fiches, pièges, typographie) ; `tests/informatique.test.ts` recalcule les
+réponses avec **un petit interpréteur écrit dans le test**, qui relit le
+programme dans son texte pour lecteur d'écran, le départ du lutin dans la
+description de la grille et le nombre répondu dans l'énoncé (l'entrée à
+retrouver est cherchée en essayant tous les nombres de −50 à 200 : un seul
+convient) ; il relit aussi les pièges « un tour de trop » et « condition à
+l'envers » ; vérifie que le lutin, son chemin et les pièges restent dans la
+grille, que les blocs sont cachés aux lecteurs d'écran et que le texte du
+programme est complet. `tests/pages-informatique.test.ts` : la page ne connaît
+que ses thèmes et ses fiches. Avec 7 thèmes de plus testés en parallèle,
+deux tests existants (longs) dépassaient la limite de 5 s par test : elle passe
+à 30 s (`vitest.config.ts`). Vérifié dans Chrome headless (`file://`) à 390 px et
+1280 px, clair et sombre : accueil (thèmes 39 à 45, liens vers
+`informatique.html`), page sans ancre renvoyée à la section du domaine, anciennes
+adresses et thèmes d'autres pages redirigés, case d'arrivée juste au clic, case
+fausse avec la solution dessinée et la correction pas à pas, curseur au clavier
+avec annonce, choix d'une branche avec piège reconnu, fiches. Deux retouches
+après relecture des captures (annonce « point placé ici » remplacée par « case
+choisie » ; « 90 » et « ° » séparés par une espace). Aucun débordement, aucune
+écriture dans le stockage, aucune erreur JS.
+
 ## Écarts assumés par rapport à la demande initiale
 
 - **Une page au lieu de plusieurs** : nécessaire pour avoir un fichier unique, sans
   chemin à configurer. Depuis la phase 5 : une page autonome par domaine (trois
-  fichiers), pour rester sous ~300 Ko par fichier.
+  fichiers, quatre depuis la phase 6), pour rester sous ~300 Ko par fichier.
 - **Développer** : l'expression de départ recopiée n'est pas acceptée ; la réponse
   doit être sans parenthèses et réduite.
 
@@ -1118,11 +1202,15 @@ débordement, aucune écriture dans le stockage, aucune erreur JS.
 - Phase 3 : pas de construction de diagramme (lecture seulement), pas d'histogramme
   ni de répétition d'expériences (fréquence qui se stabilise) ; les courbes ne
   passent que par des points entiers de la grille.
-- Trois pages au lieu d'une : passer d'un domaine à l'autre recharge la page (un
+- Quatre pages au lieu d'une : passer d'un domaine à l'autre recharge la page (un
   réglage de la visite, comme le chronomètre, revient alors à sa valeur par
-  défaut) ; en FTP, il faut déposer les trois fichiers.
+  défaut) ; en FTP, il faut déposer les quatre fichiers.
 - Phase 5 : pas de construction libre (compas, équerre) ni de propriétés des
   parallélogrammes, hauteurs et médianes ; les perspectives et patrons se
   travaillent par des choix. Les figures d'aires et d'angles ne sont pas en vraie
   grandeur. Sur la droite graduée, le lecteur d'écran annonce le numéro de la
   graduation, pas sa valeur.
+- Phase 6 : programmes lus seulement (pas d'éditeur : l'élève n'écrit ni ne
+  complète de programme) ; boucles « répéter n fois » seulement (pas de « répéter
+  jusqu'à » ni de « pour toujours »), conditions simples (>, <, =, sans et / ou /
+  non) ; le lutin ne dessine pas (pas de stylo) et se déplace case par case.

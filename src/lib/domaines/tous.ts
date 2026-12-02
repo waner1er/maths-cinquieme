@@ -2,3 +2,4 @@
 import './nombres';
 import './donnees';
 import './geometrie';
+import './informatique';

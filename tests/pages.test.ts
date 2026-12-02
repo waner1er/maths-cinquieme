@@ -29,6 +29,6 @@ describe('page geometrie.html', () => {
     }
   });
   it('le catalogue (accueil) connaît pourtant tous les thèmes', () => {
-    expect(INFOS_THEMES.length).toBe(38);
+    expect(INFOS_THEMES.length).toBe(45);
   });
 });

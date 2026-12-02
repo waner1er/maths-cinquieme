@@ -1,6 +1,6 @@
 /**
  * Catalogue de tous les thèmes et automatismes : titres, chapitres, notions,
- * sans les générateurs. Il sert à l'accueil, qui liste les thèmes des trois
+ * sans les générateurs. Il sert à l'accueil, qui liste les thèmes des quatre
  * pages (une par domaine) sans charger leurs générateurs.
  *
  * Les identifiants servent dans les adresses (#reduire/rouge) : ne jamais les renommer.
@@ -49,6 +49,14 @@ export const INFOS_THEMES: InfoTheme[] = [
   { id: 'triangles', chapitre: 'Triangles et angles', attendus: ['Somme des angles d’un triangle', 'Inégalité triangulaire'], titre: 'Angles et côtés d’un triangle', resume: 'Somme des angles, le triangle existe-t-il ?', notions: ['somme-angles', 'inegalite-triangulaire'] },
   { id: 'angles', chapitre: 'Triangles et angles', attendus: ['Caractériser le parallélisme par les angles alternes-internes et correspondants'], titre: 'Angles et parallèles', resume: 'Alternes-internes, correspondants', notions: ['angles-reconnaitre', 'angles-paralleles'] },
   { id: 'symetrie-centrale', chapitre: 'Symétrie centrale', attendus: ['Symétrie centrale : définition (demi-tour) et propriétés', 'Centre de symétrie d’une figure'], titre: 'Symétrie centrale', resume: 'Symétrique d’un point, d’une figure', notions: ['symetrique-point', 'symetrique-figure', 'centre-symetrie'] },
+  // Domaine « Pensée informatique » (phase 6) : page informatique.html
+  { id: 'variables', chapitre: 'Variables et séquences', attendus: ['Langage par blocs : variables, instructions exécutées dans l’ordre', 'Prévoir le résultat d’un programme avant de l’exécuter'], titre: 'Variables', resume: 'Mettre, ajouter, suivre les valeurs', notions: ['variable-affecter', 'variable-suivre'] },
+  { id: 'entrees-sorties', chapitre: 'Variables et séquences', attendus: ['Entrées et sorties d’un programme', 'Prévoir le résultat d’un programme avant de l’exécuter'], titre: 'Entrées et sorties', resume: 'Ce que dit le lutin, le nombre de départ', notions: ['entree-sortie', 'entree-retrouver'] },
+  { id: 'boucles', chapitre: 'Boucles', attendus: ['Boucle répétée un nombre fixé de fois'], titre: 'Répéter n fois', resume: 'Nombre de tours, valeur après la boucle', notions: ['boucle-tours', 'boucle-valeur'] },
+  { id: 'conditions', chapitre: 'Conditions', attendus: ['Instructions conditionnelles : si … alors … sinon'], titre: 'Si … alors … sinon', resume: 'Quelle branche ? Quelle valeur ?', notions: ['condition-branche', 'condition-valeur'] },
+  { id: 'boucles-conditions', chapitre: 'Conditions', attendus: ['Boucle répétée un nombre fixé de fois', 'Instructions conditionnelles'], titre: 'Boucles et conditions', resume: 'Une condition testée à chaque tour', notions: ['boucle-condition-compter', 'boucle-condition-valeur'] },
+  { id: 'lutin', chapitre: 'Lutin sur une grille', attendus: ['Langage par blocs : déplacements d’un lutin', 'Prévoir le résultat d’un programme avant de l’exécuter'], titre: 'Déplacer un lutin', resume: 'Avancer, tourner : où arrive-t-il ?', notions: ['lutin-position', 'lutin-orientation'] },
+  { id: 'lutin-boucles', chapitre: 'Lutin sur une grille', attendus: ['Boucle répétée un nombre fixé de fois', 'Langage par blocs : déplacements d’un lutin'], titre: 'Lutin et boucles', resume: 'Répéter des déplacements', notions: ['lutin-boucle-position', 'lutin-distance'] },
 ];
 
 /**

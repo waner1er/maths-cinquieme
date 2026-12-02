@@ -31,7 +31,10 @@ docs/HISTORIQUE.md.
 - [x] **Phase 5** : espace et géométrie (9 thèmes, réponse au clic, automatisme
   « symétries sur quadrillage »), site découpé en trois pages, une par domaine
   (fait le 2 décembre 2026).
-- [ ] **Phase 6** : pensée informatique ← *prochaine étape*
+- [x] **Phase 6** : pensée informatique (7 thèmes, programmes par blocs affichés,
+  lutin sur une grille avec réponse au clic), quatrième page `informatique.html`
+  (fait le 2 décembre 2026).
+- [ ] **Bilan général** du programme couvert et points restants ← *prochaine étape*
 
 ## 1. Le point de départ
 
@@ -259,15 +262,26 @@ Programmes par blocs **affichés** (sans éditeur) : prévoir ce qu'affiche le p
 le nombre de tours d'une boucle, la branche prise par une condition. Réponses en nombre
 ou par choix.
 
+*Fait le 2 décembre 2026* (détails dans HISTORIQUE.md, « Phase 6 ») : domaine
+« Pensée informatique » sur sa propre page (`informatique.html`), 4 chapitres,
+7 thèmes (`variables`, `entrees-sorties`, `boucles`, `conditions`,
+`boucles-conditions`, `lutin`, `lutin-boucles`) ; 14 notions et fiches,
+10 pièges nouveaux ; blocs dessinés en HTML (style Scratch), texte du programme
+ligne par ligne pour les lecteurs d'écran ; réponses en nombre, par choix, ou au
+clic (case d'arrivée du lutin). Restent pour plus tard : boucles « répéter
+jusqu'à », conditions composées (et, ou, non), écrire ou compléter un programme
+(il faudrait un éditeur), lutin qui dessine (stylo).
+
 ## 5. Points techniques à surveiller
 
 - **Taille des fichiers** : 275 Ko au 2 décembre 2026 après la phase 3 (203 Ko après
   la phase 4, 44 Ko au départ). Pour la phase 5, le site est **découpé en une page
   autonome par domaine** (choix fait avant de coder), avec des liens relatifs :
   `index.html` 234 Ko (accueil, Nombres et calculs, automatismes), `donnees.html`
-  140 Ko, `geometrie.html` 134 Ko. Chaque page doit rester sous ~300 Ko ; la phase 6
-  pourra avoir sa propre page (`informatique.html`) sur le même modèle
-  (`src/lib/domaines/`, `src/pages/`, `src/scripts/page-*.ts`).
+  140 Ko, `geometrie.html` 134 Ko. Chaque page doit rester sous ~300 Ko. La phase 6
+  a sa propre page sur le même modèle (`src/lib/domaines/`, `src/pages/`,
+  `src/scripts/page-*.ts`) : après elle, `index.html` 239 Ko, `donnees.html`
+  146 Ko, `geometrie.html` 139 Ko, `informatique.html` 117 Ko.
 - **Contenu juste** : chaque nouvelle notion arrive avec sa batterie de tests et une
   relecture d'un échantillon de corrections, comme pour les thèmes actuels.
 - **Stockage** : prévoir dès la phase 0 un nettoyage de l'historique (garder les N
@@ -376,6 +390,8 @@ Ordre retenu après les décisions :
    « échelle de probabilités ») : **fait le 2 décembre 2026**.
 8. **Phase 5** (espace et géométrie, réponse au clic, automatisme « symétries sur
    quadrillage », découpage en trois pages) : **fait le 2 décembre 2026**.
-9. Phase 6 (pensée informatique) : prochaine étape, sans doute sur sa propre page.
+9. **Phase 6** (pensée informatique, programmes par blocs affichés, lutin sur une
+   grille, quatrième page `informatique.html`) : **fait le 2 décembre 2026**.
+10. Bilan général : ce qui est couvert du programme, ce qui reste ; prochaine étape.
 
 Chaque étape peut être publiée seule : le site reste utilisable entre deux étapes.

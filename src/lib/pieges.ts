@@ -112,6 +112,17 @@ export const PIEGES: Record<string, string> = {
   'glissement': 'Figure déplacée sans être retournée ni tournée',
   'patron-superposition': 'Faces qui se superposent au pliage',
   'angle-supplementaire': 'Angle supplémentaire au lieu de l’angle égal',
+  // Pensée informatique (phase 6)
+  'ajouter-mettre': '« Ajouter » et « mettre » confondus',
+  'variable-non-mise-a-jour': 'Variable non mise à jour',
+  'boucle-un-tour-de-trop': 'Boucle comptée une fois de trop',
+  'boucle-une-seule-fois': 'Corps de la boucle exécuté une seule fois',
+  'boucles-imbriquees-additionnees': 'Tours de boucles imbriquées additionnés au lieu d’être multipliés',
+  'condition-inversee': 'Condition lue à l’envers',
+  'deux-branches': 'Les deux branches exécutées',
+  'condition-ignoree': 'Condition oubliée : bloc exécuté à chaque tour',
+  'droite-gauche-inversees': 'Droite et gauche inversées',
+  'rotation-oubliee': 'Rotation oubliée',
 };
 
 /** Déclare un piège : réponse fausse attendue (nombre ou texte) et message. */
