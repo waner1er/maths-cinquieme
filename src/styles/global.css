@@ -1,24 +1,31 @@
 :root {
-  --fond: #f6f5f2;
+  /* Cahier d'écolier : papier chaud, encre bleu marine, stylo bleu pour l'action. */
+  --fond: #f7f4ec;
   --surface: #ffffff;
-  --texte: #1d1f23;
-  --doux: #5b6070;
-  --bord: #dcdad4;
-  --neutre: #1f2937;
+  --texte: #1a1f36;
+  --doux: #555c76;
+  --bord: #e0dbcd;
+  --encre: #2747c8;
+  --encre-clair: #e8eefc;
+  --neutre: var(--encre);
 
-  --vert: #1e7a46;
-  --vert-clair: #e5f3ea;
-  --orange: #b4530a;
-  --orange-clair: #fdf0e3;
-  --rouge: #b42318;
-  --rouge-clair: #fbe9e7;
-  --gris: #4b5563;
-  --gris-clair: #eceef1;
-  --violet: #6d28d9;
-  --violet-clair: #f1eafd;
+  /* Paliers (mêmes teintes qu'avant, plus franches ; texte blanc ≥ 4,5:1). */
+  --vert: #127a3a;
+  --vert-clair: #e4f5ea;
+  --orange: #b84a00;
+  --orange-clair: #fff0e0;
+  --rouge: #c8102e;
+  --rouge-clair: #fdeaea;
+  --violet: #7c3aed;
+  --violet-clair: #f2ebfe;
+  --decouverte: #0f766e;
+  --decouverte-clair: #e2f4f1;
+  /* Neutre (notions pas encore travaillées, compteurs vides). */
+  --gris: #5b6276;
+  --gris-clair: #eeece6;
 
-  --accent: var(--neutre);
-  --accent-clair: #eceef2;
+  --accent: var(--encre);
+  --accent-clair: var(--encre-clair);
 
   --rayon: 14px;
   color-scheme: light;
@@ -27,31 +34,37 @@
 body[data-niveau='vert'] { --accent: var(--vert); --accent-clair: var(--vert-clair); }
 body[data-niveau='orange'] { --accent: var(--orange); --accent-clair: var(--orange-clair); }
 body[data-niveau='rouge'] { --accent: var(--rouge); --accent-clair: var(--rouge-clair); }
-body[data-niveau='decouverte'] { --accent: var(--gris); --accent-clair: var(--gris-clair); }
+body[data-niveau='decouverte'] { --accent: var(--decouverte); --accent-clair: var(--decouverte-clair); }
 body[data-niveau='defi'] { --accent: var(--violet); --accent-clair: var(--violet-clair); }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --fond: #16181c;
-    --surface: #1f2228;
-    --texte: #eceae6;
-    --doux: #a3a7b3;
-    --bord: #353943;
-    --neutre: #cbd2dc;
-    --vert: #4cc382;
-    --vert-clair: #18301f;
-    --orange: #f29a4a;
-    --orange-clair: #36261a;
-    --rouge: #f2776b;
-    --rouge-clair: #3a1d1b;
+    --fond: #161924;
+    --surface: #1d2130;
+    --texte: #e9e6df;
+    --doux: #a6acc0;
+    --bord: #333a4f;
+    --encre: #7fa2ff;
+    --encre-clair: #222b47;
+    --vert: #4ccf85;
+    --vert-clair: #173224;
+    --orange: #ffa04d;
+    --orange-clair: #38261a;
+    --rouge: #ff7a70;
+    --rouge-clair: #3b1e22;
+    --violet: #b99bff;
+    --violet-clair: #2b2347;
+    --decouverte: #3fcfbd;
+    --decouverte-clair: #16322f;
     --gris: #b4bcc8;
-    --gris-clair: #282c33;
-    --violet: #b794f6;
-    --violet-clair: #2b2240;
-    --accent-clair: #2a2e36;
+    --gris-clair: #272c3a;
     color-scheme: dark;
   }
 }
+
+/* Surfaces du navigateur : sélection, curseur, cases natives. */
+::selection { background: var(--accent); color: var(--surface); }
+html { accent-color: var(--accent); caret-color: var(--accent); }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -76,7 +89,7 @@ body {
   border-bottom: 4px solid var(--accent);
   background: var(--surface);
 }
-.marque { font-weight: 800; font-size: 1.25rem; color: var(--texte); text-decoration: none; }
+.marque { font-weight: 800; font-size: 1.25rem; color: var(--accent); text-decoration: none; }
 .sous-titre { color: var(--doux); font-size: 0.95rem; }
 
 main { max-width: 46rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
@@ -117,6 +130,7 @@ a { color: var(--accent); }
   display: grid; place-items: center;
   border-radius: 50%;
   background: var(--accent-clair);
+  color: var(--accent);
   font-weight: 700;
 }
 .theme .titre { grid-area: titre; font-weight: 700; font-size: 1.15rem; }
@@ -131,7 +145,7 @@ a { color: var(--accent); }
 .pastille.vert { background: var(--vert); }
 .pastille.orange { background: var(--orange); }
 .pastille.rouge { background: var(--rouge); }
-.pastille.decouverte { background: var(--gris); }
+.pastille.decouverte { background: var(--decouverte); }
 .pastille.defi { background: var(--violet); }
 @media (prefers-color-scheme: dark) { .pastille { color: #111; } }
 
@@ -151,7 +165,7 @@ a { color: var(--accent); }
 .niveau.vert { background: var(--vert); }
 .niveau.orange { background: var(--orange); }
 .niveau.rouge { background: var(--rouge); }
-.niveau.decouverte { background: var(--gris); }
+.niveau.decouverte { background: var(--decouverte); }
 .niveau.defi { background: var(--violet); }
 .niveau .nom { font-size: 1.6rem; font-weight: 800; }
 .niveau .apercu {
@@ -202,7 +216,7 @@ a { color: var(--accent); }
 .enonce .programme { margin: 0.6rem 0; padding: 0.6rem 0.75rem 0.6rem 2.2rem; background: var(--accent-clair); border-radius: 10px; }
 .enonce .programme li { margin: 0.15rem 0; }
 .chapitre + .chapitre { margin-top: 1.75rem; }
-.chapitre h2 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--doux); margin: 0 0 0.6rem; }
+.chapitre h2 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin: 0 0 0.6rem; }
 .motif { display: block; width: 100%; max-width: 30rem; max-height: 15rem; margin: 0 auto; }
 .motif .case { fill: var(--accent); fill-opacity: 0.85; stroke: var(--surface); stroke-width: 1.5; }
 .motif text { fill: var(--doux); font-size: 13px; font-family: inherit; }
@@ -314,7 +328,7 @@ a { color: var(--accent); }
 .liens-conseil { display: grid; gap: 0.5rem; margin-top: 0.7rem; }
 @media (min-width: 560px) { .liens-conseil { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); } }
 .bouton.palier { background: var(--accent); color: var(--surface); }
-.bouton.palier.decouverte { --accent: var(--gris); }
+.bouton.palier.decouverte { --accent: var(--decouverte); }
 .bouton.palier.vert { --accent: var(--vert); }
 .bouton.palier.orange { --accent: var(--orange); }
 .bouton.palier.rouge { --accent: var(--rouge); }
@@ -443,6 +457,7 @@ details.fiche[open] > summary { margin-bottom: 0.4rem; }
   font-weight: 800; font-size: 1.15rem;
 }
 .mes-erreurs.a-faire .compte { background: var(--orange); color: #fff; }
+@media (prefers-color-scheme: dark) { .mes-erreurs.a-faire .compte { color: #111; } }
 .suivi-revision { display: grid; gap: 0.6rem; }
 .suivi-revision h2 { margin: 0; font-size: 1.25rem; }
 .suivi-revision h3 { margin: 0.3rem 0 0; font-size: 1.05rem; }
@@ -519,14 +534,15 @@ details.etat .liste-notions { margin-top: 0.4rem; }
 .notion-etat a {
   display: grid; gap: 0.05rem;
   padding: 0.45rem 0.7rem;
-  border: 1px solid var(--bord); border-left: 5px solid var(--gris);
+  border: 1px solid var(--bord);
   border-radius: 8px;
   text-decoration: none; color: var(--texte);
 }
-.notion-etat a:hover { border-color: var(--neutre); }
-.notion-etat.a-revoir a { border-left-color: var(--rouge); }
-.notion-etat.en-cours a { border-left-color: var(--orange); }
-.notion-etat.maitrisee a { border-left-color: var(--vert); }
+.notion-etat a:hover { border-color: var(--texte); }
+.notion-etat.a-revoir a { border-color: var(--rouge); background: var(--rouge-clair); }
+.notion-etat.en-cours a { border-color: var(--orange); background: var(--orange-clair); }
+.notion-etat.maitrisee a { border-color: var(--vert); background: var(--vert-clair); }
+.notion-etat.a-revoir .detail, .notion-etat.en-cours .detail, .notion-etat.maitrisee .detail { color: var(--texte); }
 .notion-etat .nom { font-weight: 600; }
 .notion-etat .theme-notion, .notion-etat .detail { color: var(--doux); font-size: 0.88rem; }
 

@@ -663,6 +663,20 @@ historique (liste reconstruite) ; accueil avec le lien ; tableau de bord (4 à r
 bout, `notions` enregistré ; aucun débordement horizontal, aucune espace ordinaire
 devant ? ! : ;, aucune erreur JS. Fichier final : 194 Ko.
 
+## Couleurs plus vives (2 décembre 2026)
+
+Même sobriété, couleurs plus franches, sur l'idée du cahier d'écolier : papier
+chaud (`#f7f4ec`), texte bleu marine, et un **bleu « stylo »** (`--encre`,
+`#2747c8`) qui remplace le gris anthracite en dehors des séries (bandeau, boutons,
+titres de chapitres, numéros des thèmes, liens, `theme-color`). Les paliers gardent
+leurs teintes, plus saturées ; **Découverte** passe du gris à un **bleu-vert**
+(`--decouverte`), le gris restant la couleur neutre. Mode sombre recomposé (fonds
+bleutés, teintes claires, texte sombre sur les aplats). Sélection de texte, curseur
+et cases natives prennent la couleur du palier. Tableau de bord : les notions ont une
+bordure complète et un fond teintés selon leur état (plus de barre latérale).
+Contrastes vérifiés par calcul (texte blanc sur chaque palier ≥ 5:1, texte secondaire
+≥ 6:1) et dans Chrome headless à 390 px, clair et sombre.
+
 ## Écarts assumés par rapport à la demande initiale
 
 - **Une page au lieu de plusieurs** : nécessaire pour avoir un fichier unique, sans
