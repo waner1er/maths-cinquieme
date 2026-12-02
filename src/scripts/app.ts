@@ -20,7 +20,6 @@ import { typo } from '../lib/format';
 import { ADRESSE_REVISION, connues, creerSerieRevision, palierRevision } from '../lib/mes-erreurs';
 import { ecartJours, jour, type Changement, type Revision } from '../lib/revisions';
 import { prochainExercice } from '../lib/prochain';
-import { ADRESSE_PROFILS, PRENOM_MAX, PROFILS_MAX, aDesDonnees, choixAOuverture, listeProfils, nomAffiche, premiereCreation, resumeProfil, type Resultat as ResultatProfil } from '../lib/profils';
 import { ADRESSE_TABLEAU, compterEtats, dateRelative, dernieresSeries, etatsNotions, progressionParChapitre, SERIES_MAITRISE, type EtatNotion, type NotionSuivie } from '../lib/tableau-de-bord';
 
 const app = document.getElementById('app')!;
@@ -29,8 +28,6 @@ const app = document.getElementById('app')!;
 
 const stockage = new Stockage();
 const lireRecord = (t: string, n: Niveau) => stockage.record(t, n);
-/** Le profil de cette visite a été choisi (ou il n'y avait rien à choisir). */
-let profilChoisi = !choixAOuverture(stockage.tout);
 
 // ---------- Utilitaires DOM ----------
 
@@ -935,9 +932,6 @@ function router() {
   const t = idTheme ? trouverTheme(idTheme) : undefined;
   window.scrollTo(0, 0);
   if (dialogue.open) dialogue.close();
-  majEntete();
-  // À l'ouverture (plusieurs profils, ou profil sans prénom) : d'abord « Qui s'entraîne ? ».
-  if (idTheme === ADRESSE_PROFILS || !profilChoisi) return vueProfils();
   if (idTheme === ADRESSE_REVISION) return vueMesErreurs();
   if (idTheme === ADRESSE_TABLEAU) return vueTableauDeBord();
   if (!t) return vueAccueil();
