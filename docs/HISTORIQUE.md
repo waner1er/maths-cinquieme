@@ -1,6 +1,6 @@
 # Historique du projet : ce qui a été fait
 
-État au 1er décembre 2026 (lot 2, phase 0, cinq paliers, fractions et « démontrer / réfuter », fiches méthode et indices, bilan de cours, « Mes erreurs » inclus). Site en ligne : <https://waner1er.github.io/maths-cinquieme/>
+État au 2 décembre 2026 (lot 2, phase 0, cinq paliers, fractions et « démontrer / réfuter », fiches méthode et indices, bilan de cours ; depuis le 2 décembre, aucune progression enregistrée, voir « Plus aucune progression enregistrée »). Site en ligne : <https://waner1er.github.io/maths-cinquieme/>
 Dépôt : <https://github.com/waner1er/maths-cinquieme>
 
 ## Objectif de départ
@@ -36,12 +36,10 @@ src/
     types.ts                 Niveau, Question, Verdict, Generateur, Theme
     serie.ts                 série de 10 questions sans doublon, triée par difficulté ; aperçus
     paliers.ts               cinq paliers à partir des niveaux d'un thème (Découverte, Défi)
-    progression.ts           suggestion de palier après une série
+    progression.ts           suggestion de palier d'après la série qui vient d'être jouée
     fractions.ts             outils des fractions : vérification exacte d'une réponse, simplification
     themes.ts                registre des 19 thèmes (avec leurs notions) ; Défi avec les thèmes voisins
     score.ts                 points d'une série : 1 point, ou un demi-point après un indice
-    revisions.ts             « Mes erreurs » : calendrier de répétition espacée (1, 3, 7 jours)
-    mes-erreurs.ts           série de révision des notions dues (au plus 10 questions)
     cours/                   fiches méthode, une par notion (50), rangées par chapitre
     generators/              un fichier par thème
 tests/
@@ -50,7 +48,7 @@ tests/
   fractions-demontrer.test.ts  fractions et démontrer / réfuter, palier par palier
   cours-indices.test.ts    notions, fiches, indices, demi-point, typographie
   pieges-bilan.test.ts     pièges, série ciblée, bilan de fin de série
-  mes-erreurs.test.ts      calendrier (dates simulées), série de révision, migration
+  progression.test.ts      suggestion de palier
 scripts/inline.mjs           post-build : JS intégré dans le HTML
 .github/workflows/deploy.yml tests + build + publication GitHub Pages
 ```
@@ -63,7 +61,8 @@ de la même page, pilotées par l'ancre de l'URL :
 - `#reduire/rouge` : série de 10 questions (niveaux : `decouverte`, `vert`, `orange`,
   `rouge`, `defi`)
 - `#priorites/vert/priorites-produit` : série ciblée de 5 questions sur une notion
-- `#mes-erreurs` : série de révision « Mes erreurs »
+- toute autre adresse (dont les anciennes `#mes-erreurs`, `#tableau-de-bord`,
+  `#profils`) : l'accueil
 
 Après `astro build`, `scripts/inline.mjs` met le JavaScript directement dans
 `dist/index.html` (le CSS l'est déjà par Astro). Le résultat est **un fichier unique
@@ -124,7 +123,8 @@ correction étape par étape.
 
 ### Interface
 
-- Accueil : grille des 8 thèmes avec, pour chacun, le meilleur score par niveau.
+- Accueil : grille des thèmes par chapitre (le meilleur score par niveau a été
+  retiré le 2 décembre 2026).
 - Choix du niveau : cinq gros boutons (gris, vert, orange, rouge, violet), chacun avec un
   exemple de question du thème (voir « Cinq paliers » plus bas).
 - Exercice : une question à la fois, barre de progression, score en cours.
@@ -132,11 +132,11 @@ correction étape par étape.
   puissances, parenthèses, ×, −, virgule, effacer).
 - Réponses par boutons pour « Somme ou produit ? » et « Vrai ou faux ».
 - Retour immédiat : vert si juste, sinon la bonne réponse et la correction détaillée.
-- Fin de série : score sur 10, message, meilleur score ou « Nouveau record ! »,
-  boutons Rejouer, Changer de niveau, Autre thème.
+- Fin de série : score sur 10, message, boutons Rejouer, Changer de niveau, Autre
+  thème (plus de meilleur score ni de « Nouveau record ! » depuis le 2 décembre 2026).
 - Mobile d'abord, gros caractères, mode sombre automatique, sans emojis.
-- Meilleurs scores dans `localStorage` (clé `maths5e:record:<thème>:<niveau>`),
-  lecture et écriture protégées par try/catch.
+- Plus rien n'est enregistré dans le navigateur depuis le 2 décembre 2026 (avant :
+  meilleurs scores, puis historique, dans `localStorage`).
 
 ### Qualité des questions
 
@@ -691,6 +691,9 @@ stylo.
 
 ## Phase 1, sixième lot (2 décembre 2026) : profils (prénoms)
 
+*Retiré le jour même, avec toute la progression : voir « Plus aucune progression
+enregistrée ».*
+
 **Le principe.** Plusieurs prénoms sur le même appareil, sans mot de passe (frères et
 sœurs sur la même tablette). Chaque profil a ses records, son historique, sa liste
 « Mes erreurs », sa suggestion « Que faire maintenant ? » et son tableau de bord :
@@ -762,6 +765,45 @@ et le site en ligne a planté (`majEntete` non défini) jusqu'au commit suivant,
 retirée. Ce lot remet l'ensemble, complet. À retenir : une seule session à la fois
 sur le dépôt.
 
+## Plus aucune progression enregistrée (2 décembre 2026)
+
+**La décision.** GitHub Pages ne sert que des fichiers statiques : un visiteur ne peut
+pas y écrire de fichier, et il n'y a donc pas de vrais comptes sans un service
+externe (décision 5, toujours écartée). Le stockage du navigateur (`localStorage`)
+garde les données d'une visite à l'autre, mais il dépend de l'appareil et peut être
+effacé (navigation privée, nettoyage, Safari qui vide un site non visité depuis 7
+jours). Trois options ont été proposées : fichier de sauvegarde et application
+installable, vrais comptes en ligne, ou plus aucune progression. **Choix retenu :
+plus aucune progression.** L'application devient « à la carte » : on choisit un
+thème et un palier, on fait la série, rien n'est gardé.
+
+**Ce qui est retiré.** Les profils (prénoms, `#profils`, lot précédent), les
+meilleurs scores (pastilles de l'accueil, « Meilleur score » sur l'écran des paliers,
+« Nouveau record ! »), l'historique, « Mes erreurs » (carte de l'accueil, série de
+révision `#mes-erreurs`), « Que faire maintenant ? » et le tableau de bord
+(`#tableau-de-bord`). Modules supprimés : `stockage.ts`, `profils.ts`,
+`revisions.ts`, `mes-erreurs.ts`, `prochain.ts`, `tableau-de-bord.ts`, et leurs
+tests. Les anciennes adresses mènent à l'accueil. L'application ne lit ni n'écrit
+plus rien dans le navigateur ; les données déjà enregistrées sur un appareil
+(`maths5e:v2`, `maths5e:record:…`) ne sont plus lues, mais ne sont pas effacées.
+
+**Ce qui reste.** Tout ce qui vit le temps d'une série : les 19 thèmes et leurs
+cinq paliers, les exemples résolus, les indices et le demi-point, les fiches méthode,
+les pièges reconnus, le score de la série, le bilan de cours adapté aux erreurs,
+« M'entraîner sur ce point » (5 questions ciblées) et « Pour aller plus loin ». La
+**suggestion de palier** ne regarde plus que la série qui vient d'être jouée :
+8/10 ou plus propose le palier suivant (Défi : thème maîtrisé), sous 5/10 le bilan
+et le palier inférieur (avant : deux séries de suite à 8/10 dans l'historique).
+L'accueil dit en une phrase que chaque série est indépendante.
+
+Tests : 663 (suggestion de palier réécrite ; tests du stockage, des profils, de
+« Mes erreurs », de la suggestion du prochain exercice et du tableau de bord
+retirés avec leurs modules). Vérifié dans Chrome headless à 390 px, clair et sombre :
+accueil sans records, écran des paliers, série jouée jusqu'au bout (bilan,
+suggestion, aucune écriture dans `localStorage`), anciennes adresses ; aucun
+débordement horizontal, aucune espace ordinaire devant ? ! : ;, aucune erreur JS.
+Fichier final : 169 Ko.
+
 ## Écarts assumés par rapport à la demande initiale
 
 - **Une page au lieu de plusieurs** : nécessaire pour avoir un fichier unique, sans
@@ -771,23 +813,14 @@ sur le dépôt.
 
 ## Limites connues
 
-- Les meilleurs scores restent **sur l'appareil et le navigateur** utilisés ;
-  effacer les données du site les supprime.
-- Profils sans mot de passe : un enfant peut ouvrir (ou supprimer, après
-  confirmation) le profil d'un autre. C'est voulu pour une tablette familiale.
+- Aucune progression n'est gardée : ni score, ni historique, ni liste d'erreurs. La
+  suggestion de palier ne connaît que la dernière série jouée.
 - Les exercices existants comparent les réponses en décimaux avec une tolérance ; le
   calcul exact (phase 0) est réservé aux fractions.
 - Un piège n'est reconnu que si la réponse fausse est exactement celle prévue : une
   erreur de calcul en plus du piège (ou une erreur non répertoriée) donne la
   correction normale, sans message de piège.
 - Quatre notions n'ont pas encore de piège (voir « Phase 1, second lot »).
-- « Mes erreurs » suit des notions, pas des questions : deux erreurs différentes sur
-  la même notion ne font qu'une entrée. Reconstruite depuis l'historique, la liste ne
-  connaît pas les réussites passées (toutes les notions repartent de l'étape 0).
-- Les échéances suivent l'horloge de l'appareil (jour local).
-- Tableau de bord : les séries complètes jouées avant ce lot ne disent pas quelles
-  notions ont été posées ; leurs notions restent « en cours » tant que deux nouvelles
-  séries ne les ont pas réussies.
 - Les indices sont écrits par type de question, pas par erreur commise : ils ne
   s'adaptent pas à la réponse fausse que l'élève a tapée (seule la correction le fait).
 - La difficulté qui ordonne une série est une estimation automatique, pas un

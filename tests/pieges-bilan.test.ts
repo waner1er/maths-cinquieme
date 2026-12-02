@@ -1,12 +1,10 @@
-/** Phase 1, second lot : pièges reconnus, série ciblée, bilan de cours, historique. */
+/** Phase 1, second lot : pièges reconnus, série ciblée, bilan de cours. */
 import { describe, expect, it } from 'vitest';
 import { THEMES, themeDeNotion } from '../src/lib/themes';
 import { PIEGES, piege, reconnaitrePiege, nettoyerPieges } from '../src/lib/pieges';
 import { bilanSerie, fiche, exempleFiche } from '../src/lib/cours';
 import { creerSerieCiblee, TAILLE_CIBLEE, cle } from '../src/lib/serie';
 import { ScoreSerie } from '../src/lib/score';
-import { Stockage, CLE, type Support } from '../src/lib/stockage';
-import { suggestion } from '../src/lib/progression';
 import { ORDRE_NIVEAUX, type Question } from '../src/lib/types';
 import { avecGraine } from '../src/lib/hasard';
 import { questionNombre, verifNombre } from '../src/lib/outils';
@@ -213,46 +211,3 @@ describe('bilan de fin de série', () => {
   });
 });
 
-describe('historique : pièges et séries ciblées', () => {
-  function memoire(init: Record<string, string> = {}): Support & { donnees: Record<string, string> } {
-    const donnees = { ...init };
-    return {
-      donnees,
-      getItem: (k) => donnees[k] ?? null,
-      setItem: (k, v) => void (donnees[k] = v),
-      key: (i) => Object.keys(donnees)[i] ?? null,
-      get length() {
-        return Object.keys(donnees).length;
-      },
-    };
-  }
-
-  it('enregistre le piège de chaque erreur et relit les séries plus anciennes', () => {
-    const ancienne = { version: 2, profilActif: 'defaut', profils: { defaut: { nom: 'défaut', records: { reduire: { vert: 7 } }, historique: [{ theme: 'reduire', niveau: 'vert', score: 7, total: 10, date: '2026-11-30T10:00:00Z', erreurs: ['reduire'] }] } } };
-    const support = memoire({ [CLE]: JSON.stringify(ancienne) });
-    const s = new Stockage(support);
-    expect(s.profil.historique[0].pieges).toBeUndefined();
-    s.enregistrerSerie({ theme: 'reduire', niveau: 'vert', score: 8, total: 10, erreurs: ['reduire', 'reduire'], pieges: ['reduire-en-carre', null] });
-    const relu = new Stockage(support);
-    expect(relu.profil.historique).toHaveLength(2);
-    expect(relu.profil.historique[1].pieges).toEqual(['reduire-en-carre', null]);
-    expect(relu.record('reduire', 'vert')).toBe(8);
-  });
-
-  it('une série ciblée est enregistrée mais ne compte ni pour les records ni pour les suggestions', () => {
-    const s = new Stockage(memoire());
-    const base = { theme: 'reduire', niveau: 'vert', total: 10, erreurs: [] as string[] };
-    s.enregistrerSerie({ ...base, score: 9 });
-    s.enregistrerSerie({ ...base, score: 9 });
-    expect(suggestion(s.profil.historique, 'reduire', 'vert')?.type).toBe('monter');
-    expect(s.enregistrerSerie({ ...base, score: 5, total: 5, cible: 'reduire' })).toBe(false);
-    expect(s.record('reduire', 'vert')).toBe(9);
-    expect(s.profil.historique.at(-1)?.cible).toBe('reduire');
-    // la série ciblée (5/5) ne remplace pas les deux séries à 9/10 dans la suggestion
-    expect(suggestion(s.profil.historique, 'reduire', 'vert')?.type).toBe('monter');
-    const t = new Stockage(memoire());
-    t.enregistrerSerie({ ...base, score: 1, total: 5, cible: 'reduire' });
-    expect(suggestion(t.profil.historique, 'reduire', 'vert')).toBeNull();
-    expect(t.record('reduire', 'vert')).toBeNull();
-  });
-});

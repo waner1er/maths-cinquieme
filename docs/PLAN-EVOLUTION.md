@@ -20,16 +20,11 @@ docs/HISTORIQUE.md.
   - [x] Fiches méthode, indices avec demi-point (premier lot)
   - [x] Bilan de cours adapté aux erreurs, pièges reconnus, « M'entraîner sur ce
     point » (second lot)
-  - [x] **Mes erreurs** (répétition espacée : 1, 3, 7 jours ; carte d'accueil,
-    `#mes-erreurs`)
-  - [x] Suggestion du prochain exercice (« Que faire maintenant ? » : révision due,
-    thème oublié ou peu travaillé, erreurs fréquentes ; accueil et fin de série)
-  - [x] Tableau de bord (`#tableau-de-bord` : notions maîtrisées / en cours / à
-    revoir, progression par thème et palier, dernières séries)
-  - [x] Profils (prénoms : `#profils`, choix à l'ouverture, prénom dans l'en-tête,
-    renommer, supprimer)
-  - [ ] Export / import, PWA ← *prochaine étape*
-- [ ] **Phase 4** : automatismes, chronomètre activable, défi du jour
+  - [~] **Mes erreurs**, suggestion du prochain exercice, tableau de bord, profils :
+    faits puis **retirés le 2 décembre 2026** (décision 8 : plus aucune progression
+    enregistrée). Records et historique retirés avec eux.
+  - [–] Export / import, PWA : **abandonnés** (plus rien à sauvegarder).
+- [ ] **Phase 4** : automatismes, chronomètre activable, défi du jour ← *prochaine étape*
 - [ ] **Phase 3** : proportionnalité, statistiques, probabilités, fonctions
 - [ ] **Phase 5** : géométrie interactive
 - [ ] **Phase 6** : pensée informatique
@@ -68,6 +63,11 @@ L'app sait interroger et corriger, mais l'élève ne peut pas encore :
 - suivre ses progrès dans le temps.
 
 ## 2. La question des scores sans serveur
+
+> **Décision 8 (2 décembre 2026) : plus aucune progression enregistrée.** Le stockage
+> local (A) a été jugé insuffisant (lié à l'appareil, effaçable) et les comptes en
+> ligne (D) restent écartés : l'application ne garde plus rien d'une visite à
+> l'autre. Le tableau ci-dessous est gardé pour mémoire.
 
 GitHub Pages ne sert que des fichiers statiques : **pas de serveur, donc pas de
 comptes gérés par l'app elle-même**. On peut quand même aller assez loin :
@@ -243,12 +243,13 @@ ou par choix.
 
 | # | Question | Décision (1er décembre 2026) |
 |---|---|---|
-| 1 | Profils par prénom sur un même appareil | **Reporté** le 1er décembre, **fait le 2 décembre 2026**, sans migration (stockage v2 inchangé). |
-| 2 | Chronomètre dans les automatismes | **Activable** : un réglage permet de l'activer ou non, désactivé par défaut. |
+| 1 | Profils par prénom sur un même appareil | **Reporté** le 1er décembre, fait puis **retiré le 2 décembre 2026** (décision 8). |
+| 2 | Chronomètre dans les automatismes | **Activable** : un réglage permet de l'activer ou non, désactivé par défaut (depuis la décision 8 : réglage valable pour la visite, non enregistré). |
 | 3 | Demi-point après un indice | **Oui** : une réponse juste après un indice rapporte un demi-point. |
 | 4 | Quelle partie du programme ajouter en premier | **A : terminer « Nombres et calculs »**, commencé tout de suite (phase 2 avancée avant les phases 0 et 1, sauf les fractions qui attendent le calcul exact de la phase 0). |
 | 5 | Comptes en ligne (option D, service externe) | **Écartés** : pas d'authentification, tout reste sur l'appareil. |
 | 6 | Cours en fin de série | **Oui** : bilan de cours adapté aux erreurs de la série (phase 1). |
+| 8 | Garder une progression (scores, historique, « Mes erreurs », profils) ? | **Non** (2 décembre 2026) : GitHub Pages ne peut pas enregistrer de données pour les visiteurs, le stockage du navigateur est jugé insuffisant, les comptes en ligne restent écartés. Application « à la carte » : rien n'est enregistré ; la suggestion de palier ne regarde que la série jouée. |
 | 7 | Niveaux plus marqués et plus nombreux | **Oui** : exemple de question sur l'écran de choix, cinq paliers (Découverte, Facile, Moyen, Difficile, Défi), séries ordonnées du plus simple au plus difficile, suggestion de montée ou de descente. |
 
 ### Décision 7 : des niveaux plus progressifs (validée, faite le 1er décembre 2026)
@@ -329,7 +330,10 @@ Ordre retenu après les décisions :
      « defaut » reçoit un prénom (données gardées) ; renommer, supprimer (confirmé,
      jamais le dernier) ; prénoms de 20 caractères au plus, sans doublon, 8 profils
      au plus. Stockage v2 inchangé, relu avant chaque écriture (plusieurs onglets).
-   - **Lot suivant** : export / import, PWA.
+   - **Le même jour : décision 8**, plus aucune progression enregistrée. Profils,
+     records, historique, « Mes erreurs », « Que faire maintenant ? » et tableau de
+     bord retirés ; export / import et PWA abandonnés. Restent : fiches, indices,
+     pièges, bilan de cours, séries ciblées, suggestion de palier sur la série jouée.
 6. Phase 4 (automatismes, chronomètre activable) → Phase 3 → Phase 5 → Phase 6.
 
 Chaque étape peut être publiée seule : le site reste utilisable entre deux étapes.

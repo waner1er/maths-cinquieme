@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { THEMES, theme as trouverTheme } from '../src/lib/themes';
 import { FICHES, fiche, exempleFiche, notionsARevoir } from '../src/lib/cours';
 import { ScoreSerie, points, ecrireScore, DEMI_POINT } from '../src/lib/score';
-import { Stockage, CLE, type Support } from '../src/lib/stockage';
 import { typo, ESPACE_FINE } from '../src/lib/format';
 import { ORDRE_NIVEAUX, type Question } from '../src/lib/types';
 import { cle } from '../src/lib/serie';
@@ -115,37 +114,6 @@ describe('demi-point après un indice', () => {
     expect(s.aides).toEqual(['reduire', 'developper']);
     s.repondre(q, true, 1, 'reduire');
     expect(ecrireScore(s.score)).toBe('7,5');
-  });
-});
-
-describe('records et historique avec des demi-points', () => {
-  function memoire(initial: Record<string, string> = {}): Support {
-    const d = new Map(Object.entries(initial));
-    return { getItem: (k) => d.get(k) ?? null, setItem: (k, v) => void d.set(k, v), key: (i) => [...d.keys()][i] ?? null, get length() { return d.size; } };
-  }
-  const serie = (score: number, aides: string[] = []) => ({ theme: 'reduire', niveau: 'vert', score, total: 10, erreurs: [], aides });
-
-  it('un ancien record entier reste valable et se compare aux demi-points', () => {
-    const m = memoire({ 'maths5e:record:reduire:vert': '7' });
-    const s = new Stockage(m);
-    expect(s.record('reduire', 'vert')).toBe(7);
-    expect(s.enregistrerSerie(serie(6.5))).toBe(false);
-    expect(s.enregistrerSerie(serie(7.5, ['reduire']))).toBe(true);
-    expect(s.record('reduire', 'vert')).toBe(7.5);
-    expect(s.enregistrerSerie(serie(7))).toBe(false);
-    // relu depuis le stockage
-    const relu = new Stockage(m);
-    expect(relu.record('reduire', 'vert')).toBe(7.5);
-    expect(relu.profil.historique.map((h) => h.score)).toEqual([6.5, 7.5, 7]);
-    expect(relu.profil.historique[1].aides).toEqual(['reduire']);
-  });
-
-  it('les séries v2 enregistrées avant les indices (sans « aides ») se relisent', () => {
-    const v2 = { version: 2, profilActif: 'defaut', profils: { defaut: { nom: 'défaut', records: { reduire: { vert: 8 } }, historique: [{ theme: 'reduire', niveau: 'vert', score: 8, total: 10, date: '2026-12-01T10:00:00Z', erreurs: [] }] } } };
-    const s = new Stockage(memoire({ [CLE]: JSON.stringify(v2) }));
-    expect(s.record('reduire', 'vert')).toBe(8);
-    expect(s.profil.historique).toHaveLength(1);
-    expect(s.enregistrerSerie(serie(8.5))).toBe(true);
   });
 });
 

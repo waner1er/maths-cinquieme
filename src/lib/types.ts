@@ -36,7 +36,7 @@ export interface Verdict {
  * piège du catalogue (src/lib/pieges.ts) et à un message propre à la question.
  */
 export interface Piege {
-  /** Identifiant du piège (catalogue PIEGES). Ne jamais renommer : il est enregistré dans l'historique. */
+  /** Identifiant du piège (catalogue PIEGES). Ne jamais renommer (identifiant stable, voir pieges.ts). */
   id: string;
   /** Réponse fausse attendue, écrite comme l'élève la taperait (ou le texte du bouton choisi). */
   reponse: string;

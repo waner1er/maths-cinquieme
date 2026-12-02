@@ -97,9 +97,8 @@ body {
 .sous-titre { color: var(--doux); font-size: 0.95rem; }
 
 main { max-width: var(--largeur); margin: 0 auto; padding: 1.25rem 1rem 3rem; }
-/* Séries (body[data-niveau]) et liste « Mes erreurs » : colonne étroite, en-tête compris. */
+/* Séries (body[data-niveau]) : colonne étroite, en-tête compris. */
 body[data-niveau] { --largeur: var(--largeur-serie); }
-main > .suivi-revision { max-width: calc(var(--largeur-serie) - 2rem); }
 
 h1 { font-size: 1.6rem; line-height: 1.2; margin: 0.5rem 0 1rem; }
 h1.petit { font-size: 1.25rem; margin: 0.25rem 0 0.75rem; }
@@ -121,7 +120,7 @@ a { color: var(--accent); }
 .theme {
   display: grid;
   grid-template-columns: auto 1fr;
-  grid-template-areas: 'num titre' 'num resume' 'num records';
+  grid-template-areas: 'num titre' 'num resume';
   column-gap: 0.9rem;
   padding: 1rem;
   background: var(--surface);
@@ -143,19 +142,6 @@ a { color: var(--accent); }
 }
 .theme .titre { grid-area: titre; font-weight: 700; font-size: 1.15rem; }
 .theme .resume { grid-area: resume; color: var(--doux); font-size: 0.95rem; }
-.records { grid-area: records; display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
-.pastille {
-  min-width: 2rem; padding: 0 0.4rem;
-  border-radius: 999px;
-  font-size: 0.85rem; font-weight: 700; text-align: center;
-  color: #fff;
-}
-.pastille.vert { background: var(--vert); }
-.pastille.orange { background: var(--orange); }
-.pastille.rouge { background: var(--rouge); }
-.pastille.decouverte { background: var(--decouverte); }
-.pastille.defi { background: var(--violet); }
-@media (prefers-color-scheme: dark) { .pastille { color: #111; } }
 
 /* ---------- Niveaux ---------- */
 .niveaux { display: grid; gap: 0.9rem; }
@@ -193,7 +179,6 @@ a { color: var(--accent); }
 .niveau .apercu-expression { font-size: 1.25rem; font-weight: 700; }
 @media (prefers-color-scheme: dark) { .niveau .apercu { background: rgb(0 0 0 / 0.12); } }
 .niveau .desc { font-size: 1rem; opacity: 0.95; }
-.niveau .record { font-size: 0.9rem; opacity: 0.85; margin-top: 0.25rem; }
 @media (prefers-color-scheme: dark) { .niveau { color: #111; } }
 
 /* ---------- Exercice ---------- */
@@ -345,7 +330,6 @@ a { color: var(--accent); }
 
 .score { margin: 0; text-align: center; font-size: 3.5rem; font-weight: 800; color: var(--accent); }
 .message { margin: 0; text-align: center; font-size: 1.3rem; font-weight: 600; }
-.meilleur { margin: 0; text-align: center; color: var(--doux); min-height: 1.5em; }
 .actions { display: grid; gap: 0.6rem; }
 @media (min-width: 560px) { .actions { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); } }
 .detail-score { margin: 0; text-align: center; color: var(--doux); font-size: 0.95rem; }
@@ -435,221 +419,3 @@ details.fiche[open] > summary { margin-bottom: 0.4rem; }
 .plus-loin { display: grid; gap: 0.6rem; border: 2px solid var(--vert); background: var(--vert-clair); border-radius: 10px; padding: 0.8rem 1rem; }
 .plus-loin p { margin: 0; font-weight: 600; }
 .plus-loin .bouton { justify-self: start; }
-
-/* ---------- Mes erreurs (répétition espacée) ---------- */
-.mes-erreurs {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-areas: 'titre compte' 'resume compte';
-  column-gap: 0.9rem;
-  align-items: center;
-  margin: 0 0 1.5rem;
-  padding: 1rem;
-  background: var(--surface);
-  border: 1px solid var(--bord);
-  border-radius: var(--rayon);
-  text-decoration: none;
-  color: var(--texte);
-  transition: border-color 0.15s, transform 0.15s;
-}
-.mes-erreurs:hover { border-color: var(--neutre); transform: translateY(-1px); }
-.mes-erreurs.a-faire { border: 2px solid var(--orange); background: var(--orange-clair); }
-.mes-erreurs .titre { grid-area: titre; font-weight: 700; font-size: 1.15rem; }
-.mes-erreurs .resume { grid-area: resume; color: var(--doux); font-size: 0.95rem; }
-.mes-erreurs.a-faire .resume { color: var(--texte); }
-.mes-erreurs .compte {
-  grid-area: compte;
-  min-width: 2.5rem; height: 2.5rem; padding: 0 0.5rem;
-  display: grid; place-items: center;
-  border-radius: 999px;
-  background: var(--gris-clair);
-  font-weight: 800; font-size: 1.15rem;
-}
-.mes-erreurs.a-faire .compte { background: var(--orange); color: #fff; }
-@media (prefers-color-scheme: dark) { .mes-erreurs.a-faire .compte { color: #111; } }
-.suivi-revision { display: grid; gap: 0.6rem; }
-.suivi-revision h2 { margin: 0; font-size: 1.25rem; }
-.suivi-revision h3 { margin: 0.3rem 0 0; font-size: 1.05rem; }
-.suivi-revision p { margin: 0; }
-.suivi-revision > .bouton { justify-self: start; }
-.liste-revisions { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
-.liste-revisions li {
-  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.15rem 0.75rem;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--bord); border-radius: 10px;
-}
-.liste-revisions .notion { font-weight: 600; }
-.liste-revisions .quand { color: var(--doux); font-size: 0.95rem; }
-.liste-revisions.sorties li { border-color: var(--vert); background: var(--vert-clair); }
-.note-revision { margin: 0; color: var(--doux); }
-.note-revision a { color: var(--accent); font-weight: 600; }
-
-/* ---------- Que faire maintenant ? (suggestion du prochain exercice) ---------- */
-.prochain {
-  display: grid; gap: 0.6rem;
-  padding: 0.9rem 1rem;
-  border: 2px solid var(--accent); border-radius: var(--rayon);
-  background: var(--surface);
-}
-.prochain h2 { margin: 0; font-size: 1.15rem; }
-.prochain p { margin: 0; }
-.prochain .bouton { justify-self: stretch; text-align: center; }
-@media (min-width: 560px) { .prochain .bouton { justify-self: start; } }
-#app > .prochain { margin: 0 0 0.9rem; }
-
-/* ---------- Tableau de bord ---------- */
-.lien-tableau {
-  display: grid; gap: 0.1rem;
-  margin: 0 0 1.5rem;
-  padding: 0.85rem 1rem;
-  background: var(--surface);
-  border: 1px solid var(--bord); border-radius: var(--rayon);
-  text-decoration: none; color: var(--texte);
-  transition: border-color 0.15s, transform 0.15s;
-}
-.lien-tableau:hover { border-color: var(--neutre); transform: translateY(-1px); }
-.lien-tableau .titre { font-weight: 700; font-size: 1.05rem; }
-.lien-tableau .titre::after { content: ' ›'; }
-.lien-tableau .resume { color: var(--doux); font-size: 0.95rem; }
-
-.bloc-tableau { display: grid; gap: 0.7rem; margin: 0 0 1rem; padding: 1rem; min-width: 0; }
-.bloc-tableau h2 { margin: 0; font-size: 1.25rem; }
-.bloc-tableau h3 { margin: 0.4rem 0 0; font-size: 1.05rem; color: var(--doux); }
-.bloc-tableau p { margin: 0; }
-.bloc-tableau ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
-.bloc-tableau .regle-etats { color: var(--doux); font-size: 0.9rem; }
-
-.compteurs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
-.compteur-etat {
-  display: grid; justify-items: center;
-  padding: 0.5rem 0.25rem;
-  border-radius: 10px; border: 2px solid;
-  text-align: center;
-}
-.compteur-etat .nombre { font-size: 1.5rem; font-weight: 800; line-height: 1.1; }
-.compteur-etat .libelle { font-size: 0.85rem; font-weight: 600; }
-.compteur-etat.a-revoir { border-color: var(--rouge); background: var(--rouge-clair); color: var(--rouge); }
-.compteur-etat.en-cours { border-color: var(--orange); background: var(--orange-clair); color: var(--orange); }
-.compteur-etat.maitrisee { border-color: var(--vert); background: var(--vert-clair); color: var(--vert); }
-
-details.etat { border-top: 1px solid var(--bord); padding-top: 0.5rem; }
-details.etat summary { cursor: pointer; font-weight: 700; padding: 0.2rem 0; }
-details.etat.a-revoir summary { color: var(--rouge); }
-details.etat.en-cours summary { color: var(--orange); }
-details.etat.maitrisee summary { color: var(--vert); }
-details.etat.nouvelle summary { color: var(--doux); }
-details.etat .liste-notions { margin-top: 0.4rem; }
-.notion-etat a {
-  display: grid; gap: 0.05rem;
-  padding: 0.45rem 0.7rem;
-  border: 1px solid var(--bord);
-  border-radius: 8px;
-  text-decoration: none; color: var(--texte);
-}
-.notion-etat a:hover { border-color: var(--texte); }
-.notion-etat.a-revoir a { border-color: var(--rouge); background: var(--rouge-clair); }
-.notion-etat.en-cours a { border-color: var(--orange); background: var(--orange-clair); }
-.notion-etat.maitrisee a { border-color: var(--vert); background: var(--vert-clair); }
-.notion-etat.a-revoir .detail, .notion-etat.en-cours .detail, .notion-etat.maitrisee .detail { color: var(--texte); }
-.notion-etat .nom { font-weight: 600; }
-.notion-etat .theme-notion, .notion-etat .detail { color: var(--doux); font-size: 0.88rem; }
-
-.progression-themes > li { padding: 0.5rem 0; border-bottom: 1px solid var(--bord); display: grid; gap: 0.15rem; }
-.progression-themes > li:last-child { border-bottom: 0; }
-.progression-themes .nom { font-weight: 700; color: var(--texte); text-decoration: none; }
-.progression-themes .nom:hover { text-decoration: underline; }
-.progression-themes .activite { color: var(--doux); font-size: 0.88rem; }
-.progression-themes .jamais .nom { font-weight: 600; color: var(--doux); }
-.paliers-joues { margin-top: 0.25rem !important; gap: 0.3rem !important; }
-.paliers-joues li { display: grid; grid-template-columns: 6.5rem 3.6rem 1fr; align-items: center; gap: 0.5rem; font-size: 0.92rem; }
-.paliers-joues .pastille { justify-self: start; }
-.paliers-joues .meilleur { font-weight: 700; text-align: right; }
-.paliers-joues .detail { color: var(--doux); font-size: 0.85rem; min-width: 0; }
-
-.dernieres-series li {
-  display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 0.6rem;
-  padding: 0.5rem 0.7rem;
-  border: 1px solid var(--bord); border-radius: 10px;
-}
-.dernieres-series li.revision, .dernieres-series li.ciblee { border-style: dashed; }
-.dernieres-series .nom { font-weight: 600; min-width: 0; }
-.dernieres-series .score-serie { font-weight: 800; }
-.dernieres-series .score-serie.bon { color: var(--vert); }
-.dernieres-series .score-serie.faible { color: var(--rouge); }
-.dernieres-series .etiquettes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.5rem; font-size: 0.88rem; color: var(--doux); }
-.dernieres-series .type-serie { font-weight: 600; color: var(--texte); }
-.dernieres-series .quand::before { content: '· '; }
-.dernieres-series .etiquettes > :first-child.quand::before { content: ''; }
-
-/* ---------- Grand écran : accueil et tableau de bord sur deux colonnes ---------- */
-.haut-accueil { display: grid; gap: 0.9rem; margin: 0 0 1.5rem; }
-.cotes-accueil { display: grid; gap: 0.9rem; align-content: start; }
-.haut-accueil .prochain, .haut-accueil .mes-erreurs, .haut-accueil .lien-tableau { margin: 0; }
-@media (min-width: 900px) {
-  .haut-accueil { grid-template-columns: 3fr 2fr; align-items: stretch; }
-  .haut-accueil > .cotes-accueil:only-child { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
-}
-
-.grille-tableau { display: grid; gap: 0 1rem; align-items: start; }
-@media (min-width: 900px) {
-  .grille-tableau { grid-template-columns: 1fr 1fr; grid-template-areas: 'notions progression' 'dernieres progression'; }
-  .grille-tableau > :nth-child(1) { grid-area: notions; }
-  .grille-tableau > :nth-child(2) { grid-area: progression; }
-  .grille-tableau > :nth-child(3) { grid-area: dernieres; }
-}
-
-/* ---------- Profils (prénoms) ---------- */
-.profil-actif {
-  margin-left: auto;
-  align-self: center;
-  display: inline-flex; align-items: center; gap: 0.45rem;
-  min-width: 0;
-  padding: 0.2rem 0.25rem 0.2rem 0.7rem;
-  border: 1.5px solid var(--accent); border-radius: 999px;
-  color: var(--texte); text-decoration: none;
-  font-size: 0.95rem;
-}
-.profil-actif .prenom { font-weight: 700; min-width: 0; max-width: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.profil-actif .changer { flex: none; font-size: 0.8rem; font-weight: 700; color: var(--surface); background: var(--accent); border-radius: 999px; padding: 0.15rem 0.6rem; }
-.profil-actif:hover .changer { text-decoration: underline; }
-/* Téléphone : le prénom prend la place du sous-titre. */
-@media (max-width: 519px) { .entete:has(.profil-actif:not([hidden])) .sous-titre { display: none; } }
-
-.liste-profils { list-style: none; margin: 0 0 1.25rem; padding: 0; display: grid; gap: 0.75rem; }
-@media (min-width: 560px) { .liste-profils { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 960px) { .liste-profils { grid-template-columns: repeat(3, 1fr); } }
-.profil { display: grid; gap: 0.45rem; align-content: start; min-width: 0; }
-.choisir-profil {
-  font: inherit; text-align: left; cursor: pointer;
-  display: grid; gap: 0.1rem;
-  width: 100%;
-  padding: 0.9rem 1rem;
-  background: var(--surface); color: var(--texte);
-  border: 1px solid var(--bord); border-radius: var(--rayon);
-  transition: border-color 0.15s, transform 0.15s;
-}
-.choisir-profil:hover { border-color: var(--neutre); transform: translateY(-1px); }
-.profil.actif .choisir-profil { border: 2px solid var(--encre); background: var(--encre-clair); }
-.choisir-profil .prenom { font-weight: 800; font-size: 1.25rem; overflow-wrap: anywhere; }
-.choisir-profil .resume { color: var(--doux); font-size: 0.95rem; }
-.choisir-profil .actuel { color: var(--encre); font-size: 0.85rem; font-weight: 700; }
-.gestion { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.bouton.danger { --accent: var(--rouge); background: var(--rouge); color: var(--surface); }
-.bouton.danger-contour { --accent: var(--rouge); }
-.confirmer-suppression { padding: 0.8rem 1rem; border: 2px solid var(--rouge); border-radius: var(--rayon); background: var(--rouge-clair); }
-.confirmer-suppression p { margin: 0; }
-
-.form-prenom { display: grid; gap: 0.4rem; }
-.form-prenom label { font-weight: 700; }
-.ligne-prenom { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.ligne-prenom .saisie { flex: 1 1 11rem; font-size: 1.25rem; }
-.ligne-prenom .bouton { flex: 1 0 auto; }
-@media (min-width: 560px) { .ligne-prenom .bouton { flex: 0 0 auto; } }
-.saisie[aria-invalid='true'] { border-color: var(--rouge); }
-.erreur-prenom { margin: 0; color: var(--rouge); font-weight: 600; }
-.erreur-prenom:empty { display: none; }
-.premier-profil, .ajout-profil { display: grid; gap: 0.8rem; max-width: calc(var(--largeur-serie, 46rem) - 2rem); }
-.premier-profil p { margin: 0; }
-.premier-profil .note, .note { color: var(--doux); font-size: 0.95rem; }
-.bouton.lien-discret { justify-self: start; border-color: transparent; color: var(--doux); padding-left: 0; }
-.gerer-profils { margin-top: 1rem; }

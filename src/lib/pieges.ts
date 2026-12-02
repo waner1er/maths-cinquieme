@@ -4,7 +4,7 @@
  * (même valeur, ou même expression en x) est associée à ce piège : son message
  * s'affiche en tête de la correction, et le bilan de fin de série le rappelle.
  *
- * Les identifiants sont enregistrés dans l'historique (stockage v2) :
+ * Les identifiants servent aux tests et ont été enregistrés sur des appareils :
  * ne jamais les renommer.
  */
 import type { Piege, Question } from './types';
