@@ -34,7 +34,9 @@ docs/HISTORIQUE.md.
 - [x] **Phase 6** : pensée informatique (7 thèmes, programmes par blocs affichés,
   lutin sur une grille avec réponse au clic), quatrième page `informatique.html`
   (fait le 2 décembre 2026).
-- [ ] **Bilan général** du programme couvert et points restants ← *prochaine étape*
+- **Toutes les phases prévues sont faites** (2 décembre 2026). Pas d'étape en
+  cours : l'application est considérée comme complète. Les points non couverts
+  sont gardés dans la section 8, « Pistes pour une évolution future », au cas où.
 
 ## 1. Le point de départ
 
@@ -392,6 +394,39 @@ Ordre retenu après les décisions :
    quadrillage », découpage en trois pages) : **fait le 2 décembre 2026**.
 9. **Phase 6** (pensée informatique, programmes par blocs affichés, lutin sur une
    grille, quatrième page `informatique.html`) : **fait le 2 décembre 2026**.
-10. Bilan général : ce qui est couvert du programme, ce qui reste ; prochaine étape.
+10. Bilan général du programme couvert : **non prévu pour l'instant** (décision du
+    2 décembre 2026). À faire en premier si l'on reprend le projet : confronter
+    chaque attendu du programme aux thèmes existants avant de choisir une piste de
+    la section 8.
 
 Chaque étape peut être publiée seule : le site reste utilisable entre deux étapes.
+
+## 8. Pistes pour une évolution future
+
+Rien n'est prévu : ces pistes sont gardées au cas où le projet reprendrait. Elles
+viennent des « Restent pour plus tard » de chaque phase et des « Limites connues »
+de HISTORIQUE.md. Avant de choisir, vérifier qu'elles figurent bien au programme
+officiel (bilan, section 7, point 10).
+
+| Domaine | Piste | Remarque |
+|---|---|---|
+| Espace et géométrie | Propriétés des parallélogrammes | réponses par choix ou en nombre (angles, longueurs) : facile à corriger |
+| | Hauteurs et médianes d'un triangle | reconnaître sur une figure (choix) ; tracer au clic plus coûteux |
+| | Constructions libres (compas, équerre) | difficile à corriger automatiquement |
+| | Frises et pavages | reconnaître le motif ou la transformation (choix) |
+| Données | Construire un diagramme | barres à régler au clic ; aujourd'hui lecture seulement |
+| | Histogramme | lecture d'abord, comme les diagrammes en barres |
+| | Répétition d'expériences | fréquence qui se stabilise : simulation affichée, questions par choix |
+| Pensée informatique | « Répéter jusqu'à », conditions avec et / ou / non | s'ajoute au moteur `src/lib/blocs.ts` (exécution, texte, dessin) |
+| | Lutin qui dessine (stylo) | figure tracée à reconnaître (choix) |
+| | Écrire ou compléter un programme | demande un éditeur de blocs : le plus coûteux |
+| Qualité | Pièges pour les quatre notions qui n'en ont pas | voir « Phase 1, second lot » |
+| | Indices adaptés à l'erreur commise | aujourd'hui, seule la correction s'adapte |
+
+Écartés par la décision 8 (ne pas reprendre sans revoir cette décision) : garder une
+progression (scores, historique, « Mes erreurs », profils), export / import, PWA.
+
+Contraintes à garder : `generate(niveau)` et les champs de `Question`, identifiants
+jamais renommés, rien d'enregistré dans le navigateur, une page autonome par
+domaine sous ~300 Ko (une nouvelle page si besoin), tests Vitest avec réponses
+recalculées autrement.

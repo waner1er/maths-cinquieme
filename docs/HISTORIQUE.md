@@ -1,6 +1,6 @@
 # Historique du projet : ce qui a été fait
 
-État au 2 décembre 2026 (lot 2, phase 0, cinq paliers, fractions et « démontrer / réfuter », fiches méthode et indices, bilan de cours ; depuis le 2 décembre, aucune progression enregistrée, voir « Plus aucune progression enregistrée » ; phase 4, automatismes et défi du jour ; phase 3, données, proportionnalité, probabilités et fonctions ; phase 5, espace et géométrie, et découpage en trois pages ; phase 6, pensée informatique, quatrième page). Site en ligne : <https://waner1er.github.io/maths-cinquieme/>
+État au 2 décembre 2026 (lot 2, phase 0, cinq paliers, fractions et « démontrer / réfuter », fiches méthode et indices, bilan de cours ; depuis le 2 décembre, aucune progression enregistrée, voir « Plus aucune progression enregistrée » ; phase 4, automatismes et défi du jour ; phase 3, données, proportionnalité, probabilités et fonctions ; phase 5, espace et géométrie, et découpage en trois pages ; phase 6, pensée informatique, quatrième page). Toutes les phases prévues sont faites ; les pistes pour une évolution future sont dans docs/PLAN-EVOLUTION.md, section 8. Site en ligne : <https://waner1er.github.io/maths-cinquieme/>
 Dépôt : <https://github.com/waner1er/maths-cinquieme>
 
 ## Objectif de départ
