@@ -50,6 +50,12 @@ export interface SerieJouee {
   revision?: boolean;
   /** Série de révision : palier de chaque erreur (même ordre que `erreurs`). */
   niveaux?: string[];
+  /**
+   * Série de révision : notions travaillées (réussies comprises, sans doublon).
+   * Sert à compter l'activité récente de chaque thème (src/lib/prochain.ts).
+   * Absent dans les révisions plus anciennes : on se rabat sur `erreurs`.
+   */
+  notions?: string[];
 }
 
 export interface Profil {

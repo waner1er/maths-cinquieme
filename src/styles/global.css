@@ -459,3 +459,16 @@ details.fiche[open] > summary { margin-bottom: 0.4rem; }
 .liste-revisions.sorties li { border-color: var(--vert); background: var(--vert-clair); }
 .note-revision { margin: 0; color: var(--doux); }
 .note-revision a { color: var(--accent); font-weight: 600; }
+
+/* ---------- Que faire maintenant ? (suggestion du prochain exercice) ---------- */
+.prochain {
+  display: grid; gap: 0.6rem;
+  padding: 0.9rem 1rem;
+  border: 2px solid var(--accent); border-radius: var(--rayon);
+  background: var(--surface);
+}
+.prochain h2 { margin: 0; font-size: 1.15rem; }
+.prochain p { margin: 0; }
+.prochain .bouton { justify-self: stretch; text-align: center; }
+@media (min-width: 560px) { .prochain .bouton { justify-self: start; } }
+#app > .prochain { margin: 0 0 0.9rem; }

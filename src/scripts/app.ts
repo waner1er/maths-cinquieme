@@ -18,6 +18,7 @@ import { ScoreSerie, ecrireScore, POINT } from '../lib/score';
 import { typo } from '../lib/format';
 import { ADRESSE_REVISION, connues, creerSerieRevision, palierRevision } from '../lib/mes-erreurs';
 import { ecartJours, jour, type Changement, type Revision } from '../lib/revisions';
+import { prochainExercice } from '../lib/prochain';
 
 const app = document.getElementById('app')!;
 
@@ -154,6 +155,8 @@ function ouvrirFiches(ids: string[], options: { eviter?: Question; intro?: strin
 function vueAccueil() {
   niveauCourant(null);
   const blocs: Node[] = [el('h1', {}, 'Choisis un thème')];
+  const prochain = blocProchain();
+  if (prochain) blocs.push(prochain);
   const carte = carteMesErreurs();
   if (carte) blocs.push(carte);
   let numero = 0;
@@ -204,6 +207,23 @@ function carteMesErreurs(): HTMLElement | null {
     el('span', { class: 'titre' }, 'Mes erreurs'),
     el('span', { class: 'resume' }, n ? `${notions(n)} à revoir aujourd’hui, avec d’autres nombres.` : `Rien à revoir aujourd’hui. Prochaine révision : ${quand(prochaine)}.`),
     el('span', { class: 'compte', 'aria-hidden': 'true' }, String(n)),
+  );
+}
+
+/**
+ * « Que faire maintenant ? » : une seule suggestion, avec la raison
+ * (choix dans lib/prochain.ts). Sur l'accueil et en fin de série.
+ */
+function blocProchain(): HTMLElement | null {
+  const p = prochainExercice(stockage.profil.historique, stockage.suivi);
+  if (!p) return null;
+  const classe = p.type === 'revision' ? 'bouton principal' : `bouton palier ${p.niveau}`;
+  return el(
+    'section',
+    { class: `prochain ${p.type}`, 'aria-labelledby': 'titre-prochain' },
+    el('h2', { id: 'titre-prochain' }, 'Que faire maintenant ?'),
+    el('p', {}, p.raison),
+    lienSerie(p.href, classe, p.libelle),
   );
 }
 
@@ -639,6 +659,8 @@ function finSerie(t: Theme, niveau: Niveau, cible: string | undefined, points: S
     premierLien ??= plusLoin.querySelector('a');
     blocs.push(plusLoin);
   }
+  const prochain = blocProchain();
+  if (prochain) blocs.push(prochain);
   const actions: HTMLElement[] = [rejouer];
   // (tout juste : « Série complète » est déjà proposée dans « Pour aller plus loin »)
   if (cible && erreurs.length) actions.push(el('a', { class: 'bouton', href: `#${t.id}/${niveau}` }, 'Série complète'));
@@ -652,7 +674,8 @@ function finSerie(t: Theme, niveau: Niveau, cible: string | undefined, points: S
 function finRevision(items: readonly ItemSerie[], points: ScoreSerie, zone: HTMLElement) {
   const { score, erreurs, aides, pieges, detail, resultats } = points;
   const niveaux = resultats.filter((r) => !r.juste).map((r) => r.niveau);
-  stockage.enregistrerSerie({ theme: ADRESSE_REVISION, niveau: 'revision', score, total: items.length, erreurs, aides, pieges, niveaux, revision: true }, resultats);
+  const travaillees = [...new Set(items.map((i) => i.q.notion).filter((n): n is string => !!n))];
+  stockage.enregistrerSerie({ theme: ADRESSE_REVISION, niveau: 'revision', score, total: items.length, erreurs, aides, pieges, niveaux, notions: travaillees, revision: true }, resultats);
   const changements = stockage.derniersChangements;
   const blocs: Node[] = blocsScore(points, items.length);
 
@@ -688,6 +711,9 @@ function finRevision(items: readonly ItemSerie[], points: ScoreSerie, zone: HTML
   const palierDe = (notion: string) => items.find((i) => i.q.notion === notion)?.niveau ?? 'vert';
   const aRevoir = bilanSerie(detail);
   if (aRevoir.length) blocs.push(blocBilan(aRevoir, palierDe));
+  // Plus rien à revoir aujourd'hui : la suite (sinon « Continuer la révision » suffit).
+  const encorePrevu = encore.length ? null : blocProchain();
+  if (encorePrevu) blocs.push(encorePrevu);
 
   const actions: HTMLElement[] = [];
   if (encore.length) actions.push(lienSerie(`#${ADRESSE_REVISION}`, 'bouton principal', 'Continuer la révision'));

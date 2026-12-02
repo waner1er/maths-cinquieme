@@ -536,6 +536,65 @@ revoir aujourd'hui » ; liste à venir ; série Équations avec une erreur → n
 erreurs » ; aucun débordement horizontal, aucune espace ordinaire devant ? ! : ;,
 aucune erreur JS. Fichier final : 180 Ko.
 
+## Phase 1, quatrième lot (2 décembre 2026) : « Que faire maintenant ? »
+
+**La suggestion.** Une seule suggestion principale, avec une phrase qui dit pourquoi,
+choisie par `prochainExercice()` (`src/lib/prochain.ts`, module pur : historique,
+liste « Mes erreurs » et date passés en paramètre). Par ordre de priorité :
+
+1. **Révision** : des notions de « Mes erreurs » sont dues aujourd'hui → `#mes-erreurs`
+   (« 2 notions de ta liste « Mes erreurs » sont à revoir aujourd'hui : c'est le bon
+   moment pour les retravailler, avant de les oublier. »).
+2. **Un thème à reprendre**, au palier adapté :
+   - *oublié* : aucune activité depuis 7 jours ou plus (le plus ancien d'abord), au
+     dernier palier joué (« Tu n'as pas travaillé « Réduire » depuis 10 jours : une
+     série au palier Moyen pour ne pas oublier. ») ;
+   - *peu travaillé* : moins de 2 séries complètes (la montée de palier en demande
+     deux), au dernier palier joué ;
+   - *jamais joué* en série complète, dans l'ordre du programme : palier Facile si
+     une série Facile ou plus difficile a déjà été réussie (8/10) ailleurs, sinon
+     Découverte (« Pour commencer, essaie « Priorités opératoires » : le palier
+     Découverte montre un exemple résolu avant chaque question. »).
+3. **Erreurs fréquentes** : le thème qui a le plus d'erreurs (au moins 2) ces 30
+   derniers jours sur des notions encore dans « Mes erreurs », au dernier palier joué.
+
+Un thème travaillé aujourd'hui n'est jamais proposé en 2 ni en 3 (en fin de série,
+la suggestion de palier s'en charge). S'il n'y a rien à proposer, rien n'est affiché.
+Avec 19 thèmes, la règle 3 ne sert qu'une fois tous les thèmes travaillés au moins
+deux fois et récemment : c'est l'ordre demandé.
+
+**Ce qui compte (choix).** « Thème travaillé » (nombre de séries, dernier palier) :
+séries complètes seulement, comme pour les records. « Activité récente » : toutes les
+séries ; une série ciblée compte pour son thème, une série de révision pour le thème
+de chacune de ses notions. La montée de palier (deux séries à 8/10) et la descente
+(sous 5/10) de `progression.ts` sont inchangées.
+
+**Affichage.** Encadré « Que faire maintenant ? » avec la phrase et un bouton (couleur
+du palier proposé) : sur l'accueil, au-dessus de la carte « Mes erreurs » ; en fin de
+série complète ou ciblée, après le bilan, sans remplacer le bilan ni la suggestion de
+palier ; en fin de révision, seulement s'il ne reste rien à revoir aujourd'hui
+(sinon « Continuer la révision » suffit).
+
+**Stockage.** Champ facultatif `notions` dans les séries de révision (notions
+travaillées, réussies comprises) pour savoir quels thèmes elles ont touchés ; les
+anciennes révisions se rabattent sur leurs `erreurs`. Rien d'autre ne change.
+
+Tests : 710 (16 de plus), avec dates et historiques simulés : révision prioritaire
+(notions dues seulement, notions inconnues ignorées), profil vide, thème oublié (seuil
+de 7 jours, le plus ancien d'abord, dernier palier joué), peu travaillé, jamais joué
+(Découverte ou Facile), ordre des règles, séries ciblées et de révision exclues du
+« thème travaillé » mais comptées comme activité (y compris une ancienne révision sans
+`notions`), thème joué aujourd'hui exclu, erreurs fréquentes (fenêtre de 30 jours,
+notions de la liste seulement, seuil), champ `notions` relu, records inchangés.
+
+Vérifié dans Chrome headless à 390 px (`file://`) : profil vide (Priorités ·
+Découverte), révision due (liste reconstruite, bouton « Réviser mes erreurs » au-dessus
+de la carte), Réduire oublié depuis 10 jours (Réduire · Moyen), fin d'une série
+Priorités Facile ratée (bilan, note « Mes erreurs » puis la suggestion), fin de
+révision sans notion encore due (suggestion affichée, `notions` enregistré) ; aucun
+débordement horizontal, aucune espace ordinaire devant ? ! : ;, aucune erreur JS.
+Fichier final : 184 Ko.
+
 ## Écarts assumés par rapport à la demande initiale
 
 - **Une page au lieu de plusieurs** : nécessaire pour avoir un fichier unique, sans

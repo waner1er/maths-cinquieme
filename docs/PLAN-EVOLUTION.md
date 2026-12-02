@@ -22,9 +22,9 @@ docs/HISTORIQUE.md.
     point » (second lot)
   - [x] **Mes erreurs** (répétition espacée : 1, 3, 7 jours ; carte d'accueil,
     `#mes-erreurs`)
-  - [ ] Suggestion du prochain exercice (la montée après deux séries à 8/10 est déjà
-    faite ; reste : revenir sur un thème peu travaillé) ← *prochaine étape*
-  - [ ] Tableau de bord
+  - [x] Suggestion du prochain exercice (« Que faire maintenant ? » : révision due,
+    thème oublié ou peu travaillé, erreurs fréquentes ; accueil et fin de série)
+  - [ ] Tableau de bord ← *prochaine étape*
   - [ ] Profils (prénoms)
   - [ ] Export / import, PWA
 - [ ] **Phase 4** : automatismes, chronomètre activable, défi du jour
@@ -122,7 +122,8 @@ But : préparer l'extension sans changer ce que voit l'élève.
   de notions par profil, reproposées après 1, 3 puis 7 jours, série de révision
   `#mes-erreurs` d'au plus 10 questions.)*
 - **Suggestion du prochain exercice** : passer à l'orange après deux séries à 8/10 en
-  vert, revenir sur un thème peu travaillé.
+  vert, revenir sur un thème peu travaillé. *(Fait le 2 décembre 2026 : encadré « Que
+  faire maintenant ? » sur l'accueil et en fin de série, `src/lib/prochain.ts`.)*
 - **Tableau de bord** : progression par thème et par niveau, historique des séries,
   notions maîtrisées (vert), en cours (orange), à revoir (rouge).
 - **Profils** : choix d'un prénom à l'ouverture, sans mot de passe (frères et sœurs sur
@@ -306,9 +307,14 @@ Ordre retenu après les décisions :
      jour, puis 3, puis 7 si elles sont réussies, remises au lendemain si elles sont
      ratées ; carte d'accueil et série de révision `#mes-erreurs` (au plus 10
      questions régénérées, au palier de l'erreur, hors records).
-   - **Lot suivant** : suggestion du prochain exercice (revenir sur un thème peu
-     travaillé ou dont les notions reviennent souvent dans « Mes erreurs »).
-   - Ensuite : tableau de bord, profils, export / import, PWA.
+   - **Quatrième lot, fait le 2 décembre 2026** : suggestion du prochain exercice.
+     Une seule suggestion avec sa raison : révision si des notions sont dues, sinon
+     un thème oublié (7 jours), peu travaillé (moins de 2 séries complètes) ou jamais
+     joué, au palier adapté, sinon un thème dont les notions reviennent souvent dans
+     « Mes erreurs ». Séries ciblées et de révision : activité récente, pas « thème
+     travaillé ». Champ facultatif `notions` dans les séries de révision.
+   - **Lot suivant** : tableau de bord.
+   - Ensuite : profils, export / import, PWA.
 6. Phase 4 (automatismes, chronomètre activable) → Phase 3 → Phase 5 → Phase 6.
 
 Chaque étape peut être publiée seule : le site reste utilisable entre deux étapes.
