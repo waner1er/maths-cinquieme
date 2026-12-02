@@ -90,13 +90,17 @@ export interface Generateur {
   generate(niveau: Niveau): Question;
 }
 
+/** Chapitres du domaine « Nombres et calculs ». */
 export const CHAPITRES = ['Opérations', 'Nombres relatifs', 'Fractions', 'Puissances', 'Calcul littéral'] as const;
+/** Chapitres du domaine « Données, probabilités, proportionnalité » (phase 3). */
+export const CHAPITRES_DONNEES = ['Proportionnalité', 'Statistiques', 'Probabilités', 'Fonctions'] as const;
 /** Chapitres du programme, plus « Automatismes » (mode à part, hors de la grille des chapitres). */
-export type Chapitre = (typeof CHAPITRES)[number] | 'Automatismes';
+export type Chapitre = (typeof CHAPITRES)[number] | (typeof CHAPITRES_DONNEES)[number] | 'Automatismes';
 
-/** Domaines du programme et leurs chapitres (les autres domaines viendront avec leurs thèmes). */
+/** Domaines du programme et leurs chapitres (la géométrie et la pensée informatique viendront avec leurs thèmes). */
 export const DOMAINES: { nom: string; chapitres: readonly Chapitre[] }[] = [
   { nom: 'Nombres et calculs', chapitres: CHAPITRES },
+  { nom: 'Données, probabilités, proportionnalité', chapitres: CHAPITRES_DONNEES },
 ];
 
 export interface Theme {

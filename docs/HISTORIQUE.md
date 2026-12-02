@@ -1,6 +1,6 @@
 # Historique du projet : ce qui a été fait
 
-État au 2 décembre 2026 (lot 2, phase 0, cinq paliers, fractions et « démontrer / réfuter », fiches méthode et indices, bilan de cours ; depuis le 2 décembre, aucune progression enregistrée, voir « Plus aucune progression enregistrée » ; phase 4, automatismes et défi du jour). Site en ligne : <https://waner1er.github.io/maths-cinquieme/>
+État au 2 décembre 2026 (lot 2, phase 0, cinq paliers, fractions et « démontrer / réfuter », fiches méthode et indices, bilan de cours ; depuis le 2 décembre, aucune progression enregistrée, voir « Plus aucune progression enregistrée » ; phase 4, automatismes et défi du jour ; phase 3, données, proportionnalité, probabilités et fonctions). Site en ligne : <https://waner1er.github.io/maths-cinquieme/>
 Dépôt : <https://github.com/waner1er/maths-cinquieme>
 
 ## Objectif de départ
@@ -38,11 +38,12 @@ src/
     paliers.ts               cinq paliers à partir des niveaux d'un thème (Découverte, Défi)
     progression.ts           suggestion de palier d'après la série qui vient d'être jouée
     fractions.ts             outils des fractions : vérification exacte d'une réponse, simplification
-    themes.ts                registre des 19 thèmes et des 7 automatismes (avec leurs notions) ; Défi avec les thèmes voisins
+    themes.ts                registre des 29 thèmes et des 8 automatismes (avec leurs notions) ; Défi avec les thèmes voisins
+    figures.ts               figures SVG (barres, disque, urne, roue, courbe) et tableaux, avec leur description
     automatismes.ts          série mélangée des automatismes, défi du jour (graine = date)
     chrono.ts                chronomètre des automatismes (réglage de la visite, désactivé par défaut)
     score.ts                 points d'une série : 1 point, ou un demi-point après un indice
-    cours/                   fiches méthode, une par notion (66), rangées par chapitre
+    cours/                   fiches méthode, une par notion, rangées par chapitre (donnees.ts : phase 3)
     generators/              un fichier par thème (auto-*.ts : automatismes)
 tests/
   parser.test.ts             parseur et formes
@@ -52,6 +53,7 @@ tests/
   pieges-bilan.test.ts     pièges, série ciblée, bilan de fin de série
   progression.test.ts      suggestion de palier
   automatismes.test.ts     automatismes, série mélangée, défi du jour, chronomètre, aucun stockage
+  donnees.test.ts          phase 3 : registre, calcul exact, réponses recalculées, figures
 scripts/inline.mjs           post-build : JS intégré dans le HTML
 .github/workflows/deploy.yml tests + build + publication GitHub Pages
 ```
@@ -880,6 +882,75 @@ chronomètre, défi du jour (identique en le rouvrant, sans indice), droites gra
 désactivé après rechargement, aucun débordement, aucune erreur JS. Fichier final :
 203 Ko.
 
+## Phase 3 (2 décembre 2026) : données, proportionnalité, probabilités, fonctions
+
+**Ce que voit l'élève.** L'accueil est rangé par domaine : « Nombres et calculs »
+(inchangé, thèmes 1 à 19) puis « Données, probabilités, proportionnalité », avec
+quatre chapitres et dix thèmes (20 à 29). Chaque thème a ses cinq paliers, l'écran
+de choix avec exemples, les fiches, indices, pièges, le bilan et les séries ciblées.
+Un huitième automatisme, « Échelle de probabilités », rejoint le mode Automatismes
+(série mélangée et défi du jour compris).
+
+| Chapitre | Thème | Identifiant | Notions | Exemples |
+|---|---|---|---|---|
+| Proportionnalité | Tableaux de proportionnalité | `proportionnalite` | `proportionnalite-reconnaitre`, `proportionnalite-coefficient`, `proportionnalite-completer` | tableau proportionnel ou non (Oui / Non), situations, graphique (points alignés avec l'origine ?), coefficient, case « ? », 3 cahiers coûtent 4,50 € |
+| | Pourcentages | `pourcentages` | `pourcentage-appliquer`, `pourcentage-evolution`, `pourcentage-calculer` | 15 % de 240, prix après une hausse ou une baisse, 12 filles sur 25 → 48 % |
+| | Partage selon un ratio | `ratio` | `ratio-partager`, `ratio-completer` | 35 billes selon 2 : 3, ratio à trois nombres, ratio filles : garçons |
+| Statistiques | Effectifs et fréquences | `effectifs` | `effectif`, `frequence` | compter dans une liste, effectif total, effectif manquant, « strictement plus de », fréquence |
+| | Moyenne | `moyenne` | `moyenne`, `moyenne-ponderee` | moyenne d'une liste, d'un tableau d'effectifs, note manquante |
+| | Lire un diagramme | `diagrammes` | `diagramme-barres`, `diagramme-circulaire` | barres (grille de 1, 2 ou 5), disque partagé en parts égales : fraction, effectif, pourcentage, angle |
+| Probabilités | Vocabulaire des probabilités | `probabilites-vocabulaire` | `experience-aleatoire`, `issues-evenement` | expérience aléatoire ?, nombre d'issues, issues favorables, certain / impossible |
+| | Calculer une probabilité | `probabilites` | `probabilite-de`, `probabilite-urne`, `probabilite-roue` | dés de 6 à 20 faces, urne et roue en SVG, événement contraire, « rouge ou verte » |
+| Fonctions | Formules et tableaux de valeurs | `tableaux-valeurs` | `fonction-calculer`, `fonction-formule` | P = 3n + 5 pour n = 7, compléter un tableau (dans les deux sens), retrouver la formule |
+| | Lire une courbe | `courbes` | `courbe-image`, `courbe-antecedent` | « en fonction de », valeur à un instant, instant où une valeur est atteinte, maximum |
+| Automatismes | Échelle de probabilités | `auto-probabilites` | `echelle-probabilites`, `echelle-lire` | impossible … certain, lire une probabilité sur une échelle graduée de 0 à 1 |
+
+**Comment c'est fait.**
+
+- **Registre** : `CHAPITRES_DONNEES` et un second domaine dans `DOMAINES`
+  (`types.ts`) ; les dix thèmes sont ajoutés à la fin de `THEMES` (identifiants
+  existants inchangés) ; l'accueil parcourt `DOMAINES` (titre de domaine, puis
+  chapitres).
+- **Figures** (`src/lib/figures.ts`) : diagramme en barres, diagramme circulaire
+  (disque partagé en parts égales par des traits fins, légende), urne (boules
+  marquées de l'initiale de leur couleur : R, B, V, J, lisible sans les couleurs),
+  roue, courbe sur grille, et tableaux HTML (placés dans le champ `figure`). Chaque
+  SVG a `role="img"` et une description qui donne les mêmes informations que le
+  dessin (hauteur des barres, angle des secteurs en degrés, nombre de boules,
+  points de la courbe). L'échelle des probabilités réutilise la droite graduée
+  des automatismes. Couleurs par classes CSS, en clair et en sombre.
+- **Calcul exact** : `verifExacte()` (`fractions.ts`) pour toute probabilité ou
+  fréquence : 3/6, 1/2, 0,5 et 50 % sont acceptés ; 0,33 est refusé pour 1/3 ; un
+  pourcentage tapé sans le signe % est signalé (« presque »). Réponse attendue
+  affichée en fraction irréductible.
+- **Clavier** : barre de fraction et touche % en Statistiques, Probabilités et pour
+  l'échelle ; touche % en Pourcentages.
+- **24 notions** avec leur fiche (`src/lib/cours/donnees.ts`) et **15 pièges**
+  nouveaux (77 au catalogue) : `augmente-ensemble`, `proportion-additive`,
+  `coefficient-inverse`, `variation-seule`, `pourcentage-ajoute`, `ratio-inverse`,
+  `effectif-au-lieu-frequence`, `moyenne-somme`, `moyenne-non-ponderee`,
+  `favorables-au-lieu-proba`, `proba-defavorables`, `bornes-incluses`,
+  `probable-certain`, `une-seule-colonne`, `image-antecedent` (plus des pièges
+  existants réutilisés : `pas-unite`, `fraction-inversee`, `une-seule-part`,
+  `pourcentage-diviseur`, `juxtaposition`, `ordre-etapes`, `carre-double`,
+  `constante-oubliee`).
+
+Tests : 1196 (19 nouveaux dans `tests/donnees.test.ts`, et les tests génériques
+étendus aux 11 nouveaux générateurs : 400 tirages par palier, séries, aperçus,
+Découverte, Défi, notions et fiches, pièges, typographie). Les réponses sont
+recalculées autrement : produits en croix sur les cases du tableau, pourcentages et
+ratios relus dans l'énoncé, effectifs recomptés, moyennes recalculées, diagrammes,
+urnes, roues, courbes et échelles relus dans la description des figures, issues
+d'un dé énumérées. Les tests des automatismes comptent désormais 8 automatismes
+(ils en attendaient 7). Une boucle sans fin (moyenne entière impossible pour
+certaines paires de notes en Découverte) a été trouvée et corrigée. Vérifié dans
+Chrome headless à 390 px et 1280 px, clair et sombre : accueil par domaine,
+diagrammes en barres et circulaire, roue, urne, courbe, tableau, échelle,
+corrections ; un conflit de classe CSS (`.barre` de la barre de progression, qui
+écrasait la hauteur des barres du diagramme) a été corrigé. Aucun débordement,
+aucune écriture dans le stockage, aucune erreur JS. Fichier final : 275 Ko (limite
+fixée : ~300 Ko).
+
 ## Écarts assumés par rapport à la demande initiale
 
 - **Une page au lieu de plusieurs** : nécessaire pour avoir un fichier unique, sans
@@ -892,7 +963,7 @@ désactivé après rechargement, aucun débordement, aucune erreur JS. Fichier f
 - Aucune progression n'est gardée : ni score, ni historique, ni liste d'erreurs. La
   suggestion de palier ne connaît que la dernière série jouée.
 - Les exercices existants comparent les réponses en décimaux avec une tolérance ; le
-  calcul exact (phase 0) est réservé aux fractions.
+  calcul exact (phase 0) est réservé aux fractions, probabilités et fréquences.
 - Un piège n'est reconnu que si la réponse fausse est exactement celle prévue : une
   erreur de calcul en plus du piège (ou une erreur non répertoriée) donne la
   correction normale, sans message de piège.
@@ -910,3 +981,8 @@ désactivé après rechargement, aucun débordement, aucune erreur JS. Fichier f
 - Fractions : nombres positifs seulement (les fractions négatives ne sont pas au
   programme de 5e). Les énoncés « Démontrer » utilisent une seule lettre n pour les
   réponses à saisir ; les preuves à deux lettres (2a + 2b) sont proposées en choix.
+- Phase 3 : pas de construction de diagramme (lecture seulement), pas d'histogramme
+  ni de répétition d'expériences (fréquence qui se stabilise) ; les courbes ne
+  passent que par des points entiers de la grille.
+- Le fichier unique fait 275 Ko : la phase 5 (géométrie) devra rester sobre ou
+  découper la page par domaine.

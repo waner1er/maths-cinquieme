@@ -14,8 +14,8 @@ const texte = (html: string) => html.replace(/<[^>]+>/g, ' ');
 const valeur = (s: string) => versPoly(analyser(s.replace(/−/g, '-'), { variable: null }))[0];
 
 describe('registre des automatismes', () => {
-  it('sept automatismes, identifiants « auto- », hors de la grille des chapitres', () => {
-    expect(AUTOMATISMES.map((t) => t.id)).toEqual(['auto-tables', 'auto-carres', 'auto-decimaux', 'auto-fractions', 'auto-pourcentages', 'auto-divisibilite', 'auto-droites']);
+  it('huit automatismes, identifiants « auto- », hors de la grille des chapitres', () => {
+    expect(AUTOMATISMES.map((t) => t.id)).toEqual(['auto-tables', 'auto-carres', 'auto-decimaux', 'auto-fractions', 'auto-pourcentages', 'auto-divisibilite', 'auto-droites', 'auto-probabilites']);
     for (const t of AUTOMATISMES) {
       expect(t.chapitre).toBe('Automatismes');
       expect(THEMES).not.toContain(t);
@@ -27,7 +27,7 @@ describe('registre des automatismes', () => {
   });
 
   it('les identifiants des thèmes existants ne changent pas', () => {
-    expect(THEMES.map((t) => t.id)).toEqual(['priorites', 'arithmetique', 'relatifs', 'fractions-egales', 'fractions-comparer', 'fractions-addition', 'fractions-quantite', 'carres', 'formules', 'programmes', 'substitution', 'somme-produit', 'vrai-faux', 'demontrer', 'developper', 'reduire', 'equations', 'problemes', 'motifs']);
+    expect(THEMES.map((t) => t.id)).toEqual(['priorites', 'arithmetique', 'relatifs', 'fractions-egales', 'fractions-comparer', 'fractions-addition', 'fractions-quantite', 'carres', 'formules', 'programmes', 'substitution', 'somme-produit', 'vrai-faux', 'demontrer', 'developper', 'reduire', 'equations', 'problemes', 'motifs', 'proportionnalite', 'pourcentages', 'ratio', 'effectifs', 'moyenne', 'diagrammes', 'probabilites-vocabulaire', 'probabilites', 'tableaux-valeurs', 'courbes']);
     expect(ORDRE_NIVEAUX).toEqual(['decouverte', 'vert', 'orange', 'rouge', 'defi']);
   });
 
@@ -124,13 +124,13 @@ describe('justesse des réponses, recalculées autrement', () => {
 
 describe('série mélangée', () => {
   for (const niveau of ORDRE_NIVEAUX) {
-    it(`${niveau} : 10 questions distinctes, les 7 automatismes, de la plus simple à la plus difficile`, () => {
+    it(`${niveau} : 10 questions distinctes, tous les automatismes, de la plus simple à la plus difficile`, () => {
       for (let i = 0; i < 40; i++) {
         const serie = creerSerieAutomatismes(niveau);
         expect(serie).toHaveLength(10);
         expect(new Set(serie.map((x) => cle(x.q))).size).toBe(10);
         const familles = serie.map((x) => x.famille.id);
-        expect(new Set(familles).size).toBe(7);
+        expect(new Set(familles).size).toBe(AUTOMATISMES.length);
         for (const f of new Set(familles)) expect(familles.filter((x) => x === f).length).toBeLessThanOrEqual(2);
         for (const x of serie) {
           expect(x.q.origine).toBe(x.famille.id);
@@ -167,12 +167,12 @@ describe('défi du jour', () => {
     }
   });
 
-  it('3 faciles, 4 moyennes, 3 difficiles, dans cet ordre, sur les 7 automatismes', () => {
+  it('3 faciles, 4 moyennes, 3 difficiles, dans cet ordre, sur tous les automatismes', () => {
     for (let j = 0; j < 30; j++) {
       const serie = defiDuJour(dateDuJour(new Date(2027, 0, 1 + j)));
       expect(serie.map((x) => x.niveau)).toEqual([...PALIERS_DU_JOUR]);
       expect(serie.map((x) => x.q.rang)).toEqual([1, 1, 1, 2, 2, 2, 2, 3, 3, 3]);
-      expect(new Set(serie.map((x) => x.famille.id)).size).toBe(7);
+      expect(new Set(serie.map((x) => x.famille.id)).size).toBe(AUTOMATISMES.length);
       expect(new Set(serie.map((x) => cle(x.q))).size).toBe(10);
       for (const x of serie) expect(x.q.verifier(x.q.reponseAttendue).statut).toBe('juste');
     }

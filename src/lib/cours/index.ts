@@ -12,10 +12,11 @@ import { FICHES_FRACTIONS } from './fractions';
 import { FICHES_PUISSANCES } from './puissances';
 import { FICHES_LITTERAL } from './litteral';
 import { FICHES_AUTOMATISMES } from './automatismes';
+import { FICHES_DONNEES } from './donnees';
 
 export type { Fiche } from './fiche';
 
-export const FICHES: Fiche[] = [...FICHES_OPERATIONS, ...FICHES_RELATIFS, ...FICHES_FRACTIONS, ...FICHES_PUISSANCES, ...FICHES_LITTERAL, ...FICHES_AUTOMATISMES];
+export const FICHES: Fiche[] = [...FICHES_OPERATIONS, ...FICHES_RELATIFS, ...FICHES_FRACTIONS, ...FICHES_PUISSANCES, ...FICHES_LITTERAL, ...FICHES_AUTOMATISMES, ...FICHES_DONNEES];
 
 const PAR_ID = new Map(FICHES.map((f) => [f.id, f]));
 

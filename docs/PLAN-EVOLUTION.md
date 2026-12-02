@@ -26,8 +26,9 @@ docs/HISTORIQUE.md.
   - [–] Export / import, PWA : **abandonnés** (plus rien à sauvegarder).
 - [x] **Phase 4** : automatismes (7, avec leurs cinq paliers), série mélangée,
   chronomètre activable, défi du jour (fait le 2 décembre 2026).
-- [ ] **Phase 3** : proportionnalité, statistiques, probabilités, fonctions ← *prochaine étape*
-- [ ] **Phase 5** : géométrie interactive
+- [x] **Phase 3** : proportionnalité, statistiques, probabilités, fonctions, échelle de
+  probabilités (fait le 2 décembre 2026).
+- [ ] **Phase 5** : géométrie interactive ← *prochaine étape*
 - [ ] **Phase 6** : pensée informatique
 
 ## 1. Le point de départ
@@ -202,6 +203,15 @@ Par ordre de facilité de correction :
 - **Fonctions** : tableaux de valeurs, lecture de courbes générées. Les motifs
   évolutifs actuels y préparent déjà.
 
+*Fait le 2 décembre 2026* (détails dans HISTORIQUE.md, « Phase 3 ») : domaine
+« Données, probabilités, proportionnalité » sur l'accueil, 4 chapitres, 10 thèmes
+(`proportionnalite`, `pourcentages`, `ratio`, `effectifs`, `moyenne`, `diagrammes`,
+`probabilites-vocabulaire`, `probabilites`, `tableaux-valeurs`, `courbes`) et
+l'automatisme `auto-probabilites` ; 24 notions et fiches, 15 pièges ; figures SVG
+décrites pour les lecteurs d'écran (`src/lib/figures.ts`) ; probabilités et
+fréquences en calcul exact. Restent pour plus tard : construction de diagrammes,
+histogramme, répétition d'expériences.
+
 ### Phase 4 : automatismes
 
 Le programme recommande des exercices courts et répétés. Un **mode « Automatismes »** :
@@ -239,7 +249,7 @@ ou par choix.
 
 ## 5. Points techniques à surveiller
 
-- **Taille du fichier unique** : 203 Ko au 2 décembre 2026 après la phase 4 (44 Ko au départ). Tant qu'il reste sous ~300 Ko, on
+- **Taille du fichier unique** : 275 Ko au 2 décembre 2026 après la phase 3 (203 Ko après la phase 4, 44 Ko au départ). Tant qu'il reste sous ~300 Ko, on
   garde un seul fichier. Au-delà, on découpera par domaine, avec des chemins relatifs.
 - **Contenu juste** : chaque nouvelle notion arrive avec sa batterie de tests et une
   relecture d'un échantillon de corrections, comme pour les thèmes actuels.
@@ -345,7 +355,9 @@ Ordre retenu après les décisions :
      pièges, bilan de cours, séries ciblées, suggestion de palier sur la série jouée.
 6. **Phase 4** (automatismes, chronomètre activable, défi du jour) : **fait le 2
    décembre 2026**.
-7. Phase 3 → Phase 5 → Phase 6. Les automatismes « échelle de probabilités » et
-   « symétries sur quadrillage » viendront avec les phases 3 et 5.
+7. **Phase 3** (données, proportionnalité, probabilités, fonctions, automatisme
+   « échelle de probabilités ») : **fait le 2 décembre 2026**.
+8. Phase 5 → Phase 6. L'automatisme « symétries sur quadrillage » viendra avec la
+   phase 5. Attention à la taille du fichier (275 Ko pour ~300 Ko de limite).
 
 Chaque étape peut être publiée seule : le site reste utilisable entre deux étapes.

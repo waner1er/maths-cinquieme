@@ -27,6 +27,17 @@ import { autoFractions } from './generators/auto-fractions';
 import { autoPourcentages } from './generators/auto-pourcentages';
 import { autoDivisibilite } from './generators/auto-divisibilite';
 import { autoDroites } from './generators/auto-droites';
+import { proportionnalite } from './generators/proportionnalite';
+import { pourcentages } from './generators/pourcentages';
+import { ratio } from './generators/ratio';
+import { effectifs } from './generators/effectifs';
+import { moyenne } from './generators/moyenne';
+import { diagrammes } from './generators/diagrammes';
+import { probabilitesVocabulaire } from './generators/probabilites-vocabulaire';
+import { probabilites } from './generators/probabilites';
+import { tableauxValeurs } from './generators/tableaux-valeurs';
+import { courbes } from './generators/courbes';
+import { autoProbabilites } from './generators/auto-probabilites';
 
 // Les identifiants servent dans les adresses (#reduire/rouge) et les records :
 // ne jamais les renommer.
@@ -50,6 +61,17 @@ export const THEMES: Theme[] = [
   { id: 'equations', chapitre: 'Calcul littéral', attendus: ['Résoudre des équations ax = c ou x + b = c par opérations inverses'], titre: 'Équations', resume: 'Résoudre ax = c et x + b = c', notions: ['equation-addition', 'equation-produit'], generateur: equations },
   { id: 'problemes', chapitre: 'Calcul littéral', attendus: ['Donner à la lettre le statut d’inconnue et modéliser un problème par une équation ax = c ou x + b = c'], titre: 'Problèmes et équations', resume: 'Mettre un problème en équation et le résoudre', notions: ['probleme-resoudre', 'mise-en-equation'], generateur: problemes },
   { id: 'motifs', chapitre: 'Calcul littéral', attendus: ['Produire une formule en fonction de n', 'Notion de « en fonction de » (première approche des fonctions)'], titre: 'Motifs évolutifs', resume: 'Compter les carrés et trouver la formule', notions: ['motif-etape', 'motif-formule'], generateur: motifs },
+  // Domaine « Données, probabilités, proportionnalité » (phase 3)
+  { id: 'proportionnalite', chapitre: 'Proportionnalité', attendus: ['Reconnaître une situation de proportionnalité (tableau, situation, graphique)', 'Calculer et utiliser un coefficient de proportionnalité', 'Compléter un tableau de proportionnalité'], titre: 'Tableaux de proportionnalité', resume: 'Reconnaître, coefficient, compléter', notions: ['proportionnalite-reconnaitre', 'proportionnalite-coefficient', 'proportionnalite-completer'], generateur: proportionnalite },
+  { id: 'pourcentages', chapitre: 'Proportionnalité', attendus: ['Appliquer un pourcentage', 'Calculer un pourcentage'], titre: 'Pourcentages', resume: 'Appliquer un taux, hausse et baisse', notions: ['pourcentage-appliquer', 'pourcentage-evolution', 'pourcentage-calculer'], generateur: pourcentages },
+  { id: 'ratio', chapitre: 'Proportionnalité', attendus: ['Partager une quantité selon un ratio donné'], titre: 'Partage selon un ratio', resume: 'Partager 35 billes selon le ratio 2 : 3', notions: ['ratio-partager', 'ratio-completer'], generateur: ratio },
+  { id: 'effectifs', chapitre: 'Statistiques', attendus: ['Effectifs et effectif total', 'Calculer des fréquences'], titre: 'Effectifs et fréquences', resume: 'Compter, effectif total, fréquence', notions: ['effectif', 'frequence'], generateur: effectifs },
+  { id: 'moyenne', chapitre: 'Statistiques', attendus: ['Calculer et interpréter une moyenne simple'], titre: 'Moyenne', resume: 'Moyenne d’une liste ou d’un tableau', notions: ['moyenne', 'moyenne-ponderee'], generateur: moyenne },
+  { id: 'diagrammes', chapitre: 'Statistiques', attendus: ['Lire un diagramme en barres', 'Lire un diagramme circulaire'], titre: 'Lire un diagramme', resume: 'Diagrammes en barres et circulaires', notions: ['diagramme-barres', 'diagramme-circulaire'], generateur: diagrammes },
+  { id: 'probabilites-vocabulaire', chapitre: 'Probabilités', attendus: ['Vocabulaire : expérience aléatoire, issue, événement', 'Événement certain, impossible'], titre: 'Vocabulaire des probabilités', resume: 'Expérience aléatoire, issues, événements', notions: ['experience-aleatoire', 'issues-evenement'], generateur: probabilitesVocabulaire },
+  { id: 'probabilites', chapitre: 'Probabilités', attendus: ['Calculer une probabilité dans une situation d’équiprobabilité (dés, urnes, roues)'], titre: 'Calculer une probabilité', resume: 'Dés, urnes et roues', notions: ['probabilite-de', 'probabilite-urne', 'probabilite-roue'], generateur: probabilites },
+  { id: 'tableaux-valeurs', chapitre: 'Fonctions', attendus: ['Notion de « en fonction de »', 'Formules simples', 'Tableaux de valeurs'], titre: 'Formules et tableaux de valeurs', resume: 'P = 3n + 5 : calculer, compléter, retrouver', notions: ['fonction-calculer', 'fonction-formule'], generateur: tableauxValeurs },
+  { id: 'courbes', chapitre: 'Fonctions', attendus: ['Lire une courbe', 'Notion de « en fonction de »'], titre: 'Lire une courbe', resume: 'Lire une valeur, un instant, un maximum', notions: ['courbe-image', 'courbe-antecedent'], generateur: courbes },
 ];
 
 /**
@@ -66,6 +88,7 @@ export const AUTOMATISMES: Theme[] = [
   { id: 'auto-pourcentages', chapitre: 'Automatismes', attendus: ['Pourcentages simples : 1 %, 10 %, 50 %'], titre: 'Pourcentages', resume: '50 %, 10 %, 1 %, puis 20 %, 25 %…', notions: ['pourcentage-simple', 'pourcentage-compose'], generateur: autoPourcentages },
   { id: 'auto-divisibilite', chapitre: 'Automatismes', attendus: ['Divisibilité par 2, 3, 5, 9 et 10'], titre: 'Divisibilité', resume: 'Par 2, 5, 10, puis par 3 et 9', notions: ['criteres-divisibilite', 'chiffre-manquant'], generateur: autoDivisibilite },
   { id: 'auto-droites', chapitre: 'Automatismes', attendus: ['Lecture de droites graduées'], titre: 'Droites graduées', resume: 'Lire l’abscisse d’un point', notions: ['droite-graduee-lire', 'droite-graduee-fraction'], generateur: autoDroites },
+  { id: 'auto-probabilites', chapitre: 'Automatismes', attendus: ['Échelle de probabilités'], titre: 'Échelle de probabilités', resume: 'Impossible, peu probable… certain', notions: ['echelle-probabilites', 'echelle-lire'], generateur: autoProbabilites },
 ];
 
 /** Thèmes du programme et automatismes, pour les recherches par identifiant ou par notion. */

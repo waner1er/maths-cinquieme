@@ -81,6 +81,22 @@ export const PIEGES: Record<string, string> = {
   'fraction-virgule': 'Fraction lue comme un nombre à virgule',
   'pourcentage-diviseur': 'Mauvais diviseur pour un pourcentage',
   'pas-unite': 'Une graduation comptée pour une unité',
+  // Données, probabilités, proportionnalité, fonctions (phase 3)
+  'augmente-ensemble': '« Les deux grandeurs augmentent » pris pour de la proportionnalité',
+  'proportion-additive': 'Écart ajouté au lieu de multiplier',
+  'coefficient-inverse': 'Coefficient pris à l’envers',
+  'variation-seule': 'Hausse ou baisse donnée au lieu du nouveau prix',
+  'pourcentage-ajoute': 'Pourcentage ajouté ou retiré comme un nombre',
+  'ratio-inverse': 'Parts du ratio échangées',
+  'effectif-au-lieu-frequence': 'Effectif donné au lieu de la fréquence',
+  'moyenne-somme': 'Somme donnée sans diviser',
+  'moyenne-non-ponderee': 'Effectifs oubliés dans la moyenne',
+  'favorables-au-lieu-proba': 'Nombre d’issues favorables donné au lieu de la probabilité',
+  'proba-defavorables': 'Issues défavorables au dénominateur',
+  'bornes-incluses': 'Borne comptée alors qu’elle est exclue',
+  'probable-certain': 'Probable confondu avec certain',
+  'une-seule-colonne': 'Formule vérifiée sur une seule colonne',
+  'image-antecedent': 'Abscisse et ordonnée confondues',
 };
 
 /** Déclare un piège : réponse fausse attendue (nombre ou texte) et message. */

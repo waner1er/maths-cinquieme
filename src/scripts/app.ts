@@ -15,7 +15,7 @@
 import { AUTOMATISMES, THEMES, theme as trouverTheme, themeDeNotion, voisins } from '../lib/themes';
 import { creerSerieAutomatismes, dateDuJour, defiDuJour } from '../lib/automatismes';
 import { Chronometre, formatCourt, formatLong, parQuestion, reglages } from '../lib/chrono';
-import { CHAPITRES, NIVEAUX, ORDRE_NIVEAUX, estNiveau, type Niveau, type Piege, type Question, type Theme } from '../lib/types';
+import { DOMAINES, NIVEAUX, ORDRE_NIVEAUX, estNiveau, type Niveau, type Piege, type Question, type Theme } from '../lib/types';
 import { apercu, creerSerie, creerSerieCiblee, exemplePalier } from '../lib/serie';
 import { suggestion } from '../lib/progression';
 import { fiche, exempleFiche, bilanSerie } from '../lib/cours';
@@ -161,21 +161,25 @@ function vueAccueil() {
       el(
         'div',
         { class: 'auto-liens' },
-        el('a', { class: 'auto-carte', href: '#automatismes' }, el('span', { class: 'titre' }, '10 questions rapides'), el('span', { class: 'resume' }, 'Tables, carrés, décimaux, fractions, pourcentages, divisibilité, droites graduées')),
+        el('a', { class: 'auto-carte', href: '#automatismes' }, el('span', { class: 'titre' }, '10 questions rapides'), el('span', { class: 'resume' }, 'Tables, carrés, décimaux, fractions, pourcentages, divisibilité, droites graduées, probabilités')),
         el('a', { class: 'auto-carte jour', href: '#automatismes/jour' }, el('span', { class: 'titre' }, 'Défi du jour'), el('span', { class: 'resume' }, 'La même série pour tout le monde aujourd’hui')),
       ),
     ),
   );
   let numero = 0;
-  for (const chapitre of CHAPITRES) {
-    const grille = el('div', { class: 'grille' });
-    for (const t of THEMES.filter((x) => x.chapitre === chapitre)) {
-      numero++;
-      grille.append(
-        el('a', { class: 'theme', href: `#${t.id}` }, el('span', { class: 'numero' }, String(numero)), el('span', { class: 'titre' }, t.titre), el('span', { class: 'resume' }, t.resume)),
-      );
+  for (const domaine of DOMAINES) {
+    const chapitres: Node[] = [];
+    for (const chapitre of domaine.chapitres) {
+      const grille = el('div', { class: 'grille' });
+      for (const t of THEMES.filter((x) => x.chapitre === chapitre)) {
+        numero++;
+        grille.append(
+          el('a', { class: 'theme', href: `#${t.id}` }, el('span', { class: 'numero' }, String(numero)), el('span', { class: 'titre' }, t.titre), el('span', { class: 'resume' }, t.resume)),
+        );
+      }
+      chapitres.push(el('section', { class: 'chapitre' }, el('h3', {}, chapitre), grille));
     }
-    blocs.push(el('section', { class: 'chapitre' }, el('h2', {}, chapitre), grille));
+    blocs.push(el('section', { class: 'domaine' }, el('h2', {}, domaine.nom), ...chapitres));
   }
   app.replaceChildren(...blocs);
   empilerFractions(app);
@@ -481,8 +485,12 @@ function jouerSerie(cfg: ConfigSerie) {
     const idTheme = q.origine ?? t.id;
     if (q.variable) touches.push([q.variable, q.variable]);
     // Fractions : la barre de fraction remplace le carré.
-    if (trouverTheme(idTheme)?.chapitre === 'Fractions' || idTheme === 'auto-fractions' || q.notion === 'droite-graduee-fraction') touches.push(['/', '/']);
-    else touches.push(['²', '²']);
+    const chapitre = trouverTheme(idTheme)?.chapitre;
+    // Probabilités, fréquences : fraction, décimal ou pourcentage.
+    const donnees = chapitre === 'Statistiques' || chapitre === 'Probabilités' || idTheme === 'auto-probabilites';
+    if (chapitre === 'Fractions' || donnees || idTheme === 'auto-fractions' || q.notion === 'droite-graduee-fraction') touches.push(['/', '/']);
+    else if (chapitre !== 'Proportionnalité' && chapitre !== 'Fonctions') touches.push(['²', '²']);
+    if (donnees || idTheme === 'pourcentages') touches.push(['%', '%']);
     if (idTheme === 'carres' || idTheme === 'arithmetique') touches.push(['³', '³']);
     touches.push(['(', '('], [')', ')'], ['×', '×'], ['−', '-']);
     if (!q.variable) touches.push([',', ',']);
