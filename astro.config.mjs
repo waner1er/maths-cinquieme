@@ -7,8 +7,7 @@ import { defineConfig } from 'astro/config';
 // ou ouvert directement depuis le disque.
 export default defineConfig({
   output: 'static',
-  build: {
-    inlineStylesheets: 'always',
-  },
+  // donnees.html et geometrie.html plutôt que donnees/index.html : liens relatifs simples.
+  build: { format: 'file', inlineStylesheets: 'always' },
   devToolbar: { enabled: false },
 });

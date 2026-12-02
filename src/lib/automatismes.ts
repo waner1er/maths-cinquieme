@@ -10,7 +10,7 @@
  *   est mise à jour (nouveaux générateurs), jamais au cours d'une même journée.
  */
 import type { Niveau, NiveauBase, Question, Theme } from './types';
-import { AUTOMATISMES, generateurDeBase } from './themes';
+import { AUTOMATISMES, generateurDeBase } from './registre';
 import { avecGraine } from './hasard';
 import { melanger } from './outils';
 import { RANG } from './paliers';

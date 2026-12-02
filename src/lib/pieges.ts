@@ -97,6 +97,21 @@ export const PIEGES: Record<string, string> = {
   'probable-certain': 'Probable confondu avec certain',
   'une-seule-colonne': 'Formule vérifiée sur une seule colonne',
   'image-antecedent': 'Abscisse et ordonnée confondues',
+  // Espace et géométrie (phase 5)
+  'coordonnees-inversees': 'Abscisse et ordonnée échangées',
+  'signe-oppose': 'Point placé du mauvais côté de zéro',
+  'triangle-sans-moitie': 'Base × hauteur sans diviser par 2',
+  'cote-au-lieu-hauteur': 'Côté oblique pris pour la hauteur',
+  'diametre-rayon': 'Diamètre pris pour le rayon',
+  'conversion-facteur-10': 'Facteur 10 utilisé pour des aires ou des volumes',
+  'aretes-cachees': 'Arêtes ou faces cachées oubliées',
+  'somme-angles-360': 'Somme des angles prise égale à 360°',
+  'plus-grand-cote': 'Plus grand côté non comparé aux deux autres',
+  'alternes-correspondants': 'Alternes-internes et correspondants confondus',
+  'retournement': 'Retournement (symétrie axiale) au lieu d’un demi-tour',
+  'glissement': 'Figure déplacée sans être retournée ni tournée',
+  'patron-superposition': 'Faces qui se superposent au pliage',
+  'angle-supplementaire': 'Angle supplémentaire au lieu de l’angle égal',
 };
 
 /** Déclare un piège : réponse fausse attendue (nombre ou texte) et message. */
@@ -120,6 +135,10 @@ function lirePoly(saisie: string, variable: 'x' | 'n' | null): Poly | null {
 /** Même réponse ? Boutons : même texte ; saisie : même valeur ou même expression. */
 function memeReponse(q: Question, a: string, b: string): boolean {
   if (q.choix) return a === b;
+  if (q.canonique) {
+    const ca = q.canonique(a);
+    return ca !== null && ca === q.canonique(b);
+  }
   const pa = lirePoly(a, q.variable ?? null), pb = lirePoly(b, q.variable ?? null);
   return pa !== null && pb !== null && egaux(pa, pb);
 }
@@ -132,7 +151,8 @@ export function nettoyerPieges(q: Question): Question {
   if (!q.pieges?.length) return q;
   const gardes: Piege[] = [];
   for (const p of q.pieges) {
-    if (q.choix ? !q.choix.includes(p.reponse) : lirePoly(p.reponse, q.variable ?? null) === null) continue;
+    const lisible = q.choix ? q.choix.includes(p.reponse) : q.canonique ? q.canonique(p.reponse) !== null : lirePoly(p.reponse, q.variable ?? null) !== null;
+    if (!lisible) continue;
     if (q.verifier(p.reponse).statut !== 'faux') continue;
     if (gardes.some((g) => memeReponse(q, g.reponse, p.reponse))) continue;
     gardes.push(p);

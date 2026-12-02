@@ -84,6 +84,45 @@ export interface Question {
   origine?: string;
   /** Palier Défi : niveau d'où vient la question (1 vert, 2 orange, 3 rouge), pour l'ordre de la série. */
   rang?: number;
+  /**
+   * Réponse au clic sur la figure (placer un point, cocher des cases) au lieu
+   * d'un champ ou de boutons. La réponse est alors transmise à `verifier` sous
+   * forme de texte (voir src/lib/clic.ts).
+   */
+  clic?: Clic;
+  /**
+   * Forme normalisée d'une réponse (coordonnées, cases, multiples de π), pour
+   * reconnaître les pièges quand le parseur ne sait pas lire la réponse.
+   * null : réponse illisible.
+   */
+  canonique?(saisie: string): string | null;
+}
+
+/**
+ * Figure interactive : la figure SVG de la question porte un repère (origine
+ * `ox`, `oy` dans le viewBox, `u` unités du viewBox par unité de la grille).
+ * - « point » : un point à placer sur un nœud (i ; j) de la grille ;
+ * - « cases » : des cases (i ; j) à cocher (coin en bas à gauche).
+ */
+export interface Clic {
+  mode: 'point' | 'cases';
+  ox: number;
+  oy: number;
+  u: number;
+  xmin: number;
+  xmax: number;
+  ymin: number;
+  ymax: number;
+  /** Réponse attendue : nœuds ou cases (dessinés en vert dans la correction). */
+  solution: [number, number][];
+  /** Cases déjà dessinées (la figure de départ), qu'on ne peut pas cocher. */
+  fixes?: [number, number][];
+  /** Point : texte de la réponse pour le nœud (i ; j), passé à `verifier`. */
+  texte?(i: number, j: number): string;
+  /** Point : ce qu'annonce le lecteur d'écran quand le curseur est sur (i ; j). */
+  annonce?(i: number, j: number): string;
+  /** Nom du point à placer (« B »), dessiné à côté. */
+  nom?: string;
 }
 
 export interface Generateur {
@@ -94,16 +133,27 @@ export interface Generateur {
 export const CHAPITRES = ['Opérations', 'Nombres relatifs', 'Fractions', 'Puissances', 'Calcul littéral'] as const;
 /** Chapitres du domaine « Données, probabilités, proportionnalité » (phase 3). */
 export const CHAPITRES_DONNEES = ['Proportionnalité', 'Statistiques', 'Probabilités', 'Fonctions'] as const;
+/** Chapitres du domaine « Espace et géométrie » (phase 5). */
+export const CHAPITRES_GEOMETRIE = ['Repérage', 'Aires et conversions', 'Solides', 'Triangles et angles', 'Symétrie centrale'] as const;
 /** Chapitres du programme, plus « Automatismes » (mode à part, hors de la grille des chapitres). */
-export type Chapitre = (typeof CHAPITRES)[number] | (typeof CHAPITRES_DONNEES)[number] | 'Automatismes';
+export type Chapitre = (typeof CHAPITRES)[number] | (typeof CHAPITRES_DONNEES)[number] | (typeof CHAPITRES_GEOMETRIE)[number] | 'Automatismes';
 
-/** Domaines du programme et leurs chapitres (la géométrie et la pensée informatique viendront avec leurs thèmes). */
-export const DOMAINES: { nom: string; chapitres: readonly Chapitre[] }[] = [
-  { nom: 'Nombres et calculs', chapitres: CHAPITRES },
-  { nom: 'Données, probabilités, proportionnalité', chapitres: CHAPITRES_DONNEES },
+/**
+ * Pages du site : une par domaine, chacune autonome (un seul fichier HTML), pour
+ * que chaque fichier reste léger. L'accueil et les automatismes sont sur index.html.
+ */
+export type Page = 'index' | 'donnees' | 'geometrie';
+export const FICHIER_PAGE: Record<Page, string> = { index: 'index.html', donnees: 'donnees.html', geometrie: 'geometrie.html' };
+
+/** Domaines du programme, leurs chapitres et la page qui les joue (la pensée informatique viendra avec ses thèmes). */
+export const DOMAINES: { nom: string; page: Page; chapitres: readonly Chapitre[] }[] = [
+  { nom: 'Nombres et calculs', page: 'index', chapitres: CHAPITRES },
+  { nom: 'Données, probabilités, proportionnalité', page: 'donnees', chapitres: CHAPITRES_DONNEES },
+  { nom: 'Espace et géométrie', page: 'geometrie', chapitres: CHAPITRES_GEOMETRIE },
 ];
 
-export interface Theme {
+/** Ce que le catalogue sait d'un thème, sans son générateur. */
+export interface InfoTheme {
   id: string;
   chapitre: Chapitre;
   /** Attendus du programme 2026-2027 travaillés par ce thème. */
@@ -112,5 +162,8 @@ export interface Theme {
   resume: string;
   /** Notions travaillées (fiches méthode), dans l'ordre de présentation. */
   notions: string[];
+}
+
+export interface Theme extends InfoTheme {
   generateur: Generateur;
 }

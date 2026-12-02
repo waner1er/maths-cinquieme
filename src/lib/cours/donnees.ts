@@ -1,4 +1,4 @@
-/** Fiches méthode du domaine « Données, probabilités, proportionnalité » (et de l'échelle des probabilités). */
+/** Fiches méthode du domaine « Données, probabilités, proportionnalité ». */
 import type { Fiche } from './fiche';
 import { entier, parmi, pile } from '../outils';
 import { abscisses, reconnaitreTableau, coefficient, completer } from '../generators/proportionnalite';
@@ -11,7 +11,6 @@ import { aleatoire, issuesFavorables } from '../generators/probabilites-vocabula
 import { evenements, probaDe, probaUrne, probaRoue } from '../generators/probabilites';
 import { calculerFormule, retrouverFormule } from '../generators/tableaux-valeurs';
 import { SITUATIONS, valeurs, lireImage, lireAntecedent } from '../generators/courbes';
-import { placerUrne, lireEchelle } from '../generators/auto-probabilites';
 
 const grille = { ypas: 1, lignes: 12, yetiquette: 2 };
 
@@ -189,24 +188,6 @@ export const FICHES_DONNEES: Fiche[] = [
     exemple: () => {
       const s = parmi(SITUATIONS.filter((x) => x.croissante));
       return lireAntecedent(s, valeurs(true, grille), grille, entier(1, 8));
-    },
-  },
-  {
-    id: 'echelle-probabilites',
-    titre: 'L’échelle des probabilités',
-    regle: 'Une probabilité va de 0 (impossible) à 1 (certain) ; 1/2, c’est une chance sur deux. En dessous de 1/2, l’événement est peu probable ; au-dessus, il est probable.',
-    exemple: () => {
-      const n = entier(4, 10), r = entier(1, n - 1);
-      return placerUrne(r, n - r, parmi(['rouge', 'bleu'] as const));
-    },
-  },
-  {
-    id: 'echelle-lire',
-    titre: 'Lire une probabilité sur l’échelle',
-    regle: 'L’échelle va de 0 à 1. Si elle est partagée en 4 intervalles égaux, une graduation vaut 1/4 : le point à 3 graduations de 0 indique 3/4.',
-    exemple: () => {
-      const n = parmi([4, 5, 10]);
-      return lireEchelle(n, entier(1, n - 1));
     },
   },
 ];

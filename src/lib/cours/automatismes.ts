@@ -8,6 +8,8 @@ import { fractionDeNombre, fractionEnDecimal, sommeFractions } from '../generato
 import { pourcentage } from '../generators/auto-pourcentages';
 import { estDivisible, chiffreManquant } from '../generators/auto-divisibilite';
 import { lireDroite, lireDroiteFraction } from '../generators/auto-droites';
+import { placerUrne, lireEchelle } from '../generators/auto-probabilites';
+import { imageAxiale, imageCentrale } from '../generators/auto-symetries';
 
 export const FICHES_AUTOMATISMES: Fiche[] = [
   {
@@ -123,5 +125,35 @@ export const FICHES_AUTOMATISMES: Fiche[] = [
       const d = parmi([3, 4, 5]);
       return lireDroiteFraction(d, parmi([1, 2, d + 1, d + 2].filter((k) => k !== d)));
     },
+  },
+  {
+    id: 'echelle-probabilites',
+    titre: 'L’échelle des probabilités',
+    regle: 'Une probabilité va de 0 (impossible) à 1 (certain) ; 1/2, c’est une chance sur deux. En dessous de 1/2, l’événement est peu probable ; au-dessus, il est probable.',
+    exemple: () => {
+      const n = entier(4, 10), r = entier(1, n - 1);
+      return placerUrne(r, n - r, parmi(['rouge', 'bleu'] as const));
+    },
+  },
+  {
+    id: 'echelle-lire',
+    titre: 'Lire une probabilité sur l’échelle',
+    regle: 'L’échelle va de 0 à 1. Si elle est partagée en 4 intervalles égaux, une graduation vaut 1/4 : le point à 3 graduations de 0 indique 3/4.',
+    exemple: () => {
+      const n = parmi([4, 5, 10]);
+      return lireEchelle(n, entier(1, n - 1));
+    },
+  },
+  {
+    id: 'symetrie-axiale-cases',
+    titre: 'Symétrie axiale sur quadrillage',
+    regle: 'Dans une symétrie axiale, la figure se retourne comme dans un miroir : chaque case et son image sont de part et d’autre de l’axe, à la même distance. On compte les carreaux jusqu’à l’axe, puis autant de l’autre côté.',
+    exemple: () => imageAxiale(entier(2, 3), 8, 6, pile() ? 'v' : 'h'),
+  },
+  {
+    id: 'symetrie-centrale-cases',
+    titre: 'Symétrie centrale sur quadrillage',
+    regle: 'Dans une symétrie de centre O, la figure fait un demi-tour autour de O : chaque case et son image sont de part et d’autre de O, à la même distance. Ce qui était en haut à gauche se retrouve en bas à droite.',
+    exemple: () => imageCentrale(entier(2, 3), 8, 6, 'symetrie-centrale-cases'),
   },
 ];

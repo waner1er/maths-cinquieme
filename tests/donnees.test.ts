@@ -41,12 +41,12 @@ function tirages(id: string, f: (q: Question, niveau: Niveau) => void) {
 
 describe('registre : domaine « Données, probabilités, proportionnalité »', () => {
   it('nouveau domaine avec ses quatre chapitres, chacun avec ses thèmes', () => {
-    expect(DOMAINES.map((d) => d.nom)).toEqual(['Nombres et calculs', 'Données, probabilités, proportionnalité']);
+    expect(DOMAINES.map((d) => d.nom).slice(0, 2)).toEqual(['Nombres et calculs', 'Données, probabilités, proportionnalité']);
     const d = DOMAINES[1];
     expect(d.chapitres).toEqual(['Proportionnalité', 'Statistiques', 'Probabilités', 'Fonctions']);
     for (const c of d.chapitres) expect(THEMES.filter((t) => t.chapitre === c).length, c).toBeGreaterThanOrEqual(2);
     expect(THEMES.filter((t) => d.chapitres.includes(t.chapitre)).map((t) => t.id)).toEqual(NOUVEAUX);
-    expect(AUTOMATISMES.at(-1)!.id).toBe('auto-probabilites');
+    expect(AUTOMATISMES.map((t) => t.id)).toContain('auto-probabilites');
   });
 
   it('nouveaux pièges au catalogue', () => {

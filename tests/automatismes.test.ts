@@ -14,8 +14,8 @@ const texte = (html: string) => html.replace(/<[^>]+>/g, ' ');
 const valeur = (s: string) => versPoly(analyser(s.replace(/−/g, '-'), { variable: null }))[0];
 
 describe('registre des automatismes', () => {
-  it('huit automatismes, identifiants « auto- », hors de la grille des chapitres', () => {
-    expect(AUTOMATISMES.map((t) => t.id)).toEqual(['auto-tables', 'auto-carres', 'auto-decimaux', 'auto-fractions', 'auto-pourcentages', 'auto-divisibilite', 'auto-droites', 'auto-probabilites']);
+  it('neuf automatismes, identifiants « auto- », hors de la grille des chapitres', () => {
+    expect(AUTOMATISMES.map((t) => t.id)).toEqual(['auto-tables', 'auto-carres', 'auto-decimaux', 'auto-fractions', 'auto-pourcentages', 'auto-divisibilite', 'auto-droites', 'auto-probabilites', 'auto-symetries']);
     for (const t of AUTOMATISMES) {
       expect(t.chapitre).toBe('Automatismes');
       expect(THEMES).not.toContain(t);
@@ -27,7 +27,7 @@ describe('registre des automatismes', () => {
   });
 
   it('les identifiants des thèmes existants ne changent pas', () => {
-    expect(THEMES.map((t) => t.id)).toEqual(['priorites', 'arithmetique', 'relatifs', 'fractions-egales', 'fractions-comparer', 'fractions-addition', 'fractions-quantite', 'carres', 'formules', 'programmes', 'substitution', 'somme-produit', 'vrai-faux', 'demontrer', 'developper', 'reduire', 'equations', 'problemes', 'motifs', 'proportionnalite', 'pourcentages', 'ratio', 'effectifs', 'moyenne', 'diagrammes', 'probabilites-vocabulaire', 'probabilites', 'tableaux-valeurs', 'courbes']);
+    expect(THEMES.map((t) => t.id)).toEqual(['priorites', 'arithmetique', 'relatifs', 'fractions-egales', 'fractions-comparer', 'fractions-addition', 'fractions-quantite', 'carres', 'formules', 'programmes', 'substitution', 'somme-produit', 'vrai-faux', 'demontrer', 'developper', 'reduire', 'equations', 'problemes', 'motifs', 'proportionnalite', 'pourcentages', 'ratio', 'effectifs', 'moyenne', 'diagrammes', 'probabilites-vocabulaire', 'probabilites', 'tableaux-valeurs', 'courbes', 'abscisses', 'coordonnees', 'aires', 'conversions', 'volumes', 'solides', 'triangles', 'angles', 'symetrie-centrale']);
     expect(ORDRE_NIVEAUX).toEqual(['decouverte', 'vert', 'orange', 'rouge', 'defi']);
   });
 

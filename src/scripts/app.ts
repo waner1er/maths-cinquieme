@@ -1,29 +1,46 @@
 /**
- * Interface : une seule page, trois vues pilotées par l'ancre de l'URL.
- *   #                → choix du thème
+ * Interface : une page par domaine (index.html, donnees.html, geometrie.html),
+ * chacune ne jouant que ses thèmes ; un thème d'une autre page y renvoie (voir
+ * router). Dans une page, les vues sont pilotées par l'ancre de l'URL.
+ *   #                → choix du thème (index.html ; #donnees, #geometrie : section du domaine)
  *   #theme           → choix du niveau
  *   #theme/niveau    → série de 10 questions
  *   #theme/niveau/notion → courte série ciblée sur une notion du thème (« M'entraîner sur ce point »)
  *   #automatismes    → mode Automatismes (chronomètre, défi du jour, série mélangée)
- *   #automatismes/niveau → série mélangée des sept automatismes
+ *   #automatismes/niveau → série mélangée de tous les automatismes
  *   #automatismes/jour   → défi du jour (même série pour tout le monde ce jour-là)
  *   Les automatismes eux-mêmes (#auto-tables…) se jouent comme des thèmes.
  * Rien n'est enregistré d'une visite à l'autre : chaque série est indépendante
  * (pas de compte, pas de score gardé, pas de progression).
  * Niveaux : decouverte, vert, orange, rouge, defi (voir lib/types.ts).
  */
-import { AUTOMATISMES, THEMES, theme as trouverTheme, themeDeNotion, voisins } from '../lib/themes';
+import { AUTOMATISMES, theme as trouverTheme, themeDeNotion, voisins } from '../lib/registre';
+import { INFOS_THEMES, pageDuTheme } from '../lib/catalogue';
 import { creerSerieAutomatismes, dateDuJour, defiDuJour } from '../lib/automatismes';
 import { Chronometre, formatCourt, formatLong, parQuestion, reglages } from '../lib/chrono';
-import { DOMAINES, NIVEAUX, ORDRE_NIVEAUX, estNiveau, type Niveau, type Piege, type Question, type Theme } from '../lib/types';
+import { CHAPITRES_GEOMETRIE, DOMAINES, FICHIER_PAGE, NIVEAUX, ORDRE_NIVEAUX, estNiveau, type Chapitre, type Clic, type Niveau, type Page, type Piege, type Question, type Theme } from '../lib/types';
+import { caseSous, noeudProche, position, texteCases, type Noeud } from '../lib/clic';
 import { apercu, creerSerie, creerSerieCiblee, exemplePalier } from '../lib/serie';
 import { suggestion } from '../lib/progression';
-import { fiche, exempleFiche, bilanSerie } from '../lib/cours';
+import { fiche, exempleFiche, bilanSerie } from '../lib/cours/base';
 import { reconnaitrePiege } from '../lib/pieges';
 import { ScoreSerie, ecrireScore, POINT } from '../lib/score';
 import { typo } from '../lib/format';
 
 const app = document.getElementById('app')!;
+
+/**
+ * Page en cours (une par domaine, voir `Page`) : elle ne connaît que les
+ * générateurs de son domaine. L'accueil et les automatismes sont sur index.html.
+ */
+const PAGE = (document.body.dataset.page ?? 'index') as Page;
+/** Lien vers l'accueil (depuis une autre page : vers la section de son domaine). */
+const ACCUEIL = PAGE === 'index' ? '#' : `${FICHIER_PAGE.index}#${PAGE}`;
+/** Lien vers un thème, sur cette page ou sur celle de son domaine. */
+function lienTheme(id: string, suite = ''): string {
+  const p = pageDuTheme(id) ?? PAGE;
+  return `${p === PAGE ? '' : FICHIER_PAGE[p]}#${id}${suite}`;
+}
 
 // ---------- Utilitaires DOM ----------
 
@@ -150,7 +167,7 @@ function ouvrirFiches(ids: string[], options: { eviter?: Question; intro?: strin
 
 // ---------- Vue 1 : thèmes ----------
 
-function vueAccueil() {
+function vueAccueil(domaine?: string) {
   niveauCourant(null);
   const blocs: Node[] = [el('h1', {}, 'Choisis un thème'), el('p', { class: 'intro' }, 'Puis un palier, de Découverte à Défi. Chaque série est indépendante : rien n’est enregistré.')];
   blocs.push(
@@ -161,29 +178,32 @@ function vueAccueil() {
       el(
         'div',
         { class: 'auto-liens' },
-        el('a', { class: 'auto-carte', href: '#automatismes' }, el('span', { class: 'titre' }, '10 questions rapides'), el('span', { class: 'resume' }, 'Tables, carrés, décimaux, fractions, pourcentages, divisibilité, droites graduées, probabilités')),
+        el('a', { class: 'auto-carte', href: '#automatismes' }, el('span', { class: 'titre' }, '10 questions rapides'), el('span', { class: 'resume' }, 'Tables, carrés, décimaux, fractions, pourcentages, divisibilité, droites graduées, probabilités, symétries')),
         el('a', { class: 'auto-carte jour', href: '#automatismes/jour' }, el('span', { class: 'titre' }, 'Défi du jour'), el('span', { class: 'resume' }, 'La même série pour tout le monde aujourd’hui')),
       ),
     ),
   );
   let numero = 0;
   for (const domaine of DOMAINES) {
+    if (!INFOS_THEMES.some((t) => domaine.chapitres.includes(t.chapitre))) continue;
     const chapitres: Node[] = [];
     for (const chapitre of domaine.chapitres) {
       const grille = el('div', { class: 'grille' });
-      for (const t of THEMES.filter((x) => x.chapitre === chapitre)) {
+      for (const t of INFOS_THEMES.filter((x) => x.chapitre === chapitre)) {
         numero++;
         grille.append(
-          el('a', { class: 'theme', href: `#${t.id}` }, el('span', { class: 'numero' }, String(numero)), el('span', { class: 'titre' }, t.titre), el('span', { class: 'resume' }, t.resume)),
+          el('a', { class: 'theme', href: lienTheme(t.id) }, el('span', { class: 'numero' }, String(numero)), el('span', { class: 'titre' }, t.titre), el('span', { class: 'resume' }, t.resume)),
         );
       }
       chapitres.push(el('section', { class: 'chapitre' }, el('h3', {}, chapitre), grille));
     }
-    blocs.push(el('section', { class: 'domaine' }, el('h2', {}, domaine.nom), ...chapitres));
+    blocs.push(el('section', { class: 'domaine', id: `domaine-${domaine.page}` }, el('h2', {}, domaine.nom), ...chapitres));
   }
   app.replaceChildren(...blocs);
   empilerFractions(app);
   document.title = 'Maths 5e : s’entraîner en autonomie';
+  // Retour depuis une autre page : on revient à la section de son domaine.
+  if (domaine) document.getElementById(`domaine-${domaine}`)?.scrollIntoView();
 }
 
 // ---------- Vue 2 : niveaux ----------
@@ -213,7 +233,7 @@ function vueNiveaux(t: Theme) {
   const methode = el('button', { class: 'bouton methode', type: 'button' }, 'Revoir la méthode');
   methode.addEventListener('click', () => ouvrirFiches(t.notions));
   const auto = t.chapitre === 'Automatismes';
-  app.replaceChildren(el('a', { class: 'retour', href: auto ? '#automatismes' : '#' }, auto ? '‹ Automatismes' : '‹ Thèmes'), el('h1', {}, t.titre), el('div', { class: 'avant-niveaux' }, el('p', { class: 'intro' }, 'Choisis ton niveau.'), methode), liste);
+  app.replaceChildren(el('a', { class: 'retour', href: auto ? '#automatismes' : ACCUEIL }, auto ? '‹ Automatismes' : '‹ Thèmes'), el('h1', {}, t.titre), el('div', { class: 'avant-niveaux' }, el('p', { class: 'intro' }, 'Choisis ton niveau.'), methode), liste);
   empilerFractions(liste);
   document.title = `${t.titre} – Maths 5e`;
   (liste.firstElementChild as HTMLElement).focus();
@@ -225,10 +245,15 @@ function vueNiveaux(t: Theme) {
 function blocExemple(ex: Question): HTMLElement {
   const contenu: Node[] = [el('p', { class: 'titre-exemple' }, 'Exemple résolu'), el('p', { class: 'enonce', html: ex.enonce })];
   if (ex.expression) contenu.push(el('p', { class: 'expression' }, ex.expression));
-  if (ex.figure) contenu.push(el('div', { class: 'figure', html: ex.figure }));
+  if (ex.figure) {
+    const fig = el('div', { class: 'figure', html: ex.figure });
+    // Réponse au clic : la solution est dessinée sur la figure.
+    if (ex.clic) dessiner(calque(fig.querySelector('svg')!), ex.clic, ex.clic.solution, 'g-solution');
+    contenu.push(fig);
+  }
   contenu.push(
     el('ol', { class: 'etapes' }, ...ex.correction.map((c) => el('li', {}, c))),
-    el('p', { class: 'reponse-exemple' }, 'Réponse : ', el('strong', {}, ex.reponseAttendue)),
+    el('p', { class: 'reponse-exemple' }, 'Réponse : ', el('strong', {}, texteReponse(ex))),
   );
   return el('section', { class: 'exemple', 'aria-label': 'Exemple résolu' }, ...contenu);
 }
@@ -411,7 +436,7 @@ function jouerSerie(cfg: ConfigSerie) {
         retour.replaceChildren(
           el('strong', {}, 'Pas tout à fait.'),
           ...(piege ? [el('p', { class: 'piege' }, el('span', { class: 'piege-titre' }, 'Le piège'), piege.message)] : []),
-          el('p', {}, 'La bonne réponse : ', el('span', { class: 'attendu' }, q.reponseAttendue)),
+          el('p', {}, 'La bonne réponse : ', el('span', { class: 'attendu' }, texteReponse(q))),
           el('p', { class: 'titre-etapes' }, 'Correction'),
           etapes,
         );
@@ -420,6 +445,40 @@ function jouerSerie(cfg: ConfigSerie) {
       majProgression();
       suivant.hidden = false;
       suivant.focus();
+    }
+
+    if (q.clic) {
+      const c = q.clic;
+      const fig = zoneFigure(blocs);
+      const inter = figureInteractive(fig, c);
+      const consigne = el('p', { class: 'aide-clic' }, c.mode === 'point' ? `Touche la figure pour placer le point ${c.nom ?? ''}, puis valide. Au clavier : flèches, puis Espace.` : 'Touche les cases pour les cocher (touche encore pour décocher), puis valide. Au clavier : flèches, puis Espace.');
+      const valider = el('button', { class: 'bouton principal', type: 'button' }, 'Valider');
+      const effacer = el('button', { class: 'bouton', type: 'button' }, 'Tout effacer');
+      effacer.addEventListener('click', () => inter.effacer());
+      valider.addEventListener('click', () => {
+        if (termine) return;
+        const saisie = inter.saisie();
+        if (!saisie) {
+          retour.className = 'retour-reponse invalide';
+          retour.replaceChildren(el('strong', {}, c.mode === 'point' ? `Place d’abord le point ${c.nom ?? ''} sur la figure.` : 'Coche d’abord des cases sur la figure.'));
+          return;
+        }
+        const v = q.verifier(saisie);
+        if (v.statut === 'presque' || v.statut === 'invalide') {
+          retour.className = `retour-reponse ${v.statut}`;
+          retour.replaceChildren(el('strong', {}, v.message ?? 'Réessaie.'));
+          return;
+        }
+        conclure(saisie, v.statut === 'juste', () => {
+          valider.disabled = true;
+          effacer.disabled = true;
+          inter.corriger();
+        });
+      });
+      zone.replaceChildren(...blocs, consigne, el('div', { class: 'actions-clic' }, ...(c.mode === 'cases' ? [effacer] : []), valider), retour, suivant);
+      empilerFractions(zone);
+      inter.element.focus({ preventScroll: true });
+      return;
     }
 
     if (q.choix) {
@@ -488,8 +547,12 @@ function jouerSerie(cfg: ConfigSerie) {
     const chapitre = trouverTheme(idTheme)?.chapitre;
     // Probabilités, fréquences : fraction, décimal ou pourcentage.
     const donnees = chapitre === 'Statistiques' || chapitre === 'Probabilités' || idTheme === 'auto-probabilites';
+    const geometrie = (CHAPITRES_GEOMETRIE as readonly (Chapitre | undefined)[]).includes(chapitre);
     if (chapitre === 'Fractions' || donnees || idTheme === 'auto-fractions' || q.notion === 'droite-graduee-fraction') touches.push(['/', '/']);
-    else if (chapitre !== 'Proportionnalité' && chapitre !== 'Fonctions') touches.push(['²', '²']);
+    else if (chapitre !== 'Proportionnalité' && chapitre !== 'Fonctions' && !geometrie) touches.push(['²', '²']);
+    // Géométrie : π pour les valeurs exactes, point-virgule pour les coordonnées.
+    if (q.reponseAttendue.includes('π')) touches.push(['π', 'π']);
+    if (q.reponseAttendue.includes(';')) touches.push([';', ' ; ']);
     if (donnees || idTheme === 'pourcentages') touches.push(['%', '%']);
     if (idTheme === 'carres' || idTheme === 'arithmetique') touches.push(['³', '³']);
     touches.push(['(', '('], [')', ')'], ['×', '×'], ['−', '-']);
@@ -576,7 +639,7 @@ function finSerie(t: Theme, niveau: Niveau, cible: string | undefined, points: S
   const actions: HTMLElement[] = [rejouer];
   // (tout juste : « Série complète » est déjà proposée dans « Pour aller plus loin »)
   if (cible && erreurs.length) actions.push(el('a', { class: 'bouton', href: `#${t.id}/${niveau}` }, 'Série complète'));
-  actions.push(el('a', { class: 'bouton', href: `#${t.id}` }, 'Changer de niveau'), t.chapitre === 'Automatismes' ? el('a', { class: 'bouton', href: '#automatismes' }, 'Automatismes') : el('a', { class: 'bouton', href: '#' }, 'Autre thème'));
+  actions.push(el('a', { class: 'bouton', href: `#${t.id}` }, 'Changer de niveau'), t.chapitre === 'Automatismes' ? el('a', { class: 'bouton', href: '#automatismes' }, 'Automatismes') : el('a', { class: 'bouton', href: ACCUEIL }, 'Autre thème'));
   blocs.push(el('div', { class: 'actions' }, ...actions));
   zone.replaceChildren(...blocs);
   (premierLien ?? rejouer).focus({ preventScroll: true });
@@ -626,6 +689,175 @@ function blocPlusLoin(t: Theme, niveau: Niveau, cible?: string): HTMLElement {
   return el('section', { class: 'plus-loin', role: 'status' }, el('h2', {}, 'Pour aller plus loin'), el('p', {}, texte), ...(lien ? [lien] : []));
 }
 
+// ---------- Figures interactives (réponse au clic, phase 5) ----------
+
+const NS = 'http://www.w3.org/2000/svg';
+function svgEl(tag: string, attrs: Record<string, string | number>): SVGElement {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+  return e;
+}
+
+/** Calque où l'on dessine les réponses, au-dessus de la figure. */
+function calque(svg: SVGSVGElement): SVGGElement {
+  let g = svg.querySelector<SVGGElement>('g.g-calque');
+  if (!g) {
+    g = svgEl('g', { class: 'g-calque' }) as SVGGElement;
+    svg.append(g);
+  }
+  return g;
+}
+
+/** Dessine des nœuds (points) ou des cases sur le calque. */
+function dessiner(g: SVGGElement, c: Clic, noeuds: readonly Noeud[], classe: string, nom?: string) {
+  for (const [i, j] of noeuds) {
+    if (c.mode === 'cases') {
+      const [x, y] = position(c, i, j + 1);
+      g.append(svgEl('rect', { x, y, width: c.u, height: c.u, class: `g-marque ${classe}` }));
+    } else {
+      const [x, y] = position(c, i, j);
+      g.append(svgEl('circle', { cx: x, cy: y, r: classe === 'g-solution' ? 9 : 6, class: `g-marque ${classe}` }));
+      if (nom) {
+        const t = svgEl('text', { x: x + 9, y: y - 9, class: `g-etiquette ${classe}` });
+        t.textContent = nom;
+        g.append(t);
+      }
+    }
+  }
+}
+
+/** Texte de la bonne réponse dans la correction : les cases sont dessinées sur la figure. */
+function texteReponse(q: Question): string {
+  if (q.clic?.mode === 'cases') return 'les cases en vert sur la figure';
+  return q.clic ? `${q.reponseAttendue} (en vert sur la figure)` : q.reponseAttendue;
+}
+
+/** Le bloc figure d'une question (dernier ajouté), marqué « interactive ». */
+function zoneFigure(blocs: Node[]): HTMLElement {
+  const fig = [...blocs].reverse().find((b): b is HTMLElement => b instanceof HTMLElement && b.classList.contains('figure'))!;
+  fig.classList.add('interactive');
+  return fig;
+}
+
+/**
+ * Figure interactive : un point à placer (nœud le plus proche du clic) ou des
+ * cases à cocher. Au clavier : flèches pour déplacer le curseur, Espace ou
+ * Entrée pour placer le point ou cocher la case ; le lecteur d'écran annonce la
+ * position du curseur.
+ */
+function figureInteractive(fig: HTMLElement, c: Clic) {
+  const svg = fig.querySelector('svg')!;
+  const g = calque(svg);
+  const cle = ([i, j]: Noeud) => `${i}:${j}`;
+  const fixes = new Set((c.fixes ?? []).map(cle));
+  const choisis = new Map<string, Noeud>();
+  let curseur: Noeud = [Math.round((c.xmin + c.xmax) / 2), Math.round((c.ymin + c.ymax) / 2)];
+  let actif = true;
+  let corrige = false;
+  const description = el('p', { class: 'lecteur', id: `desc-${Math.random().toString(36).slice(2)}` }, svg.getAttribute('aria-label') ?? '');
+  const annonce = el('p', { class: 'lecteur', 'aria-live': 'polite' });
+  fig.append(description, annonce);
+  fig.setAttribute('tabindex', '0');
+  fig.setAttribute('role', 'application');
+  fig.setAttribute('aria-roledescription', 'figure interactive');
+  fig.setAttribute('aria-label', c.mode === 'point' ? `Placer le point ${c.nom ?? ''} : flèches pour déplacer le curseur, Espace pour placer le point.` : 'Cocher des cases : flèches pour déplacer le curseur, Espace pour cocher ou décocher la case.');
+  fig.setAttribute('aria-describedby', description.id);
+
+  const position1 = ([i, j]: Noeud) => (c.mode === 'point' ? (c.annonce?.(i, j) ?? `${i} ; ${j}`) : `colonne ${i + 1}, ligne ${j + 1}`);
+  function etat(n: Noeud): string {
+    if (c.mode === 'point') return choisis.has(cle(n)) ? `point ${c.nom ?? ''} placé ici` : '';
+    return fixes.has(cle(n)) ? 'case de la figure' : choisis.has(cle(n)) ? 'cochée' : 'vide';
+  }
+  const annoncer = () => {
+    annonce.textContent = [position1(curseur), etat(curseur)].filter(Boolean).join(', ');
+  };
+
+  function rendre() {
+    g.replaceChildren();
+    if (corrige) dessiner(g, c, c.solution, 'g-solution');
+    const sol = new Set(c.solution.map(cle));
+    const liste = [...choisis.values()];
+    if (corrige) {
+      dessiner(g, c, liste.filter((n) => sol.has(cle(n))), 'g-choix', c.nom);
+      dessiner(g, c, liste.filter((n) => !sol.has(cle(n))), 'g-faux', c.nom);
+    } else dessiner(g, c, liste, 'g-choix', c.nom);
+    if (actif && document.activeElement === fig) {
+      if (c.mode === 'cases') {
+        const [x, y] = position(c, curseur[0], curseur[1] + 1);
+        g.append(svgEl('rect', { x: x + 2, y: y + 2, width: c.u - 4, height: c.u - 4, class: 'g-curseur' }));
+      } else {
+        const [x, y] = position(c, curseur[0], curseur[1]);
+        g.append(svgEl('circle', { cx: x, cy: y, r: 10, class: 'g-curseur' }));
+      }
+    }
+  }
+
+  function basculer(n: Noeud) {
+    if (!actif) return;
+    if (c.mode === 'point') {
+      choisis.clear();
+      choisis.set(cle(n), n);
+    } else if (!fixes.has(cle(n))) {
+      if (choisis.has(cle(n))) choisis.delete(cle(n));
+      else choisis.set(cle(n), n);
+    }
+    curseur = n;
+    rendre();
+    annoncer();
+  }
+
+  svg.addEventListener('click', (e) => {
+    if (!actif) return;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
+    const n = c.mode === 'point' ? noeudProche(c, p.x, p.y) : caseSous(c, p.x, p.y);
+    if (n) basculer(n);
+  });
+  fig.addEventListener('keydown', (e) => {
+    if (!actif) return;
+    const pas: Record<string, Noeud> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+    if (pas[e.key]) {
+      e.preventDefault();
+      const [dx, dy] = pas[e.key];
+      curseur = [Math.min(c.xmax, Math.max(c.xmin, curseur[0] + dx)), Math.min(c.ymax, Math.max(c.ymin, curseur[1] + dy))];
+      rendre();
+      annoncer();
+    } else if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      basculer(curseur);
+    }
+  });
+  fig.addEventListener('focus', () => {
+    rendre();
+    annoncer();
+  });
+  fig.addEventListener('blur', rendre);
+  rendre();
+
+  return {
+    element: fig,
+    /** Réponse sous forme de texte, pour `verifier` ; vide si rien n'est choisi. */
+    saisie(): string {
+      const liste = [...choisis.values()];
+      if (!liste.length) return '';
+      return c.mode === 'point' ? (c.texte?.(liste[0][0], liste[0][1]) ?? '') : texteCases(liste);
+    },
+    effacer() {
+      if (!actif) return;
+      choisis.clear();
+      rendre();
+      annoncer();
+    },
+    /** Fin de la question : la solution est dessinée en vert, les erreurs en rouge. */
+    corriger() {
+      actif = false;
+      corrige = true;
+      fig.removeAttribute('role');
+      fig.removeAttribute('tabindex');
+      rendre();
+    },
+  };
+}
+
 // ---------- Automatismes ----------
 
 /** « mercredi 2 décembre » à partir de « 2026-12-02 ». */
@@ -667,7 +899,7 @@ function vueAutomatismes() {
   });
 
   app.replaceChildren(
-    el('a', { class: 'retour', href: '#' }, '‹ Thèmes'),
+    el('a', { class: 'retour', href: ACCUEIL }, '‹ Thèmes'),
     el('h1', {}, 'Automatismes'),
     el('p', { class: 'intro' }, 'Des questions courtes, corrigées tout de suite. Quelques minutes, souvent : c’est comme ça qu’on gagne en vitesse.'),
     reglage,
@@ -679,7 +911,7 @@ function vueAutomatismes() {
   document.title = 'Automatismes – Maths 5e';
 }
 
-/** Série mélangée des sept automatismes, au palier choisi. */
+/** Série mélangée de tous les automatismes, au palier choisi. */
 function vueSerieAutomatismes(niveau: Niveau) {
   niveauCourant(niveau);
   document.title = `Automatismes (${nomNiveau(niveau)}) – Maths 5e`;
@@ -731,7 +963,7 @@ function finAutomatismes(points: ScoreSerie, taille: number, zone: HTMLElement, 
   if (aRevoir.length) blocs.push(blocBilan(aRevoir, opts.palier ?? (() => opts.niveau ?? 'vert')));
   const rejouer = el('button', { class: 'bouton principal', type: 'button' }, opts.jour ? 'Refaire le défi' : 'Nouvelle série');
   rejouer.addEventListener('click', opts.rejouer);
-  const actions: HTMLElement[] = [rejouer, el('a', { class: 'bouton', href: '#automatismes' }, 'Automatismes'), el('a', { class: 'bouton', href: '#' }, 'Autre thème')];
+  const actions: HTMLElement[] = [rejouer, el('a', { class: 'bouton', href: '#automatismes' }, 'Automatismes'), el('a', { class: 'bouton', href: ACCUEIL }, 'Autre thème')];
   if (!erreurs.length && !premierLien) premierLien = rejouer;
   blocs.push(el('div', { class: 'actions' }, ...actions));
   zone.replaceChildren(...blocs);
@@ -745,17 +977,29 @@ function router() {
   const t = idTheme ? trouverTheme(idTheme) : undefined;
   window.scrollTo(0, 0);
   if (dialogue.open) dialogue.close();
+  // Thème d'une autre page (adresse d'avant le découpage, lien tapé à la main) : on y va.
+  const ailleurs = idTheme && !t ? pageDuTheme(idTheme) : undefined;
+  if (ailleurs && ailleurs !== PAGE) return location.replace(FICHIER_PAGE[ailleurs] + location.hash);
+  // Les pages de domaine n'ont ni accueil ni automatismes : ils sont sur index.html.
+  if (PAGE !== 'index' && !t) return location.replace(idTheme ? FICHIER_PAGE.index + location.hash : ACCUEIL);
   if (idTheme === 'automatismes') {
     if (niveau === 'jour') return vueDefiDuJour();
     if (estNiveau(niveau)) return vueSerieAutomatismes(niveau);
     return vueAutomatismes();
   }
   // Adresses inconnues (dont les anciennes #mes-erreurs, #tableau-de-bord, #profils) : l'accueil.
-  if (!t) return vueAccueil();
+  if (!t) return vueAccueil(DOMAINES.some((d) => d.page === idTheme && d.page !== 'index') ? idTheme : undefined);
   // Notion inconnue de ce thème : on joue la série complète.
   if (estNiveau(niveau)) return vueSerie(t, niveau, notion && t.notions.includes(notion) ? notion : undefined);
   return vueNiveaux(t);
 }
 
-window.addEventListener('hashchange', router);
-router();
+/**
+ * Démarre l'application. Appelé par le script de chaque page (page-*.ts) après
+ * l'enregistrement des générateurs de son domaine : l'ordre d'exécution des
+ * modules partagés entre pages n'est pas garanti au build.
+ */
+export function demarrer() {
+  window.addEventListener('hashchange', router);
+  router();
+}

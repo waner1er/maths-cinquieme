@@ -28,8 +28,10 @@ docs/HISTORIQUE.md.
   chronomètre activable, défi du jour (fait le 2 décembre 2026).
 - [x] **Phase 3** : proportionnalité, statistiques, probabilités, fonctions, échelle de
   probabilités (fait le 2 décembre 2026).
-- [ ] **Phase 5** : géométrie interactive ← *prochaine étape*
-- [ ] **Phase 6** : pensée informatique
+- [x] **Phase 5** : espace et géométrie (9 thèmes, réponse au clic, automatisme
+  « symétries sur quadrillage »), site découpé en trois pages, une par domaine
+  (fait le 2 décembre 2026).
+- [ ] **Phase 6** : pensée informatique ← *prochaine étape*
 
 ## 1. Le point de départ
 
@@ -241,6 +243,16 @@ Plus coûteuse, car il faut cliquer ou placer des points plutôt que taper une r
 - Constructions, perspectives et patrons : plutôt sous forme de choix sur des figures
   générées, la construction libre étant difficile à corriger automatiquement.
 
+*Fait le 2 décembre 2026* (détails dans HISTORIQUE.md, « Phase 5 ») : domaine
+« Espace et géométrie » sur l'accueil, 5 chapitres, 9 thèmes (`abscisses`,
+`coordonnees`, `aires`, `conversions`, `volumes`, `solides`, `triangles`, `angles`,
+`symetrie-centrale`) et l'automatisme `auto-symetries` ; 23 notions et fiches,
+14 pièges ; réponse au clic par un champ facultatif `clic` de `Question` (point
+placé au nœud le plus proche, ou cases cochées), au doigt ou au clavier (flèches,
+Espace, annonce au lecteur d'écran) ; π laissé en symbole, ou arrondi au dixième
+annoncé. Restent pour plus tard : constructions libres, propriétés des
+parallélogrammes, hauteurs et médianes, frises et pavages.
+
 ### Phase 6 : pensée informatique
 
 Programmes par blocs **affichés** (sans éditeur) : prévoir ce qu'affiche le programme,
@@ -249,8 +261,13 @@ ou par choix.
 
 ## 5. Points techniques à surveiller
 
-- **Taille du fichier unique** : 275 Ko au 2 décembre 2026 après la phase 3 (203 Ko après la phase 4, 44 Ko au départ). Tant qu'il reste sous ~300 Ko, on
-  garde un seul fichier. Au-delà, on découpera par domaine, avec des chemins relatifs.
+- **Taille des fichiers** : 275 Ko au 2 décembre 2026 après la phase 3 (203 Ko après
+  la phase 4, 44 Ko au départ). Pour la phase 5, le site est **découpé en une page
+  autonome par domaine** (choix fait avant de coder), avec des liens relatifs :
+  `index.html` 234 Ko (accueil, Nombres et calculs, automatismes), `donnees.html`
+  140 Ko, `geometrie.html` 134 Ko. Chaque page doit rester sous ~300 Ko ; la phase 6
+  pourra avoir sa propre page (`informatique.html`) sur le même modèle
+  (`src/lib/domaines/`, `src/pages/`, `src/scripts/page-*.ts`).
 - **Contenu juste** : chaque nouvelle notion arrive avec sa batterie de tests et une
   relecture d'un échantillon de corrections, comme pour les thèmes actuels.
 - **Stockage** : prévoir dès la phase 0 un nettoyage de l'historique (garder les N
@@ -357,7 +374,8 @@ Ordre retenu après les décisions :
    décembre 2026**.
 7. **Phase 3** (données, proportionnalité, probabilités, fonctions, automatisme
    « échelle de probabilités ») : **fait le 2 décembre 2026**.
-8. Phase 5 → Phase 6. L'automatisme « symétries sur quadrillage » viendra avec la
-   phase 5. Attention à la taille du fichier (275 Ko pour ~300 Ko de limite).
+8. **Phase 5** (espace et géométrie, réponse au clic, automatisme « symétries sur
+   quadrillage », découpage en trois pages) : **fait le 2 décembre 2026**.
+9. Phase 6 (pensée informatique) : prochaine étape, sans doute sur sa propre page.
 
 Chaque étape peut être publiée seule : le site reste utilisable entre deux étapes.

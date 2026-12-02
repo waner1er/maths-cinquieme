@@ -15,6 +15,12 @@ export function nb(v: number): string {
   return (r < 0 ? MOINS : '') + s;
 }
 
+/** Écriture avec les milliers séparés par une espace fine insécable : 6 100 000 ; 0,000 25 n'est pas groupé. */
+export function milliers(v: number): string {
+  const [e, d] = nb(v).split(',');
+  return e.replace(/\B(?=(\d{3})+$)/g, '\u202f') + (d ? `,${d}` : '');
+}
+
 /** Nombre entre parenthèses s'il est négatif : (−3). */
 export function nbp(v: number): string {
   return arrondi(v) < 0 ? `(${nb(v)})` : nb(v);

@@ -1,7 +1,7 @@
 /** Automatismes : lire l'abscisse d'un point sur une droite graduée (figure SVG). */
 import type { Piege, Question } from '../types';
 import { paliers, familles } from '../paliers';
-import { nb, arrondi, plus } from '../format';
+import { nb, nbp, arrondi, plus } from '../format';
 import { entier, parmi, pile, verifNombre } from '../outils';
 import { piege } from '../pieges';
 import { F, fr, txt } from '../fractions';
@@ -12,11 +12,14 @@ export interface Droite {
   n: number;
   /** Graduations étiquetées : rang (0 à n) et texte affiché. */
   etiquettes: { rang: number; texte: string }[];
-  /** Rang de la graduation où se trouve le point A. */
-  point: number;
+  /** Rang de la graduation où se trouve le point A (aucun point : droite pour placer un point). */
+  point?: number;
 }
 
 const L = 340, H = 74, G = 16, Y = 40;
+
+/** Repère de la droite pour une réponse au clic : la graduation n° k est le nœud (k ; 0). */
+export const repereDroite = (n: number) => ({ ox: G, oy: Y, u: (L - 2 * G - 10) / n, xmin: 0, xmax: n, ymin: 0, ymax: 0 });
 
 /** Figure SVG de la droite graduée. L'abscisse de A n'y est jamais écrite. */
 export function figureDroite(d: Droite): string {
@@ -26,9 +29,9 @@ export function figureDroite(d: Droite): string {
     return `<line x1="${x(k)}" y1="${Y - (long ? 9 : 6)}" x2="${x(k)}" y2="${Y + (long ? 9 : 6)}" class="graduation${long ? ' reperee' : ''}"/>`;
   }).join('');
   const textes = d.etiquettes.map((e) => `<text x="${x(e.rang)}" y="${Y + 27}" text-anchor="middle">${e.texte}</text>`).join('');
-  const point = `<circle cx="${x(d.point)}" cy="${Y}" r="5.5" class="point"/><text x="${x(d.point)}" y="${Y - 15}" text-anchor="middle" class="nom-point">A</text>`;
+  const point = d.point === undefined ? '' : `<circle cx="${x(d.point)}" cy="${Y}" r="5.5" class="point"/><text x="${x(d.point)}" y="${Y - 15}" text-anchor="middle" class="nom-point">A</text>`;
   const fleche = `<line x1="${G - 8}" y1="${Y}" x2="${L - G}" y2="${Y}" class="axe"/><path d="M${L - G + 6} ${Y} l-10 -5 v10 z" class="fleche"/>`;
-  const description = `Droite graduée de ${d.n} intervalles égaux. ${d.etiquettes.map((e) => `La graduation n° ${e.rang} porte le nombre ${e.texte}.`).join(' ')} Le point A est sur la graduation n° ${d.point}.`;
+  const description = `Droite graduée de ${d.n} intervalles égaux. ${d.etiquettes.map((e) => `La graduation n° ${e.rang} porte le nombre ${e.texte}.`).join(' ')} ${d.point === undefined ? 'Aucun point n’est placé.' : `Le point A est sur la graduation n° ${d.point}.`}`;
   return `<svg class="droite" viewBox="0 0 ${L} ${H}" role="img" aria-label="${description}">${fleche}${traits}${textes}${point}</svg>`;
 }
 
@@ -41,7 +44,7 @@ export function lireDroite(debut: number, pas: number, n: number, repere: number
   const fin = arrondi(debut + repere * pas);
   const droite: Droite = { n, etiquettes: [{ rang: 0, texte: nb(debut) }, { rang: repere, texte: nb(fin) }], point: rangA };
   const correction = [
-    repere === 1 ? `Une graduation vaut ${nb(fin)} − ${nb(debut)} = ${nb(pas)}.` : `Entre ${nb(debut)} et ${nb(fin)}, il y a ${repere} intervalles : une graduation vaut ${nb(fin - debut)} ÷ ${repere} = ${nb(pas)}.`,
+    repere === 1 ? `Une graduation vaut ${nb(fin)} − ${nbp(debut)} = ${nb(pas)}.` : `Entre ${nb(debut)} et ${nb(fin)}, il y a ${repere} intervalles : une graduation vaut ${nb(fin - debut)} ÷ ${repere} = ${nb(pas)}.`,
     `A est à ${rangA} graduation${rangA > 1 ? 's' : ''} de ${nb(debut)} : ${nb(debut)}${plus(rangA * pas)} = ${nb(v)}.`,
   ];
   const pieges: Piege[] = pas !== 1 ? [piege('pas-unite', arrondi(debut + rangA), `Tu as compté 1 par graduation : ici, une graduation vaut ${nb(pas)}.`)] : [];

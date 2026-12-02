@@ -1,6 +1,6 @@
 # Historique du projet : ce qui a été fait
 
-État au 2 décembre 2026 (lot 2, phase 0, cinq paliers, fractions et « démontrer / réfuter », fiches méthode et indices, bilan de cours ; depuis le 2 décembre, aucune progression enregistrée, voir « Plus aucune progression enregistrée » ; phase 4, automatismes et défi du jour ; phase 3, données, proportionnalité, probabilités et fonctions). Site en ligne : <https://waner1er.github.io/maths-cinquieme/>
+État au 2 décembre 2026 (lot 2, phase 0, cinq paliers, fractions et « démontrer / réfuter », fiches méthode et indices, bilan de cours ; depuis le 2 décembre, aucune progression enregistrée, voir « Plus aucune progression enregistrée » ; phase 4, automatismes et défi du jour ; phase 3, données, proportionnalité, probabilités et fonctions ; phase 5, espace et géométrie, et découpage en trois pages). Site en ligne : <https://waner1er.github.io/maths-cinquieme/>
 Dépôt : <https://github.com/waner1er/maths-cinquieme>
 
 ## Objectif de départ
@@ -25,8 +25,12 @@ détaillée, sans compte ni serveur.
 
 ```
 src/
-  pages/index.astro          la page unique
-  scripts/app.ts             interface : thèmes, niveaux, exercices, score
+  pages/index.astro          accueil, Nombres et calculs, automatismes (index.html)
+  pages/donnees.astro        Données, probabilités, proportionnalité (donnees.html)
+  pages/geometrie.astro      Espace et géométrie (geometrie.html)
+  layouts/Page.astro         mise en page commune aux trois pages
+  scripts/app.ts             interface : thèmes, niveaux, exercices, score, figures interactives
+  scripts/page-*.ts          point d'entrée de chaque page : enregistre son domaine, puis demarrer()
   styles/global.css          styles (mobile d'abord, couleur du niveau en accent)
   lib/
     parser.ts                parseur d'expressions maison
@@ -38,12 +42,18 @@ src/
     paliers.ts               cinq paliers à partir des niveaux d'un thème (Découverte, Défi)
     progression.ts           suggestion de palier d'après la série qui vient d'être jouée
     fractions.ts             outils des fractions : vérification exacte d'une réponse, simplification
-    themes.ts                registre des 29 thèmes et des 8 automatismes (avec leurs notions) ; Défi avec les thèmes voisins
+    catalogue.ts             les 38 thèmes et 9 automatismes sans générateurs (titres, chapitres, notions) ; page de chaque thème
+    registre.ts              thèmes jouables sur la page (remplis par domaines/) ; Défi avec les thèmes voisins
+    domaines/                générateurs et fiches de chaque page (nombres, donnees, geometrie ; tous : pour les tests)
+    themes.ts                registre complet (tous les domaines), pour les tests
     figures.ts               figures SVG (barres, disque, urne, roue, courbe) et tableaux, avec leur description
+    figures-geo.ts           figures de géométrie : repère, quadrillage, aires, solides, patrons, angles, triangle
+    clic.ts                  réponses au clic : nœud ou case sous le clic, codage, coordonnées
+    mesures.ts               réponses avec π (exacte ou arrondi annoncé), unités
     automatismes.ts          série mélangée des automatismes, défi du jour (graine = date)
     chrono.ts                chronomètre des automatismes (réglage de la visite, désactivé par défaut)
     score.ts                 points d'une série : 1 point, ou un demi-point après un indice
-    cours/                   fiches méthode, une par notion, rangées par chapitre (donnees.ts : phase 3)
+    cours/                   fiches méthode, une par notion, rangées par chapitre (donnees.ts : phase 3, geometrie.ts : phase 5) ; base.ts : registre des fiches
     generators/              un fichier par thème (auto-*.ts : automatismes)
 tests/
   parser.test.ts             parseur et formes
@@ -54,7 +64,9 @@ tests/
   progression.test.ts      suggestion de palier
   automatismes.test.ts     automatismes, série mélangée, défi du jour, chronomètre, aucun stockage
   donnees.test.ts          phase 3 : registre, calcul exact, réponses recalculées, figures
-scripts/inline.mjs           post-build : JS intégré dans le HTML
+  geometrie.test.ts        phase 5 : registre, clic, π, réponses recalculées, patrons, symétries
+  pages.test.ts            une page ne connaît que les thèmes et fiches de son domaine
+scripts/inline.mjs           post-build : JS regroupé (rolldown) et intégré dans chaque page HTML
 .github/workflows/deploy.yml tests + build + publication GitHub Pages
 ```
 
@@ -174,7 +186,8 @@ correction étape par étape.
   build, publication sur GitHub Pages (actions checkout v7, setup-node v7,
   upload-pages-artifact v5, deploy-pages v5, Node 24).
 - GitHub Pages est activé en mode « GitHub Actions ».
-- Pour le FTP : déposer `dist/index.html` seul.
+- Pour le FTP : déposer `dist/index.html` seul (depuis la phase 5 : les trois pages
+  `index.html`, `donnees.html`, `geometrie.html`, ensemble).
 
 ## Historique Git
 
@@ -951,10 +964,131 @@ corrections ; un conflit de classe CSS (`.barre` de la barre de progression, qui
 aucune écriture dans le stockage, aucune erreur JS. Fichier final : 275 Ko (limite
 fixée : ~300 Ko).
 
+## Phase 5 (2 décembre 2026) : espace et géométrie, trois pages
+
+**Le découpage en trois pages.** Le fichier unique faisait 275 Ko pour ~300 Ko de
+limite ; la géométrie l'aurait porté vers 340-360 Ko. Trois solutions ont été
+proposées avant de coder : une page par domaine, garder un seul fichier en
+relevant la limite, ou réduire la phase 5. **Choix retenu : une page par
+domaine**, chacune autonome (HTML, CSS et JS dans un seul fichier, sans autre
+chemin) :
+
+| Page | Contenu | Taille |
+|---|---|---|
+| `index.html` | accueil (tous les domaines), Nombres et calculs, automatismes, défi du jour | 234 Ko |
+| `donnees.html` | Données, probabilités, proportionnalité | 140 Ko |
+| `geometrie.html` | Espace et géométrie | 134 Ko |
+
+- **Liens** : relatifs (`geometrie.html#aires`), donc valables en `file://`, en FTP
+  dans un sous-dossier et sur GitHub Pages. L'accueil liste les thèmes des trois
+  pages grâce au catalogue (`catalogue.ts`, sans générateurs). « ‹ Thèmes » et le
+  titre ramènent depuis une page de domaine à `index.html#donnees` ou
+  `#geometrie`, qui affiche l'accueil à la section du domaine.
+- **Adresses inchangées** : une adresse d'avant le découpage
+  (`index.html#moyenne/vert`) ou un thème tapé sur la mauvaise page renvoie vers la
+  bonne page, en gardant le palier et la notion. Les identifiants de thèmes, de
+  paliers, de notions et de pièges ne changent pas.
+- **Code** : chaque page n'enregistre que ses générateurs et ses fiches
+  (`src/lib/domaines/`, `registre.ts`, `cours/base.ts`) ; le code commun est
+  recopié dans chaque page. Les fiches de l'échelle des probabilités sont passées
+  dans `cours/automatismes.ts` (les automatismes sont sur `index.html`).
+- **Build** : Vite partage le code commun entre les pages dans des fichiers à part ;
+  `scripts/inline.mjs` les regroupe avec rolldown (déjà utilisé par Vite, ajouté en
+  dépendance de développement à la même version, 1.3.4) en un seul script par page.
+  L'ordre d'exécution des modules partagés n'étant pas garanti, l'application
+  démarre explicitement (`demarrer()`) après l'enregistrement du domaine.
+- **FTP** : déposer les trois fichiers ensemble (au lieu d'un seul).
+
+**Ce que voit l'élève.** Un troisième domaine sur l'accueil, « Espace et
+géométrie », avec cinq chapitres et neuf thèmes (30 à 38), et un neuvième
+automatisme. Chaque thème a ses cinq paliers, l'écran de choix avec exemples, les
+fiches, indices, pièges, le bilan et les séries ciblées.
+
+| Chapitre | Thème | Identifiant | Notions | Exemples |
+|---|---|---|---|---|
+| Repérage | Abscisses sur une droite | `abscisses` | `abscisse-lire`, `abscisse-placer` | lire l'abscisse de A ; placer B d'abscisse −1,75 au clic (pas de 1, 2, 5, 10, 0,5, 0,25, 0,1…) |
+| | Coordonnées dans un repère | `coordonnees` | `coordonnees-lire`, `coordonnees-placer` | lire A(−3 ; 2) (réponse tapée « (−3 ; 2) ») ; placer B(4 ; −1) au clic ; points sur les axes, plusieurs points |
+| Aires et conversions | Aires | `aires` | `aire-triangle`, `aire-parallelogramme`, `aire-disque` | base et hauteur (côté oblique dessiné pour distraire), disque : rayon ou diamètre, valeur exacte « 25π » ou arrondi au dixième annoncé |
+| | Conversions | `conversions` | `conversion-longueur`, `conversion-aire`, `conversion-volume` | 3,5 m = ? cm, 4 m² = ? dm², 2 m³ = ? dm³, 1 dm³ = 1 L, 1 cm³ = 1 mL |
+| Solides | Volumes | `volumes` | `volume-pave`, `volume-prisme`, `volume-cylindre` | pavé et cube, prisme droit à base triangulaire, cylindre (π exact ou arrondi) |
+| | Perspectives et patrons | `solides` | `perspective`, `patron` | nom du solide en perspective cavalière, faces / arêtes / sommets, patron de cube ou non, quel solide pour ce patron |
+| Triangles et angles | Angles et côtés d'un triangle | `triangles` | `somme-angles`, `inegalite-triangulaire` | troisième angle, isocèle, rectangle ; le triangle existe-t-il ? ; plus grand troisième côté entier |
+| | Angles et parallèles | `angles` | `angles-reconnaitre`, `angles-paralleles` | alternes-internes, correspondants ou ni l'un ni l'autre ; mesure avec des parallèles ; les droites sont-elles parallèles ? |
+| Symétrie centrale | Symétrie centrale | `symetrie-centrale` | `symetrique-point`, `symetrique-figure`, `centre-symetrie` | placer A′ symétrique de A par rapport à I ; cocher les cases de l'image d'une figure ; la figure a-t-elle un centre de symétrie ? |
+| Automatismes | Symétries sur quadrillage | `auto-symetries` | `symetrie-axiale-cases`, `symetrie-centrale-cases` | cocher l'image par une symétrie d'axe vertical ou horizontal, ou de centre O |
+
+**La réponse au clic.** Champ facultatif `clic` de `Question` (les autres
+questions ne changent pas, `generate(niveau)` est gardé) : la figure SVG porte son
+repère (origine, taille d'une unité, bornes) et la solution. Deux modes :
+
+- **point** : le clic (souris ou doigt) va au nœud le plus proche de la grille,
+  donc vérifié « à la case près » ; un second clic déplace le point ;
+- **cases** : chaque clic coche ou décoche une case ; les cases de la figure de
+  départ ne se cochent pas ; « Tout effacer ».
+
+La réponse est transmise à `verifier` sous forme de texte (`(2 ; −1)`, `2,5` ou
+`3:1 4:1`), ce qui garde la correction, les pièges et le bilan communs à toutes les
+questions. **Clavier** : la figure prend le focus ; les flèches déplacent un
+curseur (pointillés), Espace ou Entrée place le point ou coche la case, et le
+lecteur d'écran annonce la position (« (2 ; −1) », « colonne 3, ligne 2,
+cochée »). Après la réponse, la solution est dessinée en vert, les erreurs en
+rouge pointillé, le choix de l'élève en bleu ; l'exemple résolu de Découverte et
+le bilan montrent aussi la solution sur la figure.
+
+**Comment c'est fait.**
+
+- **Figures** (`figures-geo.ts`) : chaque SVG a `role="img"` et une description qui
+  donne ce qu'il faut pour répondre (positions des points par rapport aux axes,
+  cases numérotées depuis le coin en bas à gauche, mesures, arêtes cachées) ; la
+  figure d'un point à placer ne montre jamais ce point. Classes préfixées `g-`
+  pour ne pas croiser les classes existantes (`.grille`, `.barre`, `.point`…).
+  Figures « pas en vraie grandeur » quand c'est le cas.
+- **π** (`mesures.ts`) : valeur exacte attendue avec π (« 25π », « 25 × π »,
+  « 5²π » acceptés ; une valeur approchée est signalée « presque ») ; quand un
+  arrondi est demandé, l'énoncé l'annonce (« arrondie au dixième, touche π ou
+  π ≈ 3,14 ») et les deux arrondis sont acceptés. Touche π sur le mini-clavier.
+- **Coordonnées** : « (abscisse ; ordonnée) », parenthèses facultatives ;
+  « (2, 5) » est signalé (point-virgule attendu). Touche « ; » sur le mini-clavier.
+- **Patrons de cube** : on fait rouler un cube sur les six carrés ; c'est un patron
+  si chaque carré reçoit une face différente.
+- **Pièges** : nouveau champ facultatif `canonique` de `Question` pour reconnaître
+  les pièges quand le parseur ne sait pas lire la réponse (coordonnées, cases dans
+  n'importe quel ordre, multiples de π).
+- **21 notions** avec leur fiche (`src/lib/cours/geometrie.ts`), plus 2 pour
+  l'automatisme (`cours/automatismes.ts`) ; **14 pièges** nouveaux (91 au
+  catalogue) : `coordonnees-inversees`, `signe-oppose`, `triangle-sans-moitie`,
+  `cote-au-lieu-hauteur`, `diametre-rayon`, `conversion-facteur-10`,
+  `aretes-cachees`, `somme-angles-360`, `plus-grand-cote`,
+  `alternes-correspondants`, `retournement`, `glissement`, `patron-superposition`,
+  `angle-supplementaire` (plus des pièges réutilisés : `pas-unite`,
+  `aire-perimetre`, `virgule-sens`, `somme-au-lieu-produit`).
+- Espace insécable entre nombre et unité ; grands nombres groupés par milliers
+  dans les corrections des conversions.
+
+Tests : 1496 (300 de plus) : les tests génériques couvrent les 10 nouveaux
+générateurs (400 tirages par palier, séries, aperçus, Découverte, Défi, notions et
+fiches, pièges, typographie) ; `tests/geometrie.test.ts` recalcule les réponses
+autrement : abscisses et coordonnées relues dans la description des figures, aires
+et volumes à partir des mesures décrites, conversions avec une table de puissances
+de 10 écrite dans le test, relation d'Euler pour les faces, arêtes et sommets,
+**11 patrons de cube** retrouvés par énumération, somme 180° et inégalité
+triangulaire depuis l'énoncé, nature des angles depuis la description, images par
+symétrie en faisant tourner le centre des cases autour de O ; `tests/pages.test.ts`
+vérifie qu'une page ne connaît que ses thèmes et ses fiches. Vérifié dans Chrome
+headless (`file://`) à 390 px et 1280 px, clair et sombre : accueil par domaine,
+retour d'une page de domaine à sa section, anciennes adresses redirigées, point
+placé au clic (à côté du nœud : arrondi), réponse fausse avec la solution dessinée,
+cases cochées et décochées, curseur au clavier avec annonce, série mélangée des
+automatismes avec une question au clic, figures de chaque thème ; deux retouches
+après relecture des captures (couleur du choix de l'élève, qui se confondait avec
+la solution au palier Facile ; patron trop grand sur téléphone). Aucun
+débordement, aucune écriture dans le stockage, aucune erreur JS.
+
 ## Écarts assumés par rapport à la demande initiale
 
 - **Une page au lieu de plusieurs** : nécessaire pour avoir un fichier unique, sans
-  chemin à configurer.
+  chemin à configurer. Depuis la phase 5 : une page autonome par domaine (trois
+  fichiers), pour rester sous ~300 Ko par fichier.
 - **Développer** : l'expression de départ recopiée n'est pas acceptée ; la réponse
   doit être sans parenthèses et réduite.
 
@@ -984,5 +1118,11 @@ fixée : ~300 Ko).
 - Phase 3 : pas de construction de diagramme (lecture seulement), pas d'histogramme
   ni de répétition d'expériences (fréquence qui se stabilise) ; les courbes ne
   passent que par des points entiers de la grille.
-- Le fichier unique fait 275 Ko : la phase 5 (géométrie) devra rester sobre ou
-  découper la page par domaine.
+- Trois pages au lieu d'une : passer d'un domaine à l'autre recharge la page (un
+  réglage de la visite, comme le chronomètre, revient alors à sa valeur par
+  défaut) ; en FTP, il faut déposer les trois fichiers.
+- Phase 5 : pas de construction libre (compas, équerre) ni de propriétés des
+  parallélogrammes, hauteurs et médianes ; les perspectives et patrons se
+  travaillent par des choix. Les figures d'aires et d'angles ne sont pas en vraie
+  grandeur. Sur la droite graduée, le lecteur d'écran annonce le numéro de la
+  graduation, pas sa valeur.
