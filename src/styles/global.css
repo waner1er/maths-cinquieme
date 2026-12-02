@@ -597,3 +597,59 @@ details.etat .liste-notions { margin-top: 0.4rem; }
   .grille-tableau > :nth-child(2) { grid-area: progression; }
   .grille-tableau > :nth-child(3) { grid-area: dernieres; }
 }
+
+/* ---------- Profils (prénoms) ---------- */
+.profil-actif {
+  margin-left: auto;
+  align-self: center;
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  min-width: 0;
+  padding: 0.2rem 0.25rem 0.2rem 0.7rem;
+  border: 1.5px solid var(--accent); border-radius: 999px;
+  color: var(--texte); text-decoration: none;
+  font-size: 0.95rem;
+}
+.profil-actif .prenom { font-weight: 700; min-width: 0; max-width: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profil-actif .changer { flex: none; font-size: 0.8rem; font-weight: 700; color: var(--surface); background: var(--accent); border-radius: 999px; padding: 0.15rem 0.6rem; }
+.profil-actif:hover .changer { text-decoration: underline; }
+/* Téléphone : le prénom prend la place du sous-titre. */
+@media (max-width: 519px) { .entete:has(.profil-actif:not([hidden])) .sous-titre { display: none; } }
+
+.liste-profils { list-style: none; margin: 0 0 1.25rem; padding: 0; display: grid; gap: 0.75rem; }
+@media (min-width: 560px) { .liste-profils { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 960px) { .liste-profils { grid-template-columns: repeat(3, 1fr); } }
+.profil { display: grid; gap: 0.45rem; align-content: start; min-width: 0; }
+.choisir-profil {
+  font: inherit; text-align: left; cursor: pointer;
+  display: grid; gap: 0.1rem;
+  width: 100%;
+  padding: 0.9rem 1rem;
+  background: var(--surface); color: var(--texte);
+  border: 1px solid var(--bord); border-radius: var(--rayon);
+  transition: border-color 0.15s, transform 0.15s;
+}
+.choisir-profil:hover { border-color: var(--neutre); transform: translateY(-1px); }
+.profil.actif .choisir-profil { border: 2px solid var(--encre); background: var(--encre-clair); }
+.choisir-profil .prenom { font-weight: 800; font-size: 1.25rem; overflow-wrap: anywhere; }
+.choisir-profil .resume { color: var(--doux); font-size: 0.95rem; }
+.choisir-profil .actuel { color: var(--encre); font-size: 0.85rem; font-weight: 700; }
+.gestion { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.bouton.danger { --accent: var(--rouge); background: var(--rouge); color: var(--surface); }
+.bouton.danger-contour { --accent: var(--rouge); }
+.confirmer-suppression { padding: 0.8rem 1rem; border: 2px solid var(--rouge); border-radius: var(--rayon); background: var(--rouge-clair); }
+.confirmer-suppression p { margin: 0; }
+
+.form-prenom { display: grid; gap: 0.4rem; }
+.form-prenom label { font-weight: 700; }
+.ligne-prenom { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.ligne-prenom .saisie { flex: 1 1 11rem; font-size: 1.25rem; }
+.ligne-prenom .bouton { flex: 1 0 auto; }
+@media (min-width: 560px) { .ligne-prenom .bouton { flex: 0 0 auto; } }
+.saisie[aria-invalid='true'] { border-color: var(--rouge); }
+.erreur-prenom { margin: 0; color: var(--rouge); font-weight: 600; }
+.erreur-prenom:empty { display: none; }
+.premier-profil, .ajout-profil { display: grid; gap: 0.8rem; max-width: calc(var(--largeur-serie, 46rem) - 2rem); }
+.premier-profil p { margin: 0; }
+.premier-profil .note, .note { color: var(--doux); font-size: 0.95rem; }
+.bouton.lien-discret { justify-self: start; border-color: transparent; color: var(--doux); padding-left: 0; }
+.gerer-profils { margin-top: 1rem; }

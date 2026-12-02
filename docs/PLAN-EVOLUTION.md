@@ -26,8 +26,9 @@ docs/HISTORIQUE.md.
     thème oublié ou peu travaillé, erreurs fréquentes ; accueil et fin de série)
   - [x] Tableau de bord (`#tableau-de-bord` : notions maîtrisées / en cours / à
     revoir, progression par thème et palier, dernières séries)
-  - [ ] Profils (prénoms) ← *prochaine étape*
-  - [ ] Export / import, PWA
+  - [x] Profils (prénoms : `#profils`, choix à l'ouverture, prénom dans l'en-tête,
+    renommer, supprimer)
+  - [ ] Export / import, PWA ← *prochaine étape*
 - [ ] **Phase 4** : automatismes, chronomètre activable, défi du jour
 - [ ] **Phase 3** : proportionnalité, statistiques, probabilités, fonctions
 - [ ] **Phase 5** : géométrie interactive
@@ -129,7 +130,8 @@ But : préparer l'extension sans changer ce que voit l'élève.
   notions maîtrisées (vert), en cours (orange), à revoir (rouge). *(Fait le 2 décembre
   2026 : `#tableau-de-bord`, `src/lib/tableau-de-bord.ts`.)*
 - **Profils** : choix d'un prénom à l'ouverture, sans mot de passe (frères et sœurs sur
-  la même tablette).
+  la même tablette). *(Fait le 2 décembre 2026 : `src/lib/profils.ts`, écran « Qui
+  s'entraîne ? » `#profils`, prénom dans l'en-tête ; stockage v2 inchangé.)*
 - **Export / import** de la progression et **PWA** (option B et C).
 
 #### Le bilan de cours en fin de série
@@ -241,7 +243,7 @@ ou par choix.
 
 | # | Question | Décision (1er décembre 2026) |
 |---|---|---|
-| 1 | Profils par prénom sur un même appareil | **Reporté** : on verra plus tard. Le stockage de la phase 0 est prévu pour les ajouter sans migration. |
+| 1 | Profils par prénom sur un même appareil | **Reporté** le 1er décembre, **fait le 2 décembre 2026**, sans migration (stockage v2 inchangé). |
 | 2 | Chronomètre dans les automatismes | **Activable** : un réglage permet de l'activer ou non, désactivé par défaut. |
 | 3 | Demi-point après un indice | **Oui** : une réponse juste après un indice rapporte un demi-point. |
 | 4 | Quelle partie du programme ajouter en premier | **A : terminer « Nombres et calculs »**, commencé tout de suite (phase 2 avancée avant les phases 0 et 1, sauf les fractions qui attendent le calcul exact de la phase 0). |
@@ -321,8 +323,13 @@ Ordre retenu après les décisions :
      de la liste, deux dernières séries réussies sans erreur ni indice ; en cours
      sinon) ; progression par chapitre, thème et palier ; 10 dernières séries.
      Champ facultatif `notions` enregistré pour toutes les séries.
-   - **Lot suivant** : profils (prénoms).
-   - Ensuite : export / import, PWA.
+   - **Sixième lot, fait le 2 décembre 2026** : profils (prénoms). Écran « Qui
+     s'entraîne ? » (`#profils`) à l'ouverture s'il y a plusieurs profils ou un
+     profil sans prénom ; prénom dans l'en-tête avec « Changer » ; le profil
+     « defaut » reçoit un prénom (données gardées) ; renommer, supprimer (confirmé,
+     jamais le dernier) ; prénoms de 20 caractères au plus, sans doublon, 8 profils
+     au plus. Stockage v2 inchangé, relu avant chaque écriture (plusieurs onglets).
+   - **Lot suivant** : export / import, PWA.
 6. Phase 4 (automatismes, chronomètre activable) → Phase 3 → Phase 5 → Phase 6.
 
 Chaque étape peut être publiée seule : le site reste utilisable entre deux étapes.

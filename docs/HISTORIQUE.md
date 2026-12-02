@@ -689,6 +689,79 @@ palier : Découverte en pleine largeur, puis deux colonnes. Les séries et la li
 compris, pour la lecture et la saisie. Téléphone (390 px) inchangé. Favicon au bleu
 stylo.
 
+## Phase 1, sixième lot (2 décembre 2026) : profils (prénoms)
+
+**Le principe.** Plusieurs prénoms sur le même appareil, sans mot de passe (frères et
+sœurs sur la même tablette). Chaque profil a ses records, son historique, sa liste
+« Mes erreurs », sa suggestion « Que faire maintenant ? » et son tableau de bord :
+tout est lu dans le profil actif, rien ne se mélange. Les règles sont dans
+`src/lib/profils.ts` (module pur, qui modifie les données passées en paramètre),
+l'affichage dans `app.ts`.
+
+**À l'ouverture.** L'écran « Qui s'entraîne ? » (adresse `#profils`) s'affiche
+d'abord s'il y a **plusieurs profils**, ou si le seul profil **n'a pas encore de
+prénom** ; une adresse profonde (`#reduire/vert`, `#tableau-de-bord`) est ouverte
+une fois le prénom touché. Avec **un seul profil nommé**, on entre directement (choix :
+pas d'écran inutile pour un enfant seul). Le prénom est rappelé dans l'en-tête, avec
+un bouton « Changer » qui ramène à `#profils`. Sur téléphone, il remplace le
+sous-titre.
+
+**Le profil « defaut ».** Les données existantes restent le premier profil
+(identifiant `defaut`). Tant qu'il s'appelle « défaut », il n'a pas de prénom (ce nom
+est donc réservé ; aucun nouveau champ). Sans aucun résultat : « Bienvenue ! Écris
+ton prénom ». Avec des résultats : « Des résultats sont déjà enregistrés sur cet
+appareil (2 séries, la dernière hier). À qui sont-ils ? Donne-leur un prénom : ils
+seront gardés tels quels. », puis la liste des profils, où chacun peut ajouter le
+sien. « Continuer sans prénom » reste possible (la question revient à l'ouverture
+suivante).
+
+**Gérer les profils.** Sur `#profils` : une carte par prénom (nombre de séries, date
+de la dernière, « Profil actuel »), « Nouveau prénom » (le profil créé devient
+actif), et « Renommer ou supprimer un profil ». La suppression demande une
+confirmation sur place (« Ses 12 séries, ses records et sa liste « Mes erreurs »
+seront effacés de cet appareil. C'est définitif. ») ; le dernier profil n'a pas de
+bouton Supprimer. Supprimer le profil actif ramène au choix. Pas de fenêtre
+`confirm()`.
+
+**Prénoms.** 20 caractères au plus ; lettres (accents compris), chiffres, espaces,
+tirets, apostrophes, points ; espaces en trop et caractères invisibles retirés ;
+doublons refusés, majuscules confondues (« léa » = « Léa », mais « Lea » ≠ « Léa ») ;
+au plus 8 profils. Message d'erreur sous le champ. Affichage sûr à deux niveaux : les
+caractères `< > & " /` sont refusés, et les prénoms ne passent jamais par
+`innerHTML` (toujours insérés comme texte).
+
+**Stockage.** Format v2 inchangé, aucun nouveau champ : `profils` et `profilActif`
+servent tels qu'ils avaient été prévus. Nouveaux profils `p1`, `p2`… Deux
+robustesses ajoutées : un profil abîmé est écarté sans faire perdre les autres (avant,
+toutes les données repartaient des anciens records) ; avant chaque écriture, le
+stockage est relu, pour que deux onglets ouverts sur deux profils ne s'écrasent pas
+(si le profil de l'onglet a été supprimé ailleurs, la série n'est pas enregistrée,
+plutôt que d'aller dans le profil de quelqu'un d'autre).
+
+Tests : 751 (25 de plus, `tests/profils.test.ts`) : nettoyage et validation des
+prénoms (HTML, caractères, longueur, « défaut », doublons), création, plafond,
+renommage, suppression (jamais le dernier, profil actif), changement (identifiants
+inexistants comme `__proto__`), première création, choix à l'ouverture, résumé ;
+dans le stockage : isolement des records, de l'historique, de « Mes erreurs », de la
+suggestion et du tableau de bord, relecture ; données v2 à un seul profil relues
+sans perte puis nommées ; anciennes séries sans `pieges`, `aides` ni `notions` ;
+profil abîmé ; deux onglets ; historique limité par profil. Aucune régression.
+
+Vérifié dans Chrome headless à 390 px (`file://`), clair et sombre : première visite
+(prénom HTML refusé, « Léa » accepté, accueil), données d'avant les profils (2 séries
+gardées, records intacts), doublon refusé, création de Tom depuis `#reduire/vert`
+(série ouverte, records vides, pas de « Mes erreurs », suggestion « Pour
+commencer »), réouverture avec deux profils sur `#tableau-de-bord` (choix d'abord),
+renommage en « Tom-Lucas », suppression annulée puis confirmée ; aucun débordement
+horizontal, aucune espace ordinaire devant ? ! : ;, aucune erreur JS. Fichier final :
+207 Ko.
+
+**Incident.** Ce travail a été mené en même temps qu'une autre session (mise en page
+grand écran) : le commit « Grand écran » a embarqué par erreur une partie des profils,
+et le site en ligne a planté (`majEntete` non défini) jusqu'au commit suivant, qui l'a
+retirée. Ce lot remet l'ensemble, complet. À retenir : une seule session à la fois
+sur le dépôt.
+
 ## Écarts assumés par rapport à la demande initiale
 
 - **Une page au lieu de plusieurs** : nécessaire pour avoir un fichier unique, sans
@@ -700,6 +773,8 @@ stylo.
 
 - Les meilleurs scores restent **sur l'appareil et le navigateur** utilisés ;
   effacer les données du site les supprime.
+- Profils sans mot de passe : un enfant peut ouvrir (ou supprimer, après
+  confirmation) le profil d'un autre. C'est voulu pour une tablette familiale.
 - Les exercices existants comparent les réponses en décimaux avec une tolérance ; le
   calcul exact (phase 0) est réservé aux fractions.
 - Un piège n'est reconnu que si la réponse fausse est exactement celle prévue : une

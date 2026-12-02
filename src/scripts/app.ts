@@ -20,6 +20,7 @@ import { typo } from '../lib/format';
 import { ADRESSE_REVISION, connues, creerSerieRevision, palierRevision } from '../lib/mes-erreurs';
 import { ecartJours, jour, type Changement, type Revision } from '../lib/revisions';
 import { prochainExercice } from '../lib/prochain';
+import { ADRESSE_PROFILS, PRENOM_MAX, PROFILS_MAX, aDesDonnees, choixAOuverture, listeProfils, nomAffiche, premiereCreation, resumeProfil, type Resultat as ResultatProfil } from '../lib/profils';
 import { ADRESSE_TABLEAU, compterEtats, dateRelative, dernieresSeries, etatsNotions, progressionParChapitre, SERIES_MAITRISE, type EtatNotion, type NotionSuivie } from '../lib/tableau-de-bord';
 
 const app = document.getElementById('app')!;
@@ -28,6 +29,8 @@ const app = document.getElementById('app')!;
 
 const stockage = new Stockage();
 const lireRecord = (t: string, n: Niveau) => stockage.record(t, n);
+/** Le profil de cette visite a été choisi (ou il n'y avait rien à choisir). */
+let profilChoisi = !choixAOuverture(stockage.tout);
 
 // ---------- Utilitaires DOM ----------
 
@@ -415,6 +418,242 @@ function vueTableauDeBord() {
   blocs.push(el('div', { class: 'grille-tableau' }, blocNotions(), blocProgression(), blocDernieres()));
   app.replaceChildren(...blocs);
   empilerFractions(app);
+}
+
+// ---------- Profils (prénoms, règles dans lib/profils.ts) ----------
+// Les prénoms ne passent jamais par innerHTML : el() les insère comme texte.
+
+/** Prénom du profil actif, dans l'en-tête, avec un lien pour en changer. */
+const puceProfil = el('a', { class: 'profil-actif', href: `#${ADRESSE_PROFILS}` });
+puceProfil.hidden = true;
+document.querySelector('.entete')?.append(puceProfil);
+
+function majEntete() {
+  puceProfil.hidden = !profilChoisi;
+  if (!profilChoisi) return;
+  const nom = nomAffiche(stockage.profil);
+  puceProfil.replaceChildren(el('span', { class: 'prenom' }, nom), el('span', { class: 'changer', 'aria-hidden': 'true' }, 'Changer'));
+  puceProfil.setAttribute('aria-label', `Profil de ${nom}. Changer de profil`);
+}
+
+/** Le profil est choisi : on va là où l'adresse le demandait (l'accueil depuis #profils). */
+function entrer() {
+  profilChoisi = true;
+  edition = null;
+  modeGestion = false;
+  const [id] = decodeURIComponent(location.hash.slice(1)).split('/');
+  if (id === ADRESSE_PROFILS) location.hash = '';
+  else router();
+}
+
+/** Profil en cours de modification sur l'écran des profils. */
+let edition: { id: string; mode: 'renommer' | 'supprimer' } | null = null;
+/** Boutons « Renommer » et « Supprimer » visibles. */
+let modeGestion = false;
+let compteurChamps = 0;
+
+/** Formulaire d'un prénom : champ, bouton, message d'erreur sous le champ. */
+function formPrenom(o: { label: string; bouton: string; valeur?: string; action: (prenom: string) => ResultatProfil; succes: () => void; annuler?: () => void }): HTMLFormElement {
+  const id = `prenom-${++compteurChamps}`;
+  const champ = el('input', {
+    id,
+    class: 'saisie',
+    type: 'text',
+    maxlength: String(PRENOM_MAX),
+    autocomplete: 'off',
+    autocapitalize: 'words',
+    spellcheck: 'false',
+    enterkeyhint: 'done',
+    'aria-describedby': `${id}-erreur`,
+  });
+  champ.value = o.valeur ?? '';
+  const erreur = el('p', { id: `${id}-erreur`, class: 'erreur-prenom', role: 'alert' });
+  const boutons: HTMLElement[] = [el('button', { class: 'bouton principal', type: 'submit' }, o.bouton)];
+  if (o.annuler) {
+    const annuler = el('button', { class: 'bouton', type: 'button' }, 'Annuler');
+    annuler.addEventListener('click', o.annuler);
+    boutons.push(annuler);
+  }
+  const form = el('form', { class: 'form-prenom' }, el('label', { for: id }, o.label), el('div', { class: 'ligne-prenom' }, champ, ...boutons), erreur);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const r = o.action(champ.value);
+    if (r.ok) return o.succes();
+    erreur.textContent = r.erreur;
+    champ.setAttribute('aria-invalid', 'true');
+    champ.focus();
+  });
+  return form;
+}
+
+/** « 12 séries · hier », ou « Pas encore de série ». */
+function texteResume(id: string): string {
+  const p = stockage.tout.profils[id];
+  const r = resumeProfil(p);
+  if (r.series) return `${series(r.series)} · ${dateRelative(r.dernierJour!, jour(new Date()))}`;
+  return aDesDonnees(p) ? 'Des meilleurs scores, pas encore de série' : 'Pas encore de série';
+}
+
+/** « 2 séries, la dernière hier » (dans une phrase). */
+function resumePhrase(p: Parameters<typeof resumeProfil>[0]): string {
+  const r = resumeProfil(p);
+  return r.series ? `${series(r.series)}, la dernière ${dateRelative(r.dernierJour!, jour(new Date()))}` : 'des meilleurs scores';
+}
+
+/** Une carte de la liste des profils (choisir, renommer, supprimer). */
+function carteProfil(id: string, nb: number): HTMLElement {
+  const p = stockage.tout.profils[id];
+  const nom = nomAffiche(p);
+  const actuel = profilChoisi && id === stockage.idActif;
+  const li = el('li', { class: `profil${actuel ? ' actif' : ''}` });
+
+  if (edition?.id === id && edition.mode === 'renommer') {
+    li.append(
+      formPrenom({
+        label: `Nouveau prénom pour « ${nom} »`,
+        bouton: 'Enregistrer',
+        valeur: p.nom === nom ? nom : '',
+        action: (prenom) => stockage.renommerProfil(id, prenom),
+        succes: () => {
+          edition = null;
+          vueProfils();
+        },
+        annuler: () => {
+          edition = null;
+          vueProfils();
+        },
+      }),
+    );
+    return li;
+  }
+
+  if (edition?.id === id && edition.mode === 'supprimer') {
+    const r = resumeProfil(p);
+    const oui = el('button', { class: 'bouton danger', type: 'button' }, 'Oui, supprimer');
+    const non = el('button', { class: 'bouton', type: 'button' }, 'Annuler');
+    oui.addEventListener('click', () => {
+      const etaitActif = id === stockage.idActif;
+      if (stockage.supprimerProfil(id).ok && etaitActif) profilChoisi = false;
+      edition = null;
+      majEntete();
+      vueProfils();
+    });
+    non.addEventListener('click', () => {
+      edition = null;
+      vueProfils();
+    });
+    li.classList.add('confirmer-suppression');
+    li.append(
+      el('p', {}, el('strong', {}, `Supprimer le profil « ${nom} » ?`)),
+      el('p', {}, `${r.series ? `Ses ${series(r.series)}, ses records` : 'Ses records'} et sa liste « Mes erreurs » seront effacés de cet appareil. C’est définitif.`),
+      el('div', { class: 'ligne-prenom' }, oui, non),
+    );
+    li.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') non.click();
+    });
+    return li;
+  }
+
+  const choisir = el(
+    'button',
+    { class: 'choisir-profil', type: 'button' },
+    el('span', { class: 'prenom' }, nom),
+    el('span', { class: 'resume' }, texteResume(id)),
+    ...(actuel ? [el('span', { class: 'actuel' }, 'Profil actuel')] : []),
+  );
+  choisir.addEventListener('click', () => {
+    stockage.changerProfil(id);
+    entrer();
+  });
+  li.append(choisir);
+  if (modeGestion) {
+    const renommer = el('button', { class: 'bouton petit', type: 'button' }, 'Renommer');
+    renommer.addEventListener('click', () => {
+      edition = { id, mode: 'renommer' };
+      vueProfils();
+    });
+    const gestion = el('div', { class: 'gestion' }, renommer);
+    if (nb > 1) {
+      const supprimer = el('button', { class: 'bouton petit danger-contour', type: 'button' }, 'Supprimer');
+      supprimer.addEventListener('click', () => {
+        edition = { id, mode: 'supprimer' };
+        vueProfils();
+      });
+      gestion.append(supprimer);
+    }
+    li.append(gestion);
+  }
+  return li;
+}
+
+/** Première visite (ou données d'avant les profils) : donner un prénom au profil existant. */
+function vuePremierProfil() {
+  const p = stockage.profil;
+  const sansPrenom = el('button', { class: 'bouton petit lien-discret', type: 'button' }, 'Continuer sans prénom');
+  sansPrenom.addEventListener('click', entrer);
+  let blocs: Node[];
+  if (aDesDonnees(p)) {
+    blocs = [
+      el('h1', {}, 'Qui s’entraîne ?'),
+      el(
+        'section',
+        { class: 'carte premier-profil' },
+        el('p', {}, `Des résultats sont déjà enregistrés sur cet appareil (${resumePhrase(p)}). À qui sont-ils ? Donne-leur un prénom : ils seront gardés tels quels.`),
+        formPrenom({ label: 'Prénom de la personne qui a joué ces séries', bouton: 'Enregistrer', action: (prenom) => stockage.renommerProfil(stockage.idActif, prenom), succes: () => vueProfils() }),
+        el('p', { class: 'note' }, 'Ensuite, chacun pourra ajouter son prénom : frères et sœurs gardent leurs résultats à part, sans mot de passe.'),
+        sansPrenom,
+      ),
+    ];
+  } else {
+    blocs = [
+      el('h1', {}, 'Bienvenue !'),
+      el(
+        'section',
+        { class: 'carte premier-profil' },
+        el('p', {}, 'Écris ton prénom : tes records, tes séries et ta liste « Mes erreurs » seront enregistrés à ton nom, sur cet appareil. Pas besoin de mot de passe.'),
+        formPrenom({ label: 'Ton prénom', bouton: 'C’est parti', action: (prenom) => stockage.renommerProfil(stockage.idActif, prenom), succes: entrer }),
+        el('p', { class: 'note' }, 'Frères et sœurs sur la même tablette ? Chacun pourra ajouter son prénom avec le bouton « Changer », en haut de la page.'),
+        sansPrenom,
+      ),
+    ];
+  }
+  app.replaceChildren(...(profilChoisi ? [el('a', { class: 'retour', href: '#' }, '‹ Thèmes')] : []), ...blocs);
+  app.querySelector<HTMLInputElement>('.saisie')?.focus();
+}
+
+/** #profils, et à l'ouverture : « Qui s'entraîne ? ». */
+function vueProfils() {
+  niveauCourant(null);
+  document.title = 'Qui s’entraîne ? – Maths 5e';
+  majEntete();
+  if (premiereCreation(stockage.tout)) return vuePremierProfil();
+  const profils = listeProfils(stockage.tout);
+  const blocs: Node[] = [];
+  if (profilChoisi) blocs.push(el('a', { class: 'retour', href: '#' }, '‹ Thèmes'));
+  blocs.push(
+    el('h1', {}, 'Qui s’entraîne ?'),
+    el('p', { class: 'intro' }, 'Touche ton prénom. Chacun garde ses records, ses séries et sa liste « Mes erreurs ».'),
+    el('ul', { class: 'liste-profils' }, ...profils.map(({ id }) => carteProfil(id, profils.length))),
+  );
+  if (profils.length < PROFILS_MAX) {
+    blocs.push(
+      el(
+        'section',
+        { class: 'carte ajout-profil' },
+        formPrenom({ label: 'Nouveau prénom', bouton: 'Ajouter', action: (prenom) => stockage.creerProfil(prenom), succes: entrer }),
+      ),
+    );
+  } else blocs.push(el('p', { class: 'note' }, `${PROFILS_MAX} profils au plus sur un appareil : supprime un profil pour en ajouter un autre.`));
+  const gerer = el('button', { class: 'bouton petit', type: 'button', 'aria-pressed': String(modeGestion) }, modeGestion ? 'Terminer' : 'Renommer ou supprimer un profil');
+  gerer.addEventListener('click', () => {
+    modeGestion = !modeGestion;
+    edition = null;
+    vueProfils();
+  });
+  blocs.push(el('div', { class: 'gerer-profils' }, gerer));
+  app.replaceChildren(...blocs);
+  const cible = edition ? app.querySelector<HTMLElement>('.profil .saisie, .confirmer-suppression .bouton:last-child') : null;
+  cible?.focus();
 }
 
 // ---------- Vue 2 : niveaux ----------
@@ -932,6 +1171,9 @@ function router() {
   const t = idTheme ? trouverTheme(idTheme) : undefined;
   window.scrollTo(0, 0);
   if (dialogue.open) dialogue.close();
+  majEntete();
+  // À l'ouverture (plusieurs profils, ou profil sans prénom) : d'abord « Qui s'entraîne ? ».
+  if (idTheme === ADRESSE_PROFILS || !profilChoisi) return vueProfils();
   if (idTheme === ADRESSE_REVISION) return vueMesErreurs();
   if (idTheme === ADRESSE_TABLEAU) return vueTableauDeBord();
   if (!t) return vueAccueil();
