@@ -677,6 +677,18 @@ bordure complète et un fond teintés selon leur état (plus de barre latérale)
 Contrastes vérifiés par calcul (texte blanc sur chaque palier ≥ 5:1, texte secondaire
 ≥ 6:1) et dans Chrome headless à 390 px, clair et sombre.
 
+## Mise en page sur grand écran (2 décembre 2026)
+
+Une seule largeur de colonne (`--largeur`, 68rem) partagée par l'en-tête et la page :
+le contenu de l'en-tête s'aligne sur la colonne au lieu de toucher les bords de
+l'écran. Accueil : « Que faire maintenant ? » à gauche, « Mes erreurs » et le lien du
+tableau de bord à droite, puis 3 thèmes par ligne (dès 960 px). Tableau de bord sur
+deux colonnes (notions et dernières séries à gauche, progression à droite). Choix du
+palier : Découverte en pleine largeur, puis deux colonnes. Les séries et la liste
+« Mes erreurs » gardent une colonne étroite (`--largeur-serie`, 46rem), en-tête
+compris, pour la lecture et la saisie. Téléphone (390 px) inchangé. Favicon au bleu
+stylo.
+
 ## Écarts assumés par rapport à la demande initiale
 
 - **Une page au lieu de plusieurs** : nécessaire pour avoir un fichier unique, sans

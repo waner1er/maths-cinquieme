@@ -1,4 +1,7 @@
 :root {
+  /* Largeur de la colonne : large pour les listes, étroite pour les séries (lecture, saisie). */
+  --largeur: 68rem;
+  --largeur-serie: 46rem;
   /* Cahier d'écolier : papier chaud, encre bleu marine, stylo bleu pour l'action. */
   --fond: #f7f4ec;
   --surface: #ffffff;
@@ -85,14 +88,18 @@ body {
   display: flex;
   align-items: baseline;
   gap: 0.75rem;
-  padding: 0.9rem 1rem;
+  /* Le contenu de l'en-tête s'aligne sur la colonne de la page. */
+  padding: 0.8rem max(1rem, (100% - var(--largeur)) / 2 + 1rem);
   border-bottom: 4px solid var(--accent);
   background: var(--surface);
 }
 .marque { font-weight: 800; font-size: 1.25rem; color: var(--accent); text-decoration: none; }
 .sous-titre { color: var(--doux); font-size: 0.95rem; }
 
-main { max-width: 46rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+main { max-width: var(--largeur); margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+/* Séries (body[data-niveau]) et liste « Mes erreurs » : colonne étroite, en-tête compris. */
+body[data-niveau] { --largeur: var(--largeur-serie); }
+main > .suivi-revision { max-width: calc(var(--largeur-serie) - 2rem); }
 
 h1 { font-size: 1.6rem; line-height: 1.2; margin: 0.5rem 0 1rem; }
 h1.petit { font-size: 1.25rem; margin: 0.25rem 0 0.75rem; }
@@ -109,6 +116,7 @@ a { color: var(--accent); }
 /* ---------- Thèmes ---------- */
 .grille { display: grid; gap: 0.75rem; grid-template-columns: 1fr; }
 @media (min-width: 560px) { .grille { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 960px) { .grille { grid-template-columns: repeat(3, 1fr); } }
 
 .theme {
   display: grid;
@@ -151,6 +159,7 @@ a { color: var(--accent); }
 
 /* ---------- Niveaux ---------- */
 .niveaux { display: grid; gap: 0.9rem; }
+@media (min-width: 900px) { .niveaux { grid-template-columns: 1fr 1fr; } .niveaux > :first-child { grid-column: 1 / -1; } }
 .niveau {
   display: grid;
   gap: 0.15rem;
@@ -502,7 +511,6 @@ details.fiche[open] > summary { margin-bottom: 0.4rem; }
 .lien-tableau .titre { font-weight: 700; font-size: 1.05rem; }
 .lien-tableau .titre::after { content: ' ›'; }
 .lien-tableau .resume { color: var(--doux); font-size: 0.95rem; }
-.mes-erreurs + .lien-tableau { margin-top: -0.75rem; }
 
 .bloc-tableau { display: grid; gap: 0.7rem; margin: 0 0 1rem; padding: 1rem; min-width: 0; }
 .bloc-tableau h2 { margin: 0; font-size: 1.25rem; }
@@ -572,3 +580,20 @@ details.etat .liste-notions { margin-top: 0.4rem; }
 .dernieres-series .type-serie { font-weight: 600; color: var(--texte); }
 .dernieres-series .quand::before { content: '· '; }
 .dernieres-series .etiquettes > :first-child.quand::before { content: ''; }
+
+/* ---------- Grand écran : accueil et tableau de bord sur deux colonnes ---------- */
+.haut-accueil { display: grid; gap: 0.9rem; margin: 0 0 1.5rem; }
+.cotes-accueil { display: grid; gap: 0.9rem; align-content: start; }
+.haut-accueil .prochain, .haut-accueil .mes-erreurs, .haut-accueil .lien-tableau { margin: 0; }
+@media (min-width: 900px) {
+  .haut-accueil { grid-template-columns: 3fr 2fr; align-items: stretch; }
+  .haut-accueil > .cotes-accueil:only-child { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
+}
+
+.grille-tableau { display: grid; gap: 0 1rem; align-items: start; }
+@media (min-width: 900px) {
+  .grille-tableau { grid-template-columns: 1fr 1fr; grid-template-areas: 'notions progression' 'dernieres progression'; }
+  .grille-tableau > :nth-child(1) { grid-area: notions; }
+  .grille-tableau > :nth-child(2) { grid-area: progression; }
+  .grille-tableau > :nth-child(3) { grid-area: dernieres; }
+}
