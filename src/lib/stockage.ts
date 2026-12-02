@@ -51,9 +51,11 @@ export interface SerieJouee {
   /** Série de révision : palier de chaque erreur (même ordre que `erreurs`). */
   niveaux?: string[];
   /**
-   * Série de révision : notions travaillées (réussies comprises, sans doublon).
-   * Sert à compter l'activité récente de chaque thème (src/lib/prochain.ts).
-   * Absent dans les révisions plus anciennes : on se rabat sur `erreurs`.
+   * Notions posées dans la série (réussies comprises, sans doublon).
+   * Révisions : sert à compter l'activité récente de chaque thème (src/lib/prochain.ts).
+   * Toutes les séries (depuis le tableau de bord) : sert à savoir quelles notions
+   * ont été réussies (src/lib/tableau-de-bord.ts).
+   * Absent dans les séries plus anciennes : voir `notionsPosees` (tableau-de-bord.ts).
    */
   notions?: string[];
 }

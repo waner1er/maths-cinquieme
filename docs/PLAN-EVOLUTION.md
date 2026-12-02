@@ -24,8 +24,9 @@ docs/HISTORIQUE.md.
     `#mes-erreurs`)
   - [x] Suggestion du prochain exercice (« Que faire maintenant ? » : révision due,
     thème oublié ou peu travaillé, erreurs fréquentes ; accueil et fin de série)
-  - [ ] Tableau de bord ← *prochaine étape*
-  - [ ] Profils (prénoms)
+  - [x] Tableau de bord (`#tableau-de-bord` : notions maîtrisées / en cours / à
+    revoir, progression par thème et palier, dernières séries)
+  - [ ] Profils (prénoms) ← *prochaine étape*
   - [ ] Export / import, PWA
 - [ ] **Phase 4** : automatismes, chronomètre activable, défi du jour
 - [ ] **Phase 3** : proportionnalité, statistiques, probabilités, fonctions
@@ -125,7 +126,8 @@ But : préparer l'extension sans changer ce que voit l'élève.
   vert, revenir sur un thème peu travaillé. *(Fait le 2 décembre 2026 : encadré « Que
   faire maintenant ? » sur l'accueil et en fin de série, `src/lib/prochain.ts`.)*
 - **Tableau de bord** : progression par thème et par niveau, historique des séries,
-  notions maîtrisées (vert), en cours (orange), à revoir (rouge).
+  notions maîtrisées (vert), en cours (orange), à revoir (rouge). *(Fait le 2 décembre
+  2026 : `#tableau-de-bord`, `src/lib/tableau-de-bord.ts`.)*
 - **Profils** : choix d'un prénom à l'ouverture, sans mot de passe (frères et sœurs sur
   la même tablette).
 - **Export / import** de la progression et **PWA** (option B et C).
@@ -313,8 +315,14 @@ Ordre retenu après les décisions :
      joué, au palier adapté, sinon un thème dont les notions reviennent souvent dans
      « Mes erreurs ». Séries ciblées et de révision : activité récente, pas « thème
      travaillé ». Champ facultatif `notions` dans les séries de révision.
-   - **Lot suivant** : tableau de bord.
-   - Ensuite : profils, export / import, PWA.
+   - **Cinquième lot, fait le 2 décembre 2026** : tableau de bord (`#tableau-de-bord`,
+     lien depuis l'accueil). « Que faire maintenant ? » en haut ; état des notions
+     (à revoir : dans « Mes erreurs » et due ou pas encore révisée ; maîtrisée : hors
+     de la liste, deux dernières séries réussies sans erreur ni indice ; en cours
+     sinon) ; progression par chapitre, thème et palier ; 10 dernières séries.
+     Champ facultatif `notions` enregistré pour toutes les séries.
+   - **Lot suivant** : profils (prénoms).
+   - Ensuite : export / import, PWA.
 6. Phase 4 (automatismes, chronomètre activable) → Phase 3 → Phase 5 → Phase 6.
 
 Chaque étape peut être publiée seule : le site reste utilisable entre deux étapes.

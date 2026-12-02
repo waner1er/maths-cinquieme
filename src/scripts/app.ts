@@ -5,6 +5,7 @@
  *   #theme/niveau    → série de 10 questions
  *   #theme/niveau/notion → courte série ciblée sur une notion du thème (« M'entraîner sur ce point »)
  *   #mes-erreurs     → série de révision des notions dues aujourd'hui (« Mes erreurs »)
+ *   #tableau-de-bord → progression, dernières séries, état des notions
  * Niveaux : decouverte, vert, orange, rouge, defi (voir lib/types.ts).
  */
 import { THEMES, theme as trouverTheme, themeDeNotion, voisins } from '../lib/themes';
@@ -19,6 +20,7 @@ import { typo } from '../lib/format';
 import { ADRESSE_REVISION, connues, creerSerieRevision, palierRevision } from '../lib/mes-erreurs';
 import { ecartJours, jour, type Changement, type Revision } from '../lib/revisions';
 import { prochainExercice } from '../lib/prochain';
+import { ADRESSE_TABLEAU, compterEtats, dateRelative, dernieresSeries, etatsNotions, progressionParChapitre, SERIES_MAITRISE, type EtatNotion, type NotionSuivie } from '../lib/tableau-de-bord';
 
 const app = document.getElementById('app')!;
 
@@ -159,6 +161,7 @@ function vueAccueil() {
   if (prochain) blocs.push(prochain);
   const carte = carteMesErreurs();
   if (carte) blocs.push(carte);
+  blocs.push(el('a', { class: 'lien-tableau', href: `#${ADRESSE_TABLEAU}` }, el('span', { class: 'titre' }, 'Mon tableau de bord'), el('span', { class: 'resume' }, 'Ma progression, mes dernières séries, mes notions')));
   let numero = 0;
   for (const chapitre of CHAPITRES) {
     const grille = el('div', { class: 'grille' });
@@ -258,6 +261,155 @@ function vueMesErreurs() {
       el('a', { class: 'bouton principal', href: '#' }, 'Choisir un thème'),
     ),
   );
+}
+
+// ---------- Tableau de bord (calculs dans lib/tableau-de-bord.ts) ----------
+
+const ETATS: { id: EtatNotion; titre: string }[] = [
+  { id: 'a-revoir', titre: 'À revoir' },
+  { id: 'en-cours', titre: 'En cours' },
+  { id: 'maitrisee', titre: 'Maîtrisées' },
+  { id: 'nouvelle', titre: 'Pas encore travaillées' },
+];
+
+const series = (n: number) => (n > 1 ? `${n} séries` : '1 série');
+
+/** Une ligne de notion : titre, thème, et ce qui explique son état. */
+function ligneNotion(n: NotionSuivie): HTMLElement {
+  const aujourdhui = jour(new Date());
+  let detail: string;
+  if (n.revision) {
+    const palier = nomNiveau(palierRevision(n.revision));
+    detail = n.etat === 'a-revoir' ? `Mes erreurs · ${palier} · à revoir ${quand(n.revision.echeance)}` : `Mes erreurs · ${palier} · réussie en révision, à revoir ${quand(n.revision.echeance)}`;
+  } else if (n.etat === 'maitrisee') detail = `${series(n.reussites)} réussies d’affilée · ${dateRelative(n.dernierJour!, aujourdhui)}`;
+  else if (n.etat === 'en-cours') detail = n.reussites ? `${series(n.reussites)} réussie sur ${SERIES_MAITRISE} · ${dateRelative(n.dernierJour!, aujourdhui)}` : `Pas encore réussie sans aide · ${dateRelative(n.dernierJour!, aujourdhui)}`;
+  else detail = '';
+  const palier: Niveau = n.revision ? palierRevision(n.revision) : 'vert';
+  return el(
+    'li',
+    { class: `notion-etat ${n.etat}` },
+    el('a', { href: adresseCiblee(n.notion, palier) }, el('span', { class: 'nom' }, titreNotion(n.notion)), el('span', { class: 'theme-notion' }, n.theme.titre), ...(detail ? [el('span', { class: 'detail' }, detail)] : [])),
+  );
+}
+
+/** « Mes notions » : compteurs puis une liste dépliable par état. */
+function blocNotions(): HTMLElement {
+  const notions = etatsNotions(stockage.profil.historique, stockage.suivi);
+  const c = compterEtats(notions);
+  const compteurs = el(
+    'div',
+    { class: 'compteurs' },
+    ...ETATS.slice(0, 3).map((e) => el('span', { class: `compteur-etat ${e.id}` }, el('span', { class: 'nombre' }, String(c[e.id])), el('span', { class: 'libelle' }, e.titre))),
+  );
+  const listes = ETATS.filter((e) => c[e.id]).map((e) => {
+    const d = el(
+      'details',
+      { class: `etat ${e.id}` },
+      el('summary', {}, `${e.titre} (${c[e.id]})`),
+      el('ul', { class: 'liste-notions' }, ...notions.filter((n) => n.etat === e.id).map(ligneNotion)),
+    );
+    if (e.id === 'a-revoir' || e.id === 'en-cours') d.open = true;
+    return d;
+  });
+  return el(
+    'section',
+    { class: 'carte bloc-tableau', 'aria-labelledby': 'titre-notions' },
+    el('h2', { id: 'titre-notions' }, 'Mes notions'),
+    compteurs,
+    el(
+      'p',
+      { class: 'regle-etats' },
+      `Une notion est maîtrisée quand ses ${SERIES_MAITRISE} dernières séries sont réussies sans erreur ni indice. Elle est à revoir quand elle est dans « Mes erreurs » et que sa révision est due (ou pas encore faite). Touche une notion pour t’entraîner dessus.`,
+    ),
+    ...listes,
+  );
+}
+
+/** Progression par chapitre : pour chaque thème, les paliers joués. */
+function blocProgression(): HTMLElement {
+  const aujourdhui = jour(new Date());
+  const chapitres = progressionParChapitre(stockage.profil.historique, stockage.profil.records);
+  const section = el('section', { class: 'carte bloc-tableau', 'aria-labelledby': 'titre-progression' }, el('h2', { id: 'titre-progression' }, 'Ma progression'));
+  for (const ch of chapitres) {
+    const liste = el('ul', { class: 'progression-themes' });
+    for (const st of ch.themes) {
+      const joues = st.paliers.filter((p) => p.meilleur !== null || p.series > 0);
+      const resume = st.derniereActivite ? `Dernière activité : ${dateRelative(st.derniereActivite, aujourdhui)}` : 'Pas encore joué';
+      const extra = st.ciblees ? ` · ${st.ciblees > 1 ? `${st.ciblees} entraînements ciblés` : '1 entraînement ciblé'}` : '';
+      liste.append(
+        el(
+          'li',
+          { class: `theme-progression${joues.length || st.derniereActivite ? '' : ' jamais'}` },
+          el('a', { class: 'nom', href: `#${st.theme.id}` }, st.theme.titre),
+          el('span', { class: 'activite' }, resume + extra),
+          ...(joues.length
+            ? [
+                el(
+                  'ul',
+                  { class: 'paliers-joues' },
+                  ...joues.map((p) =>
+                    el(
+                      'li',
+                      {},
+                      el('span', { class: `pastille ${p.niveau}` }, nomNiveau(p.niveau)),
+                      el('span', { class: 'meilleur' }, p.meilleur === null ? '–' : `${ecrireScore(p.meilleur)} / 10`),
+                      el('span', { class: 'detail' }, p.series ? `${series(p.series)} · ${dateRelative(p.dernierJour!, aujourdhui)}` : 'record d’avant l’historique'),
+                    ),
+                  ),
+                ),
+              ]
+            : []),
+        ),
+      );
+    }
+    section.append(el('h3', {}, ch.chapitre), liste);
+  }
+  return section;
+}
+
+/** Les dernières séries, de la plus récente à la plus ancienne. */
+function blocDernieres(): HTMLElement {
+  const aujourdhui = jour(new Date());
+  const lignes = dernieresSeries(stockage.profil.historique);
+  const section = el('section', { class: 'carte bloc-tableau', 'aria-labelledby': 'titre-dernieres' }, el('h2', { id: 'titre-dernieres' }, 'Mes dernières séries'));
+  if (!lignes.length) {
+    section.append(el('p', {}, 'Aucune série pour l’instant. Choisis un thème pour commencer !'));
+    return section;
+  }
+  section.append(
+    el(
+      'ul',
+      { class: 'dernieres-series' },
+      ...lignes.map((l) => {
+        const titre = l.type === 'revision' ? 'Mes erreurs' : (l.theme?.titre ?? 'Thème retiré');
+        const etiquettes: HTMLElement[] = [];
+        if (l.niveau) etiquettes.push(el('span', { class: `pastille ${l.niveau}` }, nomNiveau(l.niveau)));
+        if (l.type === 'revision') etiquettes.push(el('span', { class: 'type-serie' }, `Révision · ${notions(l.nbNotions ?? 0)}`));
+        if (l.type === 'ciblee') etiquettes.push(el('span', { class: 'type-serie' }, `Ciblée : ${titreNotion(l.notion!)}`));
+        const taux = l.total > 0 ? l.score / l.total : 0;
+        return el(
+          'li',
+          { class: l.type },
+          el('span', { class: 'nom' }, titre),
+          el('span', { class: `score-serie${taux >= 0.8 ? ' bon' : taux < 0.5 ? ' faible' : ''}` }, `${ecrireScore(l.score)} / ${l.total}`),
+          el('span', { class: 'etiquettes' }, ...etiquettes, el('span', { class: 'quand' }, dateRelative(l.jour, aujourdhui))),
+        );
+      }),
+    ),
+  );
+  return section;
+}
+
+/** #tableau-de-bord */
+function vueTableauDeBord() {
+  niveauCourant(null);
+  document.title = 'Mon tableau de bord – Maths 5e';
+  const blocs: Node[] = [el('a', { class: 'retour', href: '#' }, '‹ Thèmes'), el('h1', {}, 'Mon tableau de bord')];
+  const prochain = blocProchain();
+  if (prochain) blocs.push(prochain);
+  blocs.push(blocNotions(), blocProgression(), blocDernieres());
+  app.replaceChildren(...blocs);
+  empilerFractions(app);
 }
 
 // ---------- Vue 2 : niveaux ----------
@@ -633,7 +785,8 @@ function noteMesErreurs(changements: readonly Changement[]): HTMLElement | null 
 /** Fin d'une série de thème (complète ou ciblée). */
 function finSerie(t: Theme, niveau: Niveau, cible: string | undefined, points: ScoreSerie, taille: number, zone: HTMLElement) {
   const { score, erreurs, aides, pieges, detail } = points;
-  const record = stockage.enregistrerSerie({ theme: t.id, niveau, score, total: taille, erreurs, aides, pieges, ...(cible ? { cible } : {}) }, points.resultats);
+  const posees = [...new Set(points.resultats.map((r) => r.notion))];
+  const record = stockage.enregistrerSerie({ theme: t.id, niveau, score, total: taille, erreurs, aides, pieges, notions: posees, ...(cible ? { cible } : {}) }, points.resultats);
   const meilleur = lireRecord(t.id, niveau);
   const rejouer = el('button', { class: 'bouton principal', type: 'button' }, cible ? 'Encore 5 questions' : 'Rejouer');
   rejouer.addEventListener('click', () => vueSerie(t, niveau, cible));
@@ -775,6 +928,7 @@ function router() {
   window.scrollTo(0, 0);
   if (dialogue.open) dialogue.close();
   if (idTheme === ADRESSE_REVISION) return vueMesErreurs();
+  if (idTheme === ADRESSE_TABLEAU) return vueTableauDeBord();
   if (!t) return vueAccueil();
   // Notion inconnue de ce thème : on joue la série complète.
   if (estNiveau(niveau)) return vueSerie(t, niveau, notion && t.notions.includes(notion) ? notion : undefined);

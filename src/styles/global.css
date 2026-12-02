@@ -472,3 +472,87 @@ details.fiche[open] > summary { margin-bottom: 0.4rem; }
 .prochain .bouton { justify-self: stretch; text-align: center; }
 @media (min-width: 560px) { .prochain .bouton { justify-self: start; } }
 #app > .prochain { margin: 0 0 0.9rem; }
+
+/* ---------- Tableau de bord ---------- */
+.lien-tableau {
+  display: grid; gap: 0.1rem;
+  margin: 0 0 1.5rem;
+  padding: 0.85rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--bord); border-radius: var(--rayon);
+  text-decoration: none; color: var(--texte);
+  transition: border-color 0.15s, transform 0.15s;
+}
+.lien-tableau:hover { border-color: var(--neutre); transform: translateY(-1px); }
+.lien-tableau .titre { font-weight: 700; font-size: 1.05rem; }
+.lien-tableau .titre::after { content: ' ›'; }
+.lien-tableau .resume { color: var(--doux); font-size: 0.95rem; }
+.mes-erreurs + .lien-tableau { margin-top: -0.75rem; }
+
+.bloc-tableau { display: grid; gap: 0.7rem; margin: 0 0 1rem; padding: 1rem; min-width: 0; }
+.bloc-tableau h2 { margin: 0; font-size: 1.25rem; }
+.bloc-tableau h3 { margin: 0.4rem 0 0; font-size: 1.05rem; color: var(--doux); }
+.bloc-tableau p { margin: 0; }
+.bloc-tableau ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+.bloc-tableau .regle-etats { color: var(--doux); font-size: 0.9rem; }
+
+.compteurs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.compteur-etat {
+  display: grid; justify-items: center;
+  padding: 0.5rem 0.25rem;
+  border-radius: 10px; border: 2px solid;
+  text-align: center;
+}
+.compteur-etat .nombre { font-size: 1.5rem; font-weight: 800; line-height: 1.1; }
+.compteur-etat .libelle { font-size: 0.85rem; font-weight: 600; }
+.compteur-etat.a-revoir { border-color: var(--rouge); background: var(--rouge-clair); color: var(--rouge); }
+.compteur-etat.en-cours { border-color: var(--orange); background: var(--orange-clair); color: var(--orange); }
+.compteur-etat.maitrisee { border-color: var(--vert); background: var(--vert-clair); color: var(--vert); }
+
+details.etat { border-top: 1px solid var(--bord); padding-top: 0.5rem; }
+details.etat summary { cursor: pointer; font-weight: 700; padding: 0.2rem 0; }
+details.etat.a-revoir summary { color: var(--rouge); }
+details.etat.en-cours summary { color: var(--orange); }
+details.etat.maitrisee summary { color: var(--vert); }
+details.etat.nouvelle summary { color: var(--doux); }
+details.etat .liste-notions { margin-top: 0.4rem; }
+.notion-etat a {
+  display: grid; gap: 0.05rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--bord); border-left: 5px solid var(--gris);
+  border-radius: 8px;
+  text-decoration: none; color: var(--texte);
+}
+.notion-etat a:hover { border-color: var(--neutre); }
+.notion-etat.a-revoir a { border-left-color: var(--rouge); }
+.notion-etat.en-cours a { border-left-color: var(--orange); }
+.notion-etat.maitrisee a { border-left-color: var(--vert); }
+.notion-etat .nom { font-weight: 600; }
+.notion-etat .theme-notion, .notion-etat .detail { color: var(--doux); font-size: 0.88rem; }
+
+.progression-themes > li { padding: 0.5rem 0; border-bottom: 1px solid var(--bord); display: grid; gap: 0.15rem; }
+.progression-themes > li:last-child { border-bottom: 0; }
+.progression-themes .nom { font-weight: 700; color: var(--texte); text-decoration: none; }
+.progression-themes .nom:hover { text-decoration: underline; }
+.progression-themes .activite { color: var(--doux); font-size: 0.88rem; }
+.progression-themes .jamais .nom { font-weight: 600; color: var(--doux); }
+.paliers-joues { margin-top: 0.25rem !important; gap: 0.3rem !important; }
+.paliers-joues li { display: grid; grid-template-columns: 6.5rem 3.6rem 1fr; align-items: center; gap: 0.5rem; font-size: 0.92rem; }
+.paliers-joues .pastille { justify-self: start; }
+.paliers-joues .meilleur { font-weight: 700; text-align: right; }
+.paliers-joues .detail { color: var(--doux); font-size: 0.85rem; min-width: 0; }
+
+.dernieres-series li {
+  display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 0.6rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--bord); border-radius: 10px;
+}
+.dernieres-series li.revision, .dernieres-series li.ciblee { border-style: dashed; }
+.dernieres-series .nom { font-weight: 600; min-width: 0; }
+.dernieres-series .score-serie { font-weight: 800; }
+.dernieres-series .score-serie.bon { color: var(--vert); }
+.dernieres-series .score-serie.faible { color: var(--rouge); }
+.dernieres-series .etiquettes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.5rem; font-size: 0.88rem; color: var(--doux); }
+.dernieres-series .type-serie { font-weight: 600; color: var(--texte); }
+.dernieres-series .quand::before { content: '· '; }
+.dernieres-series .etiquettes > :first-child.quand::before { content: ''; }

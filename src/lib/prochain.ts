@@ -54,10 +54,10 @@ export interface Prochain {
 }
 
 const nomNiveau = (n: Niveau) => NIVEAUX.find((x) => x.id === n)!.nom;
-const estComplete = (s: SerieJouee) => !s.cible && !s.revision;
+export const estComplete = (s: SerieJouee) => !s.cible && !s.revision;
 
 /** Thèmes touchés par une série (activité récente). */
-function themesDeSerie(s: SerieJouee): string[] {
+export function themesDeSerie(s: SerieJouee): string[] {
   if (!s.revision) return [s.theme];
   const notions = s.notions ?? s.erreurs;
   return [...new Set(notions.map((n) => themeDeNotion(n)?.id).filter((x): x is string => !!x))];

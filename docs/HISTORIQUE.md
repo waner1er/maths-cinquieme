@@ -595,6 +595,74 @@ révision sans notion encore due (suggestion affichée, `notions` enregistré) ;
 débordement horizontal, aucune espace ordinaire devant ? ! : ;, aucune erreur JS.
 Fichier final : 184 Ko.
 
+## Phase 1, cinquième lot (2 décembre 2026) : tableau de bord
+
+**La vue.** Adresse `#tableau-de-bord`, lien « Mon tableau de bord » sur l'accueil
+(sous la carte « Mes erreurs »). De haut en bas : l'encadré « Que faire maintenant ? »
+(le même que sur l'accueil), « Mes notions », « Ma progression », « Mes dernières
+séries ». Les calculs sont dans `src/lib/tableau-de-bord.ts` (module pur :
+historique, liste « Mes erreurs », records et date en paramètre), l'affichage dans
+`app.ts`. Aucun tableau : des listes et des cartes, lisibles à 390 px.
+
+**État des notions (règle choisie).** Pour chacune des 50 notions, dans l'ordre :
+
+1. dans « Mes erreurs » : **à revoir** (rouge) si sa révision est due aujourd'hui ou
+   si elle a été ratée et pas encore réussie en révision (étape 0) ; **en cours**
+   (orange) si elle a déjà été réussie en révision et attend la suivante ;
+2. hors de la liste : **maîtrisée** (vert) si ses **2 dernières séries** où elle a été
+   posée sont réussies sans erreur ni indice ; **en cours** si elle a été travaillée
+   sans remplir cette condition ; sinon **pas encore travaillée**.
+
+La liste l'emporte toujours : une notion de « Mes erreurs » n'est jamais maîtrisée.
+Une notion sortie de la liste après trois révisions réussies est donc maîtrisée.
+Affichage : trois compteurs (à revoir, en cours, maîtrisées), la règle en une phrase,
+puis une liste dépliable par état (à revoir et en cours ouvertes). Chaque notion
+mène à « M'entraîner sur ce point » (au palier de l'erreur, sinon Facile) et dit
+pourquoi elle est dans cet état (« Mes erreurs · Facile · à revoir aujourd'hui »,
+« 1 série réussie sur 2 · il y a 6 jours »…).
+
+**Notions posées dans une série.** Pour savoir qu'une notion a été *réussie*, il faut
+savoir qu'elle a été posée : le champ facultatif `notions` (jusqu'ici réservé aux
+révisions) est maintenant enregistré pour **toutes** les séries (complètes et
+ciblées). Pour les séries plus anciennes : une série ciblée compte pour sa notion,
+une ancienne révision pour ses erreurs ; une ancienne série complète ne dit pas
+quelles notions ont été posées, donc ses erreurs et indices comptent, et les autres
+notions du thème sont seulement « abordées » (en cours), jamais réussies. Deux
+nouvelles séries suffisent ensuite à les faire passer en vert.
+
+**Progression.** Par chapitre, puis par thème : dernière activité (toutes séries,
+révisions comprises, comme dans « Que faire maintenant ? »), nombre d'entraînements
+ciblés, puis une ligne par palier joué : pastille du palier, meilleur score
+(« 8,5 / 10 », le plus haut des records et de l'historique), nombre de séries
+complètes et dernier jour joué. Un record sans série dans l'historique (anciennes
+données) est affiché « record d'avant l'historique ». Thèmes jamais joués :
+« Pas encore joué », en gris.
+
+**Dernières séries.** Les 10 plus récentes : thème, palier, score (vert à 8/10 ou
+plus, rouge sous 5/10), date relative (« hier », « il y a 3 jours », « le 14 nov. »).
+Séries ciblées (« Ciblée : Résoudre ax = c ») et de révision (« Mes erreurs ·
+Révision · 2 notions ») encadrées en pointillés.
+
+**Stockage.** Seul changement : `notions` dans les séries complètes et ciblées (champ
+facultatif existant). Records, « Mes erreurs », suggestions inchangés.
+
+Tests : 732 (22 de plus), avec dates et historiques simulés : profil vide, maîtrise
+après deux séries, indice, états dans « Mes erreurs » (ratée aujourd'hui, réussie en
+révision, échéance), liste prioritaire sur les réussites, sortie après trois
+révisions, révisions et séries ciblées, anciennes séries sans `pieges`, `aides` ni
+`notions`, notions inconnues et dates illisibles, voisins du Défi ; agrégats (ordre
+des chapitres, meilleur score, séries, dernier jour, records sans historique, séries
+ciblées et de révision exclues des séries mais comptées en activité, thèmes et
+paliers inconnus) ; dernières séries (ordre, plafond, types signalés) ; dates
+relatives ; `notions` enregistré, relu, records et suggestion inchangés.
+
+Vérifié dans Chrome headless à 390 px (`file://`) : historique simulé mêlant
+anciennes séries, séries avec `notions`, série ciblée, révision et record sans
+historique (liste reconstruite) ; accueil avec le lien ; tableau de bord (4 à revoir,
+6 en cours, 2 maîtrisées, 38 pas encore travaillées) ; série Réduire jouée jusqu'au
+bout, `notions` enregistré ; aucun débordement horizontal, aucune espace ordinaire
+devant ? ! : ;, aucune erreur JS. Fichier final : 194 Ko.
+
 ## Écarts assumés par rapport à la demande initiale
 
 - **Une page au lieu de plusieurs** : nécessaire pour avoir un fichier unique, sans
@@ -616,6 +684,9 @@ Fichier final : 184 Ko.
   la même notion ne font qu'une entrée. Reconstruite depuis l'historique, la liste ne
   connaît pas les réussites passées (toutes les notions repartent de l'étape 0).
 - Les échéances suivent l'horloge de l'appareil (jour local).
+- Tableau de bord : les séries complètes jouées avant ce lot ne disent pas quelles
+  notions ont été posées ; leurs notions restent « en cours » tant que deux nouvelles
+  séries ne les ont pas réussies.
 - Les indices sont écrits par type de question, pas par erreur commise : ils ne
   s'adaptent pas à la réponse fausse que l'élève a tapée (seule la correction le fait).
 - La difficulté qui ordonne une série est une estimation automatique, pas un
