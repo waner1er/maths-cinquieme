@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { THEMES, voisins } from '../src/lib/themes';
+import { THEMES, TOUS_LES_THEMES, voisins } from '../src/lib/themes';
 import { creerSerie, cle, difficulte, apercu, exemplePalier } from '../src/lib/serie';
 import { analyser, evaluer } from '../src/lib/parser';
 import { modele, SOMME } from '../src/lib/generators/somme-produit';
@@ -10,7 +10,7 @@ import { ORDRE_NIVEAUX } from '../src/lib/types';
 const NIVEAUX = ORDRE_NIVEAUX;
 const N = 400;
 
-describe.each(THEMES.map((t) => [t.id, t] as const))('générateur %s', (_id, theme) => {
+describe.each(TOUS_LES_THEMES.map((t) => [t.id, t] as const))('générateur %s', (_id, theme) => {
   for (const niveau of NIVEAUX) {
     it(`${niveau} : la réponse attendue est acceptée, une réponse fausse refusée`, () => {
       for (let i = 0; i < N; i++) {

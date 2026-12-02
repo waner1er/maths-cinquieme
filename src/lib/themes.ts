@@ -20,6 +20,13 @@ import { fractionsComparer } from './generators/fractions-comparer';
 import { fractionsAddition } from './generators/fractions-addition';
 import { fractionsQuantite } from './generators/fractions-quantite';
 import { demontrer } from './generators/demontrer';
+import { autoTables } from './generators/auto-tables';
+import { autoCarres } from './generators/auto-carres';
+import { autoDecimaux } from './generators/auto-decimaux';
+import { autoFractions } from './generators/auto-fractions';
+import { autoPourcentages } from './generators/auto-pourcentages';
+import { autoDivisibilite } from './generators/auto-divisibilite';
+import { autoDroites } from './generators/auto-droites';
 
 // Les identifiants servent dans les adresses (#reduire/rouge) et les records :
 // ne jamais les renommer.
@@ -45,20 +52,42 @@ export const THEMES: Theme[] = [
   { id: 'motifs', chapitre: 'Calcul littéral', attendus: ['Produire une formule en fonction de n', 'Notion de « en fonction de » (première approche des fonctions)'], titre: 'Motifs évolutifs', resume: 'Compter les carrés et trouver la formule', notions: ['motif-etape', 'motif-formule'], generateur: motifs },
 ];
 
+/**
+ * Automatismes (phase 4) : questions courtes et rapides, à travailler souvent.
+ * Ils ont leurs cinq paliers comme les thèmes, mais forment un mode à part
+ * (#automatismes) : ils ne sont pas dans la grille des chapitres.
+ * Identifiants préfixés « auto- » : ne jamais les renommer.
+ */
+export const AUTOMATISMES: Theme[] = [
+  { id: 'auto-tables', chapitre: 'Automatismes', attendus: ['Tables de multiplication'], titre: 'Tables de multiplication', resume: '7 × 8, 7 × ? = 56, 63 ÷ 9', notions: ['tables-produit', 'tables-facteur-manquant'], generateur: autoTables },
+  { id: 'auto-carres', chapitre: 'Automatismes', attendus: ['Carrés des entiers de 0 à 12 et cube de 10'], titre: 'Carrés', resume: '8², ?² = 81, 30²', notions: ['carres-par-coeur', 'carre-inverse'], generateur: autoCarres },
+  { id: 'auto-decimaux', chapitre: 'Automatismes', attendus: ['Calcul mental sur les nombres décimaux'], titre: 'Calcul sur les décimaux', resume: '3,5 × 100, 2,7 + 1,5, 0,5 × 18', notions: ['decimaux-10-100-1000', 'decimaux-addition', 'decimaux-produit'], generateur: autoDecimaux },
+  { id: 'auto-fractions', chapitre: 'Automatismes', attendus: ['Calcul mental sur les fractions'], titre: 'Calcul sur les fractions', resume: '3/4 de 20, 1/4 = 0,25, 1/2 + 1/4', notions: ['fraction-de-nombre-mental', 'fraction-decimale', 'fraction-somme-mentale'], generateur: autoFractions },
+  { id: 'auto-pourcentages', chapitre: 'Automatismes', attendus: ['Pourcentages simples : 1 %, 10 %, 50 %'], titre: 'Pourcentages', resume: '50 %, 10 %, 1 %, puis 20 %, 25 %…', notions: ['pourcentage-simple', 'pourcentage-compose'], generateur: autoPourcentages },
+  { id: 'auto-divisibilite', chapitre: 'Automatismes', attendus: ['Divisibilité par 2, 3, 5, 9 et 10'], titre: 'Divisibilité', resume: 'Par 2, 5, 10, puis par 3 et 9', notions: ['criteres-divisibilite', 'chiffre-manquant'], generateur: autoDivisibilite },
+  { id: 'auto-droites', chapitre: 'Automatismes', attendus: ['Lecture de droites graduées'], titre: 'Droites graduées', resume: 'Lire l’abscisse d’un point', notions: ['droite-graduee-lire', 'droite-graduee-fraction'], generateur: autoDroites },
+];
+
+/** Thèmes du programme et automatismes, pour les recherches par identifiant ou par notion. */
+export const TOUS_LES_THEMES: Theme[] = [...THEMES, ...AUTOMATISMES];
+
 /** Part des questions du Défi empruntées aux thèmes voisins du même chapitre. */
 export const PART_VOISINS = 0.4;
 
 /** Thèmes du même chapitre, hors celui-ci. */
-export const voisins = (t: Theme): Theme[] => THEMES.filter((v) => v.chapitre === t.chapitre && v.id !== t.id);
+export const voisins = (t: Theme): Theme[] => TOUS_LES_THEMES.filter((v) => v.chapitre === t.chapitre && v.id !== t.id);
 
 // Générateurs d'origine de chaque thème (avant l'ajout des voisins au Défi).
-const BASES = new Map<string, Generateur>(THEMES.map((t) => [t.id, t.generateur]));
+const BASES = new Map<string, Generateur>(TOUS_LES_THEMES.map((t) => [t.id, t.generateur]));
+
+/** Générateur d'un thème sans les questions des voisins en Défi. */
+export const generateurDeBase = (t: Theme): Generateur => BASES.get(t.id)!;
 
 /**
  * Défi : le générateur du thème mélange déjà ses trois niveaux ; on y ajoute des
  * questions des thèmes voisins, marquées de leur thème d'origine.
  */
-for (const t of THEMES) {
+for (const t of TOUS_LES_THEMES) {
   const base = BASES.get(t.id)!;
   t.generateur = {
     generate(niveau: Niveau): Question {
@@ -74,10 +103,10 @@ for (const t of THEMES) {
 }
 
 export function theme(id: string): Theme | undefined {
-  return THEMES.find((t) => t.id === id);
+  return TOUS_LES_THEMES.find((t) => t.id === id);
 }
 
 /** Thème qui travaille une notion (chaque notion appartient à un seul thème). */
 export function themeDeNotion(notion: string): Theme | undefined {
-  return THEMES.find((t) => t.notions.includes(notion));
+  return TOUS_LES_THEMES.find((t) => t.notions.includes(notion));
 }

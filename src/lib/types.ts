@@ -91,7 +91,8 @@ export interface Generateur {
 }
 
 export const CHAPITRES = ['Opérations', 'Nombres relatifs', 'Fractions', 'Puissances', 'Calcul littéral'] as const;
-export type Chapitre = (typeof CHAPITRES)[number];
+/** Chapitres du programme, plus « Automatismes » (mode à part, hors de la grille des chapitres). */
+export type Chapitre = (typeof CHAPITRES)[number] | 'Automatismes';
 
 /** Domaines du programme et leurs chapitres (les autres domaines viendront avec leurs thèmes). */
 export const DOMAINES: { nom: string; chapitres: readonly Chapitre[] }[] = [

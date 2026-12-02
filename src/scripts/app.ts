@@ -4,11 +4,17 @@
  *   #theme           → choix du niveau
  *   #theme/niveau    → série de 10 questions
  *   #theme/niveau/notion → courte série ciblée sur une notion du thème (« M'entraîner sur ce point »)
+ *   #automatismes    → mode Automatismes (chronomètre, défi du jour, série mélangée)
+ *   #automatismes/niveau → série mélangée des sept automatismes
+ *   #automatismes/jour   → défi du jour (même série pour tout le monde ce jour-là)
+ *   Les automatismes eux-mêmes (#auto-tables…) se jouent comme des thèmes.
  * Rien n'est enregistré d'une visite à l'autre : chaque série est indépendante
  * (pas de compte, pas de score gardé, pas de progression).
  * Niveaux : decouverte, vert, orange, rouge, defi (voir lib/types.ts).
  */
-import { THEMES, theme as trouverTheme, themeDeNotion, voisins } from '../lib/themes';
+import { AUTOMATISMES, THEMES, theme as trouverTheme, themeDeNotion, voisins } from '../lib/themes';
+import { creerSerieAutomatismes, dateDuJour, defiDuJour } from '../lib/automatismes';
+import { Chronometre, formatCourt, formatLong, parQuestion, reglages } from '../lib/chrono';
 import { CHAPITRES, NIVEAUX, ORDRE_NIVEAUX, estNiveau, type Niveau, type Piege, type Question, type Theme } from '../lib/types';
 import { apercu, creerSerie, creerSerieCiblee, exemplePalier } from '../lib/serie';
 import { suggestion } from '../lib/progression';
@@ -147,6 +153,19 @@ function ouvrirFiches(ids: string[], options: { eviter?: Question; intro?: strin
 function vueAccueil() {
   niveauCourant(null);
   const blocs: Node[] = [el('h1', {}, 'Choisis un thème'), el('p', { class: 'intro' }, 'Puis un palier, de Découverte à Défi. Chaque série est indépendante : rien n’est enregistré.')];
+  blocs.push(
+    el(
+      'section',
+      { class: 'auto-accueil', 'aria-labelledby': 'titre-auto-accueil' },
+      el('h2', { id: 'titre-auto-accueil' }, 'Automatismes'),
+      el(
+        'div',
+        { class: 'auto-liens' },
+        el('a', { class: 'auto-carte', href: '#automatismes' }, el('span', { class: 'titre' }, '10 questions rapides'), el('span', { class: 'resume' }, 'Tables, carrés, décimaux, fractions, pourcentages, divisibilité, droites graduées')),
+        el('a', { class: 'auto-carte jour', href: '#automatismes/jour' }, el('span', { class: 'titre' }, 'Défi du jour'), el('span', { class: 'resume' }, 'La même série pour tout le monde aujourd’hui')),
+      ),
+    ),
+  );
   let numero = 0;
   for (const chapitre of CHAPITRES) {
     const grille = el('div', { class: 'grille' });
@@ -189,7 +208,8 @@ function vueNiveaux(t: Theme) {
   }
   const methode = el('button', { class: 'bouton methode', type: 'button' }, 'Revoir la méthode');
   methode.addEventListener('click', () => ouvrirFiches(t.notions));
-  app.replaceChildren(el('a', { class: 'retour', href: '#' }, '‹ Thèmes'), el('h1', {}, t.titre), el('div', { class: 'avant-niveaux' }, el('p', { class: 'intro' }, 'Choisis ton niveau.'), methode), liste);
+  const auto = t.chapitre === 'Automatismes';
+  app.replaceChildren(el('a', { class: 'retour', href: auto ? '#automatismes' : '#' }, auto ? '‹ Automatismes' : '‹ Thèmes'), el('h1', {}, t.titre), el('div', { class: 'avant-niveaux' }, el('p', { class: 'intro' }, 'Choisis ton niveau.'), methode), liste);
   empilerFractions(liste);
   document.title = `${t.titre} – Maths 5e`;
   (liste.firstElementChild as HTMLElement).focus();
@@ -241,8 +261,14 @@ interface ConfigSerie {
   titre: string;
   /** Ligne sous le titre (série ciblée). */
   sousTitre?: Node;
-  /** Écran de fin : `zone` reçoit le score et le bilan. */
-  terminer(points: ScoreSerie, zone: HTMLElement): void;
+  /** Texte de la pastille en haut à droite (par défaut : le palier de la première question). */
+  badge?: string;
+  /** Sans indice ni fiche pendant la série (Défi, défi du jour). */
+  sansAide?: boolean;
+  /** Chronomètre (automatismes, si le réglage est activé) : temps de réponse seulement. */
+  chrono?: boolean;
+  /** Écran de fin : `zone` reçoit le score et le bilan ; `duree` : temps de réponse (chronomètre). */
+  terminer(points: ScoreSerie, zone: HTMLElement, duree?: number): void;
 }
 
 /**
@@ -259,7 +285,8 @@ function vueSerie(t: Theme, niveau: Niveau, cible?: string) {
     retour: { href: `#${t.id}`, texte: '‹ Niveaux' },
     titre: t.titre,
     ...(ficheCible ? { sousTitre: el('p', { class: 'cible' }, el('strong', {}, 'Entraînement ciblé : '), ficheCible.titre) } : {}),
-    terminer: (points, zone) => finSerie(t, niveau, cible, points, serie.length, zone),
+    chrono: reglages.chronometre && t.chapitre === 'Automatismes',
+    terminer: (points, zone, duree) => finSerie(t, niveau, cible, points, serie.length, zone, duree),
   });
 }
 
@@ -273,9 +300,23 @@ function jouerSerie(cfg: ConfigSerie) {
   const barre = el('div', { class: 'barre' }, el('div', { class: 'remplissage' }));
   const compteur = el('span', { class: 'compteur' });
   const zone = el('section', { class: 'question carte' });
-  const badge = el('span', { class: 'badge' }, nomNiveau(items[0].niveau));
+  const badge = el('span', { class: 'badge' }, cfg.badge ?? nomNiveau(items[0].niveau));
+  // Chronomètre : il tourne pendant qu'une question attend sa réponse, pas pendant la correction.
+  const chrono = cfg.chrono ? new Chronometre() : null;
+  const affichageChrono = el('span', { class: 'chrono', role: 'timer', 'aria-label': 'Temps de réponse' });
+  const majChrono = () => {
+    if (chrono) affichageChrono.textContent = `⏱ ${formatCourt(chrono.ecoule())}`;
+  };
+  if (chrono) {
+    majChrono();
+    const minuterie = window.setInterval(() => {
+      // La vue a été remplacée (autre adresse) : on arrête la minuterie.
+      if (!affichageChrono.isConnected) window.clearInterval(minuterie);
+      else majChrono();
+    }, 250);
+  }
   app.replaceChildren(
-    el('div', { class: 'haut' }, el('a', { class: 'retour', href: cfg.retour.href }, cfg.retour.texte), badge),
+    el('div', { class: 'haut' }, el('a', { class: 'retour', href: cfg.retour.href }, cfg.retour.texte), el('div', { class: 'haut-droite' }, ...(chrono ? [affichageChrono] : []), badge)),
     el('h1', { class: 'petit' }, cfg.titre),
     ...(cfg.sousTitre ? [cfg.sousTitre] : []),
     el('div', { class: 'progression' }, barre, compteur),
@@ -293,8 +334,9 @@ function jouerSerie(cfg: ConfigSerie) {
   function afficher(item: ItemSerie) {
     const { q, niveau, theme: t } = item;
     // Le Défi se joue sans aide : ni indice, ni fiche pendant la série.
-    const avecAides = niveau !== 'defi';
+    const avecAides = niveau !== 'defi' && !cfg.sansAide;
     majProgression();
+    chrono?.demarrer();
     const retour = el('div', { class: 'retour-reponse', role: 'status' });
     const blocs: Node[] = [];
     if (q.exemple) blocs.push(blocExemple(q.exemple), el('p', { class: 'a-toi' }, 'À toi !'));
@@ -349,6 +391,8 @@ function jouerSerie(cfg: ConfigSerie) {
 
     function conclure(saisie: string, juste: boolean, desactiver: () => void) {
       termine = true;
+      chrono?.arreter();
+      majChrono();
       desactiver();
       majIndice();
       // Erreur typique reconnue : son message passe en tête de la correction.
@@ -437,7 +481,7 @@ function jouerSerie(cfg: ConfigSerie) {
     const idTheme = q.origine ?? t.id;
     if (q.variable) touches.push([q.variable, q.variable]);
     // Fractions : la barre de fraction remplace le carré.
-    if (trouverTheme(idTheme)?.chapitre === 'Fractions') touches.push(['/', '/']);
+    if (trouverTheme(idTheme)?.chapitre === 'Fractions' || idTheme === 'auto-fractions' || q.notion === 'droite-graduee-fraction') touches.push(['/', '/']);
     else touches.push(['²', '²']);
     if (idTheme === 'carres' || idTheme === 'arithmetique') touches.push(['³', '³']);
     touches.push(['(', '('], [')', ')'], ['×', '×'], ['−', '-']);
@@ -474,7 +518,8 @@ function jouerSerie(cfg: ConfigSerie) {
     index = taille;
     majProgression();
     compteur.textContent = 'Série terminée';
-    cfg.terminer(points, zone);
+    chrono?.arreter();
+    cfg.terminer(points, zone, chrono?.ecoule());
     empilerFractions(zone);
     window.scrollTo(0, 0);
   }
@@ -489,21 +534,22 @@ function messageScore(taux: number): string {
 }
 
 /** Lignes de score communes aux deux écrans de fin. */
-function blocsScore(points: ScoreSerie, taille: number): Node[] {
+function blocsScore(points: ScoreSerie, taille: number, duree?: number): Node[] {
   const { score, aides } = points;
   return [
     el('p', { class: 'score' }, `${ecrireScore(score)} / ${taille}`),
     el('p', { class: 'message' }, messageScore(score / taille)),
+    ...(duree !== undefined ? [el('p', { class: 'temps' }, `⏱ Temps de réponse : ${formatLong(duree)} (${parQuestion(duree, taille)} par question)`)] : []),
     ...(aides.length ? [el('p', { class: 'detail-score' }, aides.length > 1 ? `Dont ${aides.length} réponses justes après un indice (un demi-point chacune).` : 'Dont une réponse juste après un indice (un demi-point).')] : []),
   ];
 }
 
 /** Fin d'une série de thème (complète ou ciblée). Rien n'est enregistré. */
-function finSerie(t: Theme, niveau: Niveau, cible: string | undefined, points: ScoreSerie, taille: number, zone: HTMLElement) {
+function finSerie(t: Theme, niveau: Niveau, cible: string | undefined, points: ScoreSerie, taille: number, zone: HTMLElement, duree?: number) {
   const { score, erreurs, detail } = points;
   const rejouer = el('button', { class: 'bouton principal', type: 'button' }, cible ? 'Encore 5 questions' : 'Rejouer');
   rejouer.addEventListener('click', () => vueSerie(t, niveau, cible));
-  const blocs: Node[] = blocsScore(points, taille);
+  const blocs: Node[] = blocsScore(points, taille, duree);
   // Suggestion de palier d'après cette série (séries complètes seulement).
   const conseil = cible ? null : suggestion(score, taille, niveau);
   const aRevoir = bilanSerie(detail);
@@ -522,7 +568,7 @@ function finSerie(t: Theme, niveau: Niveau, cible: string | undefined, points: S
   const actions: HTMLElement[] = [rejouer];
   // (tout juste : « Série complète » est déjà proposée dans « Pour aller plus loin »)
   if (cible && erreurs.length) actions.push(el('a', { class: 'bouton', href: `#${t.id}/${niveau}` }, 'Série complète'));
-  actions.push(el('a', { class: 'bouton', href: `#${t.id}` }, 'Changer de niveau'), el('a', { class: 'bouton', href: '#' }, 'Autre thème'));
+  actions.push(el('a', { class: 'bouton', href: `#${t.id}` }, 'Changer de niveau'), t.chapitre === 'Automatismes' ? el('a', { class: 'bouton', href: '#automatismes' }, 'Automatismes') : el('a', { class: 'bouton', href: '#' }, 'Autre thème'));
   blocs.push(el('div', { class: 'actions' }, ...actions));
   zone.replaceChildren(...blocs);
   (premierLien ?? rejouer).focus({ preventScroll: true });
@@ -572,6 +618,118 @@ function blocPlusLoin(t: Theme, niveau: Niveau, cible?: string): HTMLElement {
   return el('section', { class: 'plus-loin', role: 'status' }, el('h2', {}, 'Pour aller plus loin'), el('p', {}, texte), ...(lien ? [lien] : []));
 }
 
+// ---------- Automatismes ----------
+
+/** « mercredi 2 décembre » à partir de « 2026-12-02 ». */
+function dateLisible(date: string): string {
+  const [a, m, j] = date.split('-').map(Number);
+  return new Date(a, m - 1, j).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+/** Page du mode Automatismes : chronomètre, défi du jour, série mélangée, automatismes un par un. */
+function vueAutomatismes() {
+  niveauCourant(null);
+  // Chronomètre : réglage de la visite, jamais enregistré (décision 8).
+  const caseChrono = el('input', { type: 'checkbox', role: 'switch', id: 'reglage-chrono' });
+  caseChrono.checked = reglages.chronometre;
+  caseChrono.addEventListener('change', () => {
+    reglages.chronometre = caseChrono.checked;
+  });
+  const reglage = el(
+    'div',
+    { class: 'reglage' },
+    el('label', { for: 'reglage-chrono' }, caseChrono, el('span', { class: 'nom-reglage' }, 'Chronomètre')),
+    el('p', { class: 'aide-reglage' }, 'Mesure ton temps de réponse. Réglage valable pour cette visite seulement.'),
+  );
+
+  const date = dateDuJour();
+  const jour = el(
+    'a',
+    { class: 'defi-jour', href: '#automatismes/jour' },
+    el('span', { class: 'titre' }, 'Défi du jour'),
+    el('span', { class: 'date' }, dateLisible(date)),
+    el('span', { class: 'resume' }, 'La même série pour tout le monde aujourd’hui : 3 questions faciles, 4 moyennes, 3 difficiles. Une nouvelle série chaque jour.'),
+  );
+
+  const paliers = el('div', { class: 'paliers-auto' }, ...NIVEAUX.map((n) => el('a', { class: `bouton palier ${n.id}`, href: `#automatismes/${n.id}` }, n.nom)));
+
+  const grille = el('div', { class: 'grille' });
+  AUTOMATISMES.forEach((t, i) => {
+    grille.append(el('a', { class: 'theme', href: `#${t.id}` }, el('span', { class: 'numero' }, String(i + 1)), el('span', { class: 'titre' }, t.titre), el('span', { class: 'resume' }, t.resume)));
+  });
+
+  app.replaceChildren(
+    el('a', { class: 'retour', href: '#' }, '‹ Thèmes'),
+    el('h1', {}, 'Automatismes'),
+    el('p', { class: 'intro' }, 'Des questions courtes, corrigées tout de suite. Quelques minutes, souvent : c’est comme ça qu’on gagne en vitesse.'),
+    reglage,
+    jour,
+    el('section', { class: 'chapitre' }, el('h2', {}, 'Tout mélanger'), el('p', { class: 'intro' }, '10 questions : chaque automatisme au moins une fois. Choisis ton palier.'), paliers),
+    el('section', { class: 'chapitre' }, el('h2', {}, 'Un automatisme à la fois'), grille),
+  );
+  empilerFractions(app);
+  document.title = 'Automatismes – Maths 5e';
+}
+
+/** Série mélangée des sept automatismes, au palier choisi. */
+function vueSerieAutomatismes(niveau: Niveau) {
+  niveauCourant(niveau);
+  document.title = `Automatismes (${nomNiveau(niveau)}) – Maths 5e`;
+  const serie = creerSerieAutomatismes(niveau);
+  jouerSerie({
+    items: serie.map((x) => ({ q: x.q, theme: x.famille, niveau: x.niveau })),
+    retour: { href: '#automatismes', texte: '‹ Automatismes' },
+    titre: 'Automatismes : tout mélanger',
+    chrono: reglages.chronometre,
+    terminer: (points, zone, duree) => finAutomatismes(points, serie.length, zone, duree, { niveau, rejouer: () => vueSerieAutomatismes(niveau) }),
+  });
+}
+
+/** Défi du jour : la série est la même pour tout le monde ce jour-là (graine faite de la date). */
+function vueDefiDuJour() {
+  niveauCourant('defi');
+  const date = dateDuJour();
+  document.title = 'Défi du jour – Maths 5e';
+  const serie = defiDuJour(date);
+  jouerSerie({
+    items: serie.map((x) => ({ q: x.q, theme: x.famille, niveau: x.niveau })),
+    retour: { href: '#automatismes', texte: '‹ Automatismes' },
+    titre: 'Défi du jour',
+    sousTitre: el('p', { class: 'cible' }, el('strong', {}, dateLisible(date)), ' · la même série pour tout le monde, sans indice'),
+    badge: 'Défi du jour',
+    sansAide: true,
+    chrono: reglages.chronometre,
+    terminer: (points, zone, duree) => finAutomatismes(points, serie.length, zone, duree, { jour: true, palier: (n) => serie.find((x) => x.q.notion === n)?.niveau ?? 'vert', rejouer: vueDefiDuJour }),
+  });
+}
+
+/** Fin d'une série mélangée ou du défi du jour. Rien n'est enregistré. */
+function finAutomatismes(points: ScoreSerie, taille: number, zone: HTMLElement, duree: number | undefined, opts: { niveau?: Niveau; jour?: boolean; palier?: (notion: string) => Niveau; rejouer: () => void }) {
+  const { score, erreurs, detail } = points;
+  const blocs: Node[] = blocsScore(points, taille, duree);
+  let premierLien: HTMLElement | null = null;
+  if (opts.jour) {
+    blocs.push(el('div', { class: 'conseil', role: 'status' }, el('p', {}, score === taille ? 'Défi du jour réussi sans faute ! Reviens demain pour une nouvelle série.' : 'Reviens demain pour une nouvelle série. En attendant, entraîne-toi sur ce que tu as raté.')));
+  } else if (opts.niveau) {
+    const conseil = suggestion(score, taille, opts.niveau);
+    if (conseil) {
+      const message = conseil.type === 'maitrise' ? 'Défi réussi à 8/10 ou plus : tes automatismes sont solides !' : conseil.message;
+      const liens: HTMLElement[] = conseil.paliers.map((p) => el('a', { class: `bouton palier ${p}`, href: `#automatismes/${p}` }, `Palier ${nomNiveau(p)}`));
+      premierLien = liens[0] ?? null;
+      blocs.push(el('div', { class: `conseil ${conseil.type}`, role: 'status' }, el('p', {}, message), ...(liens.length ? [el('div', { class: 'liens-conseil' }, ...liens)] : [])));
+    }
+  }
+  const aRevoir = bilanSerie(detail);
+  if (aRevoir.length) blocs.push(blocBilan(aRevoir, opts.palier ?? (() => opts.niveau ?? 'vert')));
+  const rejouer = el('button', { class: 'bouton principal', type: 'button' }, opts.jour ? 'Refaire le défi' : 'Nouvelle série');
+  rejouer.addEventListener('click', opts.rejouer);
+  const actions: HTMLElement[] = [rejouer, el('a', { class: 'bouton', href: '#automatismes' }, 'Automatismes'), el('a', { class: 'bouton', href: '#' }, 'Autre thème')];
+  if (!erreurs.length && !premierLien) premierLien = rejouer;
+  blocs.push(el('div', { class: 'actions' }, ...actions));
+  zone.replaceChildren(...blocs);
+  (premierLien ?? rejouer).focus({ preventScroll: true });
+}
+
 // ---------- Routage ----------
 
 function router() {
@@ -579,6 +737,11 @@ function router() {
   const t = idTheme ? trouverTheme(idTheme) : undefined;
   window.scrollTo(0, 0);
   if (dialogue.open) dialogue.close();
+  if (idTheme === 'automatismes') {
+    if (niveau === 'jour') return vueDefiDuJour();
+    if (estNiveau(niveau)) return vueSerieAutomatismes(niveau);
+    return vueAutomatismes();
+  }
   // Adresses inconnues (dont les anciennes #mes-erreurs, #tableau-de-bord, #profils) : l'accueil.
   if (!t) return vueAccueil();
   // Notion inconnue de ce thème : on joue la série complète.

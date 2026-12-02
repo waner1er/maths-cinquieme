@@ -24,8 +24,9 @@ docs/HISTORIQUE.md.
     faits puis **retirés le 2 décembre 2026** (décision 8 : plus aucune progression
     enregistrée). Records et historique retirés avec eux.
   - [–] Export / import, PWA : **abandonnés** (plus rien à sauvegarder).
-- [ ] **Phase 4** : automatismes, chronomètre activable, défi du jour ← *prochaine étape*
-- [ ] **Phase 3** : proportionnalité, statistiques, probabilités, fonctions
+- [x] **Phase 4** : automatismes (7, avec leurs cinq paliers), série mélangée,
+  chronomètre activable, défi du jour (fait le 2 décembre 2026).
+- [ ] **Phase 3** : proportionnalité, statistiques, probabilités, fonctions ← *prochaine étape*
 - [ ] **Phase 5** : géométrie interactive
 - [ ] **Phase 6** : pensée informatique
 
@@ -209,6 +210,14 @@ calcul mental sur décimaux et fractions, les pourcentages simples (1 %, 10 %, 5
 divisibilité et la lecture de droites graduées. Un **défi du jour**, identique pour tout
 le monde grâce à la graine, peut s'y ajouter.
 
+*Fait le 2 décembre 2026* (détails dans HISTORIQUE.md, « Phase 4 ») : page
+`#automatismes` (lien sur l'accueil), 7 automatismes `auto-*` avec leurs cinq paliers,
+16 notions et fiches, 8 pièges ; série mélangée `#automatismes/<palier>` ; défi du jour
+`#automatismes/jour` (graine `defi-du-jour:AAAA-MM-JJ`, 3 faciles, 4 moyennes, 3
+difficiles, sans indice) ; chronomètre du temps de réponse, désactivé par défaut,
+réglage non enregistré. Restent pour plus tard, avec les phases concernées : symétries
+sur quadrillage (phase 5) et échelle de probabilités (phase 3).
+
 ### Phase 5 : géométrie interactive
 
 Plus coûteuse, car il faut cliquer ou placer des points plutôt que taper une réponse :
@@ -230,7 +239,7 @@ ou par choix.
 
 ## 5. Points techniques à surveiller
 
-- **Taille du fichier unique** : 180 Ko au 1er décembre 2026 (44 Ko au départ). Tant qu'il reste sous ~300 Ko, on
+- **Taille du fichier unique** : 203 Ko au 2 décembre 2026 après la phase 4 (44 Ko au départ). Tant qu'il reste sous ~300 Ko, on
   garde un seul fichier. Au-delà, on découpera par domaine, avec des chemins relatifs.
 - **Contenu juste** : chaque nouvelle notion arrive avec sa batterie de tests et une
   relecture d'un échantillon de corrections, comme pour les thèmes actuels.
@@ -334,6 +343,9 @@ Ordre retenu après les décisions :
      records, historique, « Mes erreurs », « Que faire maintenant ? » et tableau de
      bord retirés ; export / import et PWA abandonnés. Restent : fiches, indices,
      pièges, bilan de cours, séries ciblées, suggestion de palier sur la série jouée.
-6. Phase 4 (automatismes, chronomètre activable) → Phase 3 → Phase 5 → Phase 6.
+6. **Phase 4** (automatismes, chronomètre activable, défi du jour) : **fait le 2
+   décembre 2026**.
+7. Phase 3 → Phase 5 → Phase 6. Les automatismes « échelle de probabilités » et
+   « symétries sur quadrillage » viendront avec les phases 3 et 5.
 
 Chaque étape peut être publiée seule : le site reste utilisable entre deux étapes.

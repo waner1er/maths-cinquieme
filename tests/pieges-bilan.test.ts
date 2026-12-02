@@ -1,6 +1,6 @@
 /** Phase 1, second lot : pièges reconnus, série ciblée, bilan de cours. */
 import { describe, expect, it } from 'vitest';
-import { THEMES, themeDeNotion } from '../src/lib/themes';
+import { TOUS_LES_THEMES as THEMES, themeDeNotion } from '../src/lib/themes';
 import { PIEGES, piege, reconnaitrePiege, nettoyerPieges } from '../src/lib/pieges';
 import { bilanSerie, fiche, exempleFiche } from '../src/lib/cours';
 import { creerSerieCiblee, TAILLE_CIBLEE, cle } from '../src/lib/serie';

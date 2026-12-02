@@ -72,6 +72,15 @@ export const PIEGES: Record<string, string> = {
   'sens-operation': 'Opération inverse écrite dans l’équation',
   'proportionnalite': 'Motif traité comme proportionnel',
   'constante-oubliee': 'Nombre de départ oublié',
+  // Automatismes
+  'somme-au-lieu-produit': 'Addition au lieu de la multiplication',
+  'carre-decimal': 'Carré d’un décimal ou d’une dizaine mal écrit',
+  'virgule-sens': 'Virgule déplacée dans le mauvais sens',
+  'retenue-decimale': 'Dixièmes additionnés sans retenue',
+  'virgule-produit': 'Virgule oubliée dans un produit',
+  'fraction-virgule': 'Fraction lue comme un nombre à virgule',
+  'pourcentage-diviseur': 'Mauvais diviseur pour un pourcentage',
+  'pas-unite': 'Une graduation comptée pour une unité',
 };
 
 /** Déclare un piège : réponse fausse attendue (nombre ou texte) et message. */

@@ -5,7 +5,9 @@ Exercices générés au hasard pour s'entraîner en autonomie (programme de 5e
 diviseurs), Nombres relatifs, Puissances (carrés et cubes), Calcul littéral
 (formules, programmes de calcul, substitution, somme ou produit, vrai ou faux,
 développer et factoriser, réduire, équations, problèmes, motifs évolutifs). Trois niveaux (vert, orange, rouge),
-séries de 10 questions, correction détaillée. Rien n'est enregistré : pas de
+séries de 10 questions, correction détaillée. Mode « Automatismes » : questions
+courtes (tables, carrés, décimaux, fractions, pourcentages, divisibilité, droites
+graduées), chronomètre facultatif et défi du jour. Rien n'est enregistré : pas de
 compte, pas de score gardé, chaque série est indépendante. Site 100 % statique : Astro + TypeScript, sans backend.
 
 ## Installation

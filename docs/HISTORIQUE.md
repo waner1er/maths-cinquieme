@@ -1,6 +1,6 @@
 # Historique du projet : ce qui a été fait
 
-État au 2 décembre 2026 (lot 2, phase 0, cinq paliers, fractions et « démontrer / réfuter », fiches méthode et indices, bilan de cours ; depuis le 2 décembre, aucune progression enregistrée, voir « Plus aucune progression enregistrée »). Site en ligne : <https://waner1er.github.io/maths-cinquieme/>
+État au 2 décembre 2026 (lot 2, phase 0, cinq paliers, fractions et « démontrer / réfuter », fiches méthode et indices, bilan de cours ; depuis le 2 décembre, aucune progression enregistrée, voir « Plus aucune progression enregistrée » ; phase 4, automatismes et défi du jour). Site en ligne : <https://waner1er.github.io/maths-cinquieme/>
 Dépôt : <https://github.com/waner1er/maths-cinquieme>
 
 ## Objectif de départ
@@ -38,10 +38,12 @@ src/
     paliers.ts               cinq paliers à partir des niveaux d'un thème (Découverte, Défi)
     progression.ts           suggestion de palier d'après la série qui vient d'être jouée
     fractions.ts             outils des fractions : vérification exacte d'une réponse, simplification
-    themes.ts                registre des 19 thèmes (avec leurs notions) ; Défi avec les thèmes voisins
+    themes.ts                registre des 19 thèmes et des 7 automatismes (avec leurs notions) ; Défi avec les thèmes voisins
+    automatismes.ts          série mélangée des automatismes, défi du jour (graine = date)
+    chrono.ts                chronomètre des automatismes (réglage de la visite, désactivé par défaut)
     score.ts                 points d'une série : 1 point, ou un demi-point après un indice
-    cours/                   fiches méthode, une par notion (50), rangées par chapitre
-    generators/              un fichier par thème
+    cours/                   fiches méthode, une par notion (66), rangées par chapitre
+    generators/              un fichier par thème (auto-*.ts : automatismes)
 tests/
   parser.test.ts             parseur et formes
   generators.test.ts         générateurs (tirages massifs)
@@ -49,6 +51,7 @@ tests/
   cours-indices.test.ts    notions, fiches, indices, demi-point, typographie
   pieges-bilan.test.ts     pièges, série ciblée, bilan de fin de série
   progression.test.ts      suggestion de palier
+  automatismes.test.ts     automatismes, série mélangée, défi du jour, chronomètre, aucun stockage
 scripts/inline.mjs           post-build : JS intégré dans le HTML
 .github/workflows/deploy.yml tests + build + publication GitHub Pages
 ```
@@ -61,6 +64,9 @@ de la même page, pilotées par l'ancre de l'URL :
 - `#reduire/rouge` : série de 10 questions (niveaux : `decouverte`, `vert`, `orange`,
   `rouge`, `defi`)
 - `#priorites/vert/priorites-produit` : série ciblée de 5 questions sur une notion
+- `#automatismes` : mode Automatismes ; `#automatismes/vert` : série mélangée au palier
+  donné ; `#automatismes/jour` : défi du jour ; `#auto-tables` (et les six autres
+  automatismes) : se jouent comme des thèmes (`#auto-tables/rouge`)
 - toute autre adresse (dont les anciennes `#mes-erreurs`, `#tableau-de-bord`,
   `#profils`) : l'accueil
 
@@ -804,6 +810,76 @@ suggestion, aucune écriture dans `localStorage`), anciennes adresses ; aucun
 débordement horizontal, aucune espace ordinaire devant ? ! : ;, aucune erreur JS.
 Fichier final : 169 Ko.
 
+## Phase 4 (2 décembre 2026) : automatismes, chronomètre, défi du jour
+
+**Ce que voit l'élève.** Sur l'accueil, au-dessus des chapitres, deux cartes :
+« 10 questions rapides » (page `#automatismes`) et « Défi du jour ». La page
+Automatismes propose :
+
+- un **chronomètre** à cocher (décision 2 : désactivé par défaut) ; le réglage ne vaut
+  que pour la visite (décision 8) : il survit aux changements d'adresse, pas à un
+  rechargement ;
+- le **défi du jour** (avec la date) : 10 questions, 3 faciles, 4 moyennes, 3
+  difficiles, sans indice ni fiche pendant la série ;
+- **Tout mélanger** : 10 questions au palier choisi (Découverte à Défi), chaque
+  automatisme au moins une fois, aucun plus de deux fois ;
+- **Un automatisme à la fois** : les 7 automatismes, chacun avec ses cinq paliers,
+  l'écran de choix avec exemples, les fiches, indices, pièges et le bilan, comme les
+  thèmes.
+
+| Automatisme | Identifiant | Notions | Exemples |
+|---|---|---|---|
+| Tables de multiplication | `auto-tables` | `tables-produit`, `tables-facteur-manquant` | 7 × 8, 7 × ? = 56, 63 ÷ 9, 7 × 80, 12 × 4 |
+| Carrés | `auto-carres` | `carres-par-coeur`, `carre-inverse` | 8², 10³, ?² = 81, 30², 0,3² |
+| Calcul sur les décimaux | `auto-decimaux` | `decimaux-10-100-1000`, `decimaux-addition`, `decimaux-produit` | 3,5 × 100, 2,7 + 1,5, 1 − 0,35, 0,5 × 18, 0,2 × 0,3 |
+| Calcul sur les fractions | `auto-fractions` | `fraction-de-nombre-mental`, `fraction-decimale`, `fraction-somme-mentale` | 3/4 de 20, 3/4 = 0,75, 1/2 + 1/4 |
+| Pourcentages | `auto-pourcentages` | `pourcentage-simple`, `pourcentage-compose` | 50 %, 10 %, 1 % ; puis 20 %, 25 %, 5 %, 75 % |
+| Divisibilité | `auto-divisibilite` | `criteres-divisibilite`, `chiffre-manquant` | 438 est-il divisible par 3 ? (Oui / Non), 4■2 divisible par 9 |
+| Droites graduées | `auto-droites` | `droite-graduee-lire`, `droite-graduee-fraction` | droite en SVG, pas à trouver, relatifs, unité partagée en 3 à 6 |
+
+En Découverte, les nombres restent sous 100 et sans virgule dans l'énoncé (les
+décimaux s'y écrivent en dixièmes : « 3 dixièmes + 4 dixièmes »). Les corrections ont
+une ou deux étapes. Les droites graduées sont des figures SVG avec une description
+pour les lecteurs d'écran ; l'abscisse de A n'y est jamais écrite.
+
+**Comment c'est fait.**
+
+- **Générateurs** : `src/lib/generators/auto-*.ts`, avec `paliers()` et
+  `generate(niveau)`, comme les thèmes. Registre `AUTOMATISMES` dans `themes.ts`
+  (chapitre « Automatismes », hors de la grille de l'accueil) ; `TOUS_LES_THEMES`
+  sert aux recherches par identifiant et par notion. Le Défi d'un automatisme prend
+  40 % de ses questions dans les autres automatismes, comme les thèmes.
+- **16 notions** avec leur fiche (`src/lib/cours/automatismes.ts`) et **8 pièges**
+  nouveaux : `somme-au-lieu-produit`, `carre-decimal`, `virgule-sens`,
+  `retenue-decimale`, `virgule-produit`, `fraction-virgule`, `pourcentage-diviseur`,
+  `pas-unite` (plus des pièges existants réutilisés : `puissance-fois-exposant`,
+  `une-seule-part`, `terme-a-terme`, `critere-3-pour-9`, `dernier-chiffre`,
+  `soustraire-au-lieu-diviser`).
+- **Série mélangée et défi du jour** : `src/lib/automatismes.ts`. Le défi du jour est
+  tiré avec la graine `defi-du-jour:AAAA-MM-JJ` (date locale de l'appareil) : chaque
+  appareil recalcule la même série, rien n'est enregistré. Il peut changer si
+  l'application est mise à jour (générateurs modifiés), jamais au cours d'une journée
+  sans mise à jour.
+- **Chronomètre** : `src/lib/chrono.ts`. Il ne compte que le temps de réponse (il
+  s'arrête pendant la correction) ; affiché en haut de la série (⏱ 0:42) et en fin de
+  série (« Temps de réponse : 1 min 05 s (6,5 s par question) »). Il vaut pour les
+  séries mélangées, le défi du jour et les séries d'un automatisme.
+- Clavier : la barre de fraction pour les fractions et les droites à fractions.
+
+Tests : 23 nouveaux (`tests/automatismes.test.ts`) et les tests génériques étendus aux
+7 automatismes (400 tirages par palier, séries, aperçus, Découverte, Défi, notions et
+fiches, pièges, séries ciblées, typographie) : réponses recalculées autrement (tables,
+carrés, pourcentages, divisibilité par la vraie division, droites par les étiquettes
+de la figure), série mélangée, défi du jour identique pour une date et différent sur
+60 jours de suite, chronomètre (horloge simulée), et aucun accès au stockage du
+navigateur dans le code. Le test de typographie a reçu un délai de 60 s (il dépassait
+déjà les 5 s par défaut). Vérifié dans Chrome headless à 390 px et 1280 px, clair et
+sombre : accueil, page Automatismes, série mélangée jouée jusqu'au bout avec le
+chronomètre, défi du jour (identique en le rouvrant, sans indice), droites graduées
+(Découverte, Moyen, Difficile), aucune écriture dans le stockage, chronomètre
+désactivé après rechargement, aucun débordement, aucune erreur JS. Fichier final :
+203 Ko.
+
 ## Écarts assumés par rapport à la demande initiale
 
 - **Une page au lieu de plusieurs** : nécessaire pour avoir un fichier unique, sans
@@ -826,6 +902,11 @@ Fichier final : 169 Ko.
 - La difficulté qui ordonne une série est une estimation automatique, pas un
   classement fait à la main question par question.
 - `./index.html` à la racine n'est à jour qu'après `npm run build`.
+- Défi du jour : la date est celle de l'appareil ; deux élèves dans des fuseaux
+  horaires différents peuvent avoir des séries différentes au même instant. Une mise à
+  jour des générateurs change la série du jour.
+- Le chronomètre ne garde aucun temps : pas de record ni de comparaison d'un jour à
+  l'autre (décision 8).
 - Fractions : nombres positifs seulement (les fractions négatives ne sont pas au
   programme de 5e). Les énoncés « Démontrer » utilisent une seule lettre n pour les
   réponses à saisir ; les preuves à deux lettres (2a + 2b) sont proposées en choix.

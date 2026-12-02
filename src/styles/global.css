@@ -419,3 +419,49 @@ details.fiche[open] > summary { margin-bottom: 0.4rem; }
 .plus-loin { display: grid; gap: 0.6rem; border: 2px solid var(--vert); background: var(--vert-clair); border-radius: 10px; padding: 0.8rem 1rem; }
 .plus-loin p { margin: 0; font-weight: 600; }
 .plus-loin .bouton { justify-self: start; }
+
+/* ---------- Automatismes ---------- */
+.auto-accueil { margin-bottom: 1.75rem; }
+.auto-accueil h2 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin: 0 0 0.6rem; }
+.auto-liens { display: grid; gap: 0.75rem; }
+@media (min-width: 560px) { .auto-liens { grid-template-columns: 2fr 1fr; } }
+.auto-carte, .defi-jour {
+  display: grid;
+  gap: 0.15rem;
+  padding: 1rem 1.1rem;
+  border-radius: var(--rayon);
+  text-decoration: none;
+  color: var(--texte);
+  background: var(--encre-clair);
+  border: 2px solid var(--encre);
+  transition: transform 0.15s;
+}
+.auto-carte:hover, .defi-jour:hover { transform: translateY(-1px); }
+.auto-carte .titre, .defi-jour .titre { font-weight: 800; font-size: 1.2rem; color: var(--encre); }
+.auto-carte .resume, .defi-jour .resume { color: var(--doux); font-size: 0.95rem; }
+.auto-carte.jour, .defi-jour { background: var(--violet-clair); border-color: var(--violet); }
+.auto-carte.jour .titre, .defi-jour .titre { color: var(--violet); }
+.defi-jour { margin: 1rem 0 1.75rem; }
+.defi-jour .date { font-weight: 700; }
+.defi-jour .date::first-letter { text-transform: uppercase; }
+
+.reglage { display: grid; gap: 0.2rem; padding: 0.75rem 1rem; background: var(--surface); border: 1px solid var(--bord); border-radius: var(--rayon); }
+.reglage label { display: flex; align-items: center; gap: 0.7rem; cursor: pointer; font-weight: 700; }
+.reglage input { width: 1.35rem; height: 1.35rem; margin: 0; }
+.aide-reglage { margin: 0; color: var(--doux); font-size: 0.95rem; }
+
+.paliers-auto { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }
+
+.haut-droite { display: flex; align-items: center; gap: 0.5rem; }
+.chrono { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--doux); font-size: 0.95rem; }
+.temps { margin: 0; text-align: center; font-weight: 600; color: var(--doux); }
+
+/* Droites graduées */
+.droite { display: block; width: 100%; max-width: 30rem; margin: 0 auto; overflow: visible; }
+.droite .axe, .droite .graduation { stroke: var(--texte); stroke-width: 1.5; }
+.droite .graduation.reperee { stroke-width: 2.5; }
+.droite .fleche { fill: var(--texte); }
+.droite text { fill: var(--texte); font-family: inherit; font-size: 15px; font-weight: 600; }
+.droite .point { fill: var(--accent); stroke: var(--surface); stroke-width: 1.5; }
+.droite .nom-point { fill: var(--accent); font-weight: 800; }
+.exemple .droite { max-width: 22rem; }

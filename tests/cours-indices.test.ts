@@ -1,6 +1,6 @@
 /** Phase 1, premier lot : notions fines, fiches méthode, indices, demi-point, typographie. */
 import { describe, expect, it } from 'vitest';
-import { THEMES, theme as trouverTheme } from '../src/lib/themes';
+import { TOUS_LES_THEMES as THEMES, theme as trouverTheme } from '../src/lib/themes';
 import { FICHES, fiche, exempleFiche, notionsARevoir } from '../src/lib/cours';
 import { ScoreSerie, points, ecrireScore, DEMI_POINT } from '../src/lib/score';
 import { typo, ESPACE_FINE } from '../src/lib/format';
@@ -134,7 +134,7 @@ describe('typographie : espace fine insécable', () => {
     expect(typo(typo('Que peut-on conclure ?'))).toBe(typo('Que peut-on conclure ?'));
   });
 
-  it('aucun texte généré ne garde une espace ordinaire devant ? ! : ;', () => {
+  it('aucun texte généré ne garde une espace ordinaire devant ? ! : ;', { timeout: 60_000 }, () => {
     for (const t of THEMES) {
       for (const niveau of ORDRE_NIVEAUX) {
         for (let i = 0; i < 100; i++) {
