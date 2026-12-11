@@ -10,3 +10,5 @@ dist-local/
 /images/labo_sciences/
 # Comptes et progression des élèves (version locale) : jamais dans le dépôt.
 /donnees/
+# Sujets de la Course aux nombres (PDF) : droits non vérifiés, gardés sur l'ordinateur seulement.
+/courses/
