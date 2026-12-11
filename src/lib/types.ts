@@ -143,13 +143,12 @@ export const CHAPITRES_INFORMATIQUE = ['Variables et séquences', 'Boucles', 'Co
 export type Chapitre = (typeof CHAPITRES)[number] | (typeof CHAPITRES_DONNEES)[number] | (typeof CHAPITRES_GEOMETRIE)[number] | (typeof CHAPITRES_INFORMATIQUE)[number] | 'Automatismes';
 
 /**
- * Pages du site : une par domaine, chacune autonome (un seul fichier HTML), pour
- * que chaque fichier reste léger. L'accueil et les automatismes sont sur index.html.
+ * Domaines du site, par leur script : chacun n'embarque que les générateurs de son
+ * domaine, pour rester léger. « index » : les nombres et les automatismes.
  */
 export type Page = 'index' | 'donnees' | 'geometrie' | 'informatique';
-export const FICHIER_PAGE: Record<Page, string> = { index: 'index.html', donnees: 'donnees.html', geometrie: 'geometrie.html', informatique: 'informatique.html' };
 
-/** Domaines du programme, leurs chapitres et la page qui les joue. */
+/** Domaines du programme, leurs chapitres et le script qui les joue. */
 export const DOMAINES: { nom: string; page: Page; chapitres: readonly Chapitre[] }[] = [
   { nom: 'Nombres et calculs', page: 'index', chapitres: CHAPITRES },
   { nom: 'Données, probabilités, proportionnalité', page: 'donnees', chapitres: CHAPITRES_DONNEES },

@@ -1,4 +1,4 @@
-/** Page geometrie.html : « Espace et géométrie » (phase 5). */
+/** Domaine « Espace et géométrie » (phase 5). */
 import { enregistrer } from '../registre';
 import { ajouterFiches } from '../cours/base';
 import { abscisses } from '../generators/abscisses';

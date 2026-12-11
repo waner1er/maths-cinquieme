@@ -2,59 +2,41 @@
  * Affichage du renard qui accompagne l'élève (voir lib/compagnon.ts pour ses
  * réactions, lib/renard.ts pour son dessin).
  *
- * Il a toujours une place réservée, il ne passe jamais par-dessus la page : dans
- * l'en-tête, qui reste en haut de l'écran, sur téléphone et tablette ; dans une
- * colonne à droite sur grand écran (voir global.css). Il est décoratif : caché
- * aux lecteurs d'écran, sauf le bouton qui le masque.
+ * Sa place et le clic qui ouvre son menu sont dans components/Mascot.astro, sa mise
+ * en page dans site.css. Il a toujours une place réservée, en bas à droite : il ne
+ * passe jamais par-dessus la question. Le dessin est caché aux lecteurs d'écran ; le
+ * menu, la bulle et le bouton qui le masque ne le sont pas.
  *
  * Masqué ou non : choix de la visite, jamais enregistré. Les pages étant
  * séparées, il passe de l'une à l'autre dans l'adresse (?renard=masque).
  */
 import { EMOTIONS, VUE_RENARD, dessinerRenard, type NomEmotion } from '../lib/renard';
 import { Compagnon, type Evenement } from '../lib/compagnon';
-import { FICHIER_PAGE } from '../lib/types';
 
 /** Images par seconde de l'animation. */
 const CADENCE = 20;
-const ADRESSE_MASQUE = '?renard=masque';
+/** Écrans où la bulle a la place d'un point de cours (colonne de droite, voir site.css). */
+const large = window.matchMedia('(min-width: 1100px)');
 
 const reduit = window.matchMedia('(prefers-reduced-motion: reduce)');
 const compagnon = new Compagnon(performance.now());
-let masque = location.search === ADRESSE_MASQUE;
+let masque = new URLSearchParams(location.search).get('renard') === 'masque';
 let minuterie = 0;
 let image = 0;
 
-function creer<K extends keyof HTMLElementTagNameMap>(tag: K, classe: string): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  e.className = classe;
-  return e;
-}
-function cadre(classe: string): SVGSVGElement {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', VUE_RENARD);
-  svg.setAttribute('class', classe);
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('focusable', 'false');
-  return svg;
-}
-
-const racine = creer('div', 'renard');
-const scene = creer('div', 'renard-scene');
-const bulle = creer('p', 'renard-bulle');
-const dessin = cadre('renard-dessin');
-const bouton = creer('button', 'renard-bouton');
-const croix = creer('span', 'croix');
-const libelle = creer('span', 'libelle');
-scene.setAttribute('aria-hidden', 'true');
-scene.append(bulle, dessin);
-bouton.type = 'button';
-croix.setAttribute('aria-hidden', 'true');
-croix.textContent = '×';
-bouton.append(croix, libelle);
-racine.append(scene, bouton);
+const racine = document.querySelector<HTMLElement>('.renard')!;
+const bulle = racine.querySelector<HTMLElement>('.renard-bulle')!;
+const menu = racine.querySelector<HTMLElement>('.renard-menu')!;
+const dessin = racine.querySelector<SVGSVGElement>('.renard-dessin')!;
+const bouton = racine.querySelector<HTMLButtonElement>('.renard-bouton')!;
+const libelle = racine.querySelector<HTMLElement>('.libelle')!;
 
 /** Second dessin, dans la fenêtre des fiches : elle recouvre le reste de la page. */
-export const renardFiche = cadre('renard-fiche');
+export const renardFiche = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+renardFiche.setAttribute('viewBox', VUE_RENARD);
+renardFiche.setAttribute('class', 'renard-fiche');
+renardFiche.setAttribute('aria-hidden', 'true');
+renardFiche.setAttribute('focusable', 'false');
 
 // ---------- Dessin ----------
 
@@ -78,6 +60,7 @@ function dessiner() {
   if (texte && bulle.dataset.texte !== texte) {
     bulle.dataset.texte = texte;
     bulle.textContent = texte;
+    bulle.classList.toggle('longue', texte.length > 45);
   }
   if (!fixe) minuterie = window.setTimeout(() => (image = requestAnimationFrame(dessiner)), 1000 / CADENCE);
   else {
@@ -103,36 +86,59 @@ function appliquer() {
   relancer();
 }
 
-/** À ajouter à l'adresse d'une autre page du site pour y garder le choix de l'élève. */
-export const suffixeVisite = () => (masque ? ADRESSE_MASQUE : '');
-
-const AUTRE_PAGE = new RegExp(`^(${Object.values(FICHIER_PAGE).join('|').replaceAll('.', '\\.')})`);
+/** Garde dans une adresse du site le choix de l'élève. */
+export function garderChoix(url: URL) {
+  if (masque) url.searchParams.set('renard', 'masque');
+}
 
 // ---------- Réactions ----------
 
-export function reagir(evenement: Evenement, parler = true) {
-  compagnon.reagir(evenement, performance.now(), parler);
+/** `texte` : indice ou point du cours, dit à la place d'une phrase (grand écran : il faut de la place). */
+export function reagir(evenement: Evenement, parler = true, texte?: string) {
+  compagnon.reagir(evenement, performance.now(), parler, large.matches ? texte : undefined);
   relancer();
 }
+/** Un titre, puis le texte à la ligne (la bulle met la première ligne en gras). */
+export const aRetenir = (titre: string, texte: string) => `${titre}\n${texte}`;
 
-/** Installe le renard dans l'en-tête de la page. */
+// ---------- Le menu du renard ----------
+
+/** Une aide proposée par le renard quand on clique sur lui. */
+export interface Aide {
+  texte: string;
+  /** Ce que ça coûte, ou ce que c'est, en petit. */
+  detail?: string;
+  faire(): void;
+}
+let aides: () => Aide[] = () => [];
+/** Ce que propose le renard à partir de maintenant (demandé à chaque ouverture du menu). */
+export function proposer(liste: () => Aide[]) {
+  aides = liste;
+}
+
+function remplirMenu() {
+  const question = document.createElement('p');
+  question.textContent = 'Je peux t’aider ?';
+  const choix = [...aides(), { texte: 'Encourage-moi', faire: () => reagir('encouragement') } as Aide].map((a) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'renard-choix';
+    b.append(a.texte);
+    if (a.detail) b.append(Object.assign(document.createElement('small'), { textContent: a.detail }));
+    b.addEventListener('click', () => a.faire());
+    return b;
+  });
+  menu.replaceChildren(question, ...choix);
+}
+
+/** Met le renard en route. */
 export function installerRenard() {
-  document.querySelector('.entete')!.append(racine);
-  document.body.classList.add('renard-present');
+  document.addEventListener('renard:menu', remplirMenu);
   bouton.addEventListener('click', () => {
     masque = !masque;
     if (!masque) compagnon.reagir('retour', performance.now());
     appliquer();
   });
-  // Lien vers une autre page du site : le choix suit.
-  document.addEventListener(
-    'click',
-    (e) => {
-      const lien = (e.target as Element).closest('a');
-      if (lien && AUTRE_PAGE.test(lien.getAttribute('href') ?? '')) lien.search = suffixeVisite();
-    },
-    true,
-  );
   for (const type of ['pointerdown', 'pointermove', 'keydown', 'input', 'wheel', 'scroll']) {
     window.addEventListener(type, () => compagnon.activite(performance.now()) && relancer(), { passive: true });
   }
@@ -144,6 +150,10 @@ export function installerRenard() {
     affichee = null;
     relancer();
   });
+  // Régulièrement, un mot d'encouragement, s'il n'a rien d'autre à dire ni à montrer.
+  window.setInterval(() => {
+    if (!masque && !document.hidden && menu.hidden && compagnon.encourager(performance.now())) relancer();
+  }, 5000);
   compagnon.reagir('arrivee', performance.now());
   appliquer();
 }

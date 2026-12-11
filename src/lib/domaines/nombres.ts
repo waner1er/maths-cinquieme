@@ -1,4 +1,4 @@
-/** Page d'accueil (index.html) : « Nombres et calculs » et les automatismes. */
+/** Domaine « Nombres et calculs » et les automatismes. */
 import { enregistrer } from '../registre';
 import { ajouterFiches } from '../cours/base';
 import { priorites } from '../generators/priorites';

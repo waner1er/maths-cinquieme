@@ -1,0 +1,23 @@
+---
+// Une page par écran du site (voir lib/navigation.ts). Les pages d'un même domaine ont
+// le même script : de l'une à l'autre, app.ts change d'écran sans recharger.
+import Accueil from '../components/Accueil.astro';
+import Layout from '../layouts/Layout.astro';
+import { chemin, tousLesLieux, type Lieu } from '../lib/navigation';
+
+export function getStaticPaths() {
+  const page = (chemin: string | undefined, lieu: Lieu) => ({ params: { chemin }, props: { lieu } });
+  return [page(undefined, { page: 'index' }), ...tousLesLieux().map((l) => page(chemin(l), l))];
+}
+interface Props {
+  lieu: Lieu;
+}
+const { lieu } = Astro.props;
+---
+<Layout lieu={lieu}>
+  <Accueil lieu={lieu} slot="accueil" />
+  {lieu.page === 'index' && <script src="../scripts/page-index.ts"></script>}
+  {lieu.page === 'donnees' && <script src="../scripts/page-donnees.ts"></script>}
+  {lieu.page === 'geometrie' && <script src="../scripts/page-geometrie.ts"></script>}
+  {lieu.page === 'informatique' && <script src="../scripts/page-informatique.ts"></script>}
+</Layout>

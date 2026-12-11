@@ -1,4 +1,4 @@
-/** Page donnees.html : « Données, probabilités, proportionnalité ». */
+/** Domaine « Données, probabilités, proportionnalité ». */
 import { enregistrer } from '../registre';
 import { ajouterFiches } from '../cours/base';
 import { proportionnalite } from '../generators/proportionnalite';

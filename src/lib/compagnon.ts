@@ -6,8 +6,8 @@
  * l'état s'en déduit. L'affichage est dans scripts/avatar.ts.
  *
  * Le renard ne se fâche jamais et n'est jamais triste devant une erreur : il dit
- * « oups », puis il explique. La bulle n'apporte aucune information qui ne soit
- * pas déjà à l'écran : elle est cachée aux lecteurs d'écran.
+ * « oups », puis il explique. De temps en temps, quand rien d'autre ne se passe, il
+ * encourage (voir `encourager`).
  */
 import type { NomEmotion } from './renard';
 
@@ -27,6 +27,7 @@ export type Evenement =
   | 'indice'
   | 'fiche'
   | 'ficheFermee'
+  | 'encouragement' // de temps en temps, sans raison particulière
   | 'courage' // série terminée, moins de la moitié des points
   | 'victoire'
   | 'champion';
@@ -58,6 +59,7 @@ export const REACTIONS: Record<Evenement, Reaction> = {
   indice: { etapes: [['idee', 4.2]], bulles: ['Une idée ! Lis bien l’indice.', 'Ça devrait t’aider !'] },
   fiche: { etapes: [['lecture', Infinity]] },
   ficheFermee: { etapes: [], bulles: ['À toi de jouer !'] },
+  encouragement: { etapes: [['encourage', 4.8]], bulles: ['Tu avances bien !', 'Je suis là si tu bloques.', 'Pas à pas, ça vient.', 'Une erreur, ça fait apprendre.', 'Respire, tu vas y arriver.'] },
   courage: { etapes: [['encourage', 6]], bulles: ['Jusqu’au bout, bravo !', 'On recommence ? Ça va rentrer !'] },
   victoire: { etapes: [['victoire', 7.2]], bulles: ['Série finie, bravo !', 'Et voilà, bien travaillé !'] },
   champion: { etapes: [['champion', 9.6]], bulles: ['Sans faute ! Chapeau !', '10 sur 10, quel exploit !'] },
@@ -65,6 +67,8 @@ export const REACTIONS: Record<Evenement, Reaction> = {
 
 /** Durée d'affichage d'une bulle. */
 export const DUREE_BULLE = 6000;
+/** Temps de silence avant un encouragement. */
+export const PAUSE_ENCOURAGEMENT = 45_000;
 /** Sans aucun geste : au bout de deux minutes il bâille, puis il s'endort. */
 export const AVANT_BAILLE = 120_000;
 export const DUREE_BAILLE = 6000;
@@ -89,6 +93,8 @@ export class Compagnon {
   private derniereBulle = '';
   /** Dernier geste de l'élève. */
   private geste: number;
+  /** Fin de sa dernière phrase. */
+  private parole: number;
   /** Début du repos en cours, s'il n'y a plus rien de prévu. */
   private depuis: number;
 
@@ -97,11 +103,15 @@ export class Compagnon {
     private readonly hasard: () => number = Math.random,
   ) {
     this.geste = maintenant;
+    this.parole = maintenant;
     this.depuis = maintenant;
   }
 
-  /** `parler` : false pour réagir sans bulle. */
-  reagir(evenement: Evenement, maintenant: number, parler = true): void {
+  /**
+   * `parler` : false pour réagir sans bulle. `texte` : ce qu'il dit, à la place d'une
+   * de ses phrases (indice, point du cours) ; il reste affiché jusqu'à la réaction suivante.
+   */
+  reagir(evenement: Evenement, maintenant: number, parler = true, texte?: string): void {
     const actuelle = this.humeur(maintenant).emotion;
     // La fenêtre se ferme aussi quand on change de vue : le renard est alors déjà passé à autre chose.
     if (evenement === 'ficheFermee' && actuelle !== 'lecture') return;
@@ -116,7 +126,22 @@ export class Compagnon {
       this.plan.push({ emotion, debut, fin });
       debut = fin;
     }
-    if (!salut.length) this.bulle = { texte: parler && bulles ? this.tirer(bulles) : '', fin: maintenant + DUREE_BULLE };
+    if (!salut.length) this.bulle = texte ? { texte, fin: Infinity } : { texte: parler && bulles ? this.tirer(bulles) : '', fin: maintenant + DUREE_BULLE };
+    this.parole = this.bulle.texte ? Math.min(this.bulle.fin, maintenant + DUREE_BULLE) : maintenant;
+  }
+
+  /**
+   * Encourage l'élève s'il se tait depuis un moment, qu'il est au repos et qu'elle est
+   * encore là. Rend vrai s'il vient de parler.
+   */
+  encourager(maintenant: number): boolean {
+    const { emotion, bulle } = this.humeur(maintenant);
+    if (emotion !== 'neutre' || bulle || maintenant - this.parole < PAUSE_ENCOURAGEMENT) return false;
+    // Parler tout seul n'est pas un geste de l'élève : il finira quand même par s'endormir.
+    const geste = this.geste;
+    this.reagir('encouragement', maintenant);
+    this.geste = geste;
+    return true;
   }
 
   /** L'élève a bougé, cliqué ou tapé. Rend vrai si le renard dormait ou bâillait. */

@@ -1,0 +1,44 @@
+---
+/**
+ * Le renard, en bas à droite. Ici : sa place et le clic, qui ouvre son petit menu.
+ * Son dessin animé, ses phrases et ce que propose le menu sont dans
+ * scripts/avatar.ts (prévenu par l'évènement « renard:menu »).
+ */
+import { VUE_RENARD } from '../lib/renard';
+---
+<aside class="renard" id="renard" aria-label="Le renard">
+  <button class="renard-corps" type="button" aria-expanded="false" aria-controls="renard-menu">
+    <svg class="renard-dessin" viewBox={VUE_RENARD} aria-hidden="true" focusable="false"></svg>
+    <span class="lecteur">Demander de l’aide au renard</span>
+  </button>
+  <div class="renard-paroles">
+    <p class="renard-bulle"></p>
+    <div class="renard-menu" id="renard-menu" hidden></div>
+  </div>
+  <button class="renard-bouton" type="button"><svg class="picto croix" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"></path></svg><span class="libelle">Masquer le renard</span></button>
+</aside>
+
+<script>
+  const corps = document.querySelector<HTMLButtonElement>('.renard-corps')!;
+  const menu = document.getElementById('renard-menu')!;
+
+  function ouvrir(oui: boolean) {
+    if (menu.hidden !== oui) return;
+    // Le menu est rempli par avatar.ts selon ce que fait l'élève.
+    if (oui) document.dispatchEvent(new CustomEvent('renard:menu'));
+    menu.hidden = !oui;
+    corps.setAttribute('aria-expanded', String(oui));
+  }
+
+  corps.addEventListener('click', () => ouvrir(menu.hidden));
+  document.addEventListener('click', (e) => {
+    const cible = e.target as Element;
+    // Un choix dans le menu, ou un clic ailleurs dans la page : il se referme.
+    if (!corps.contains(cible) && (!menu.contains(cible) || cible.closest('a, button'))) ouvrir(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || menu.hidden) return;
+    ouvrir(false);
+    corps.focus();
+  });
+</script>

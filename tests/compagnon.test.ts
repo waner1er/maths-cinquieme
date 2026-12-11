@@ -1,6 +1,6 @@
 /** Le renard qui accompagne l'élève : ses réactions, dans l'ordre et à l'heure. */
 import { describe, expect, it } from 'vitest';
-import { AVANT_BAILLE, Compagnon, DUREE_BAILLE, DUREE_BULLE, REACTIONS, evenementFin, type Evenement } from '../src/lib/compagnon';
+import { AVANT_BAILLE, Compagnon, DUREE_BAILLE, DUREE_BULLE, PAUSE_ENCOURAGEMENT, REACTIONS, evenementFin, type Evenement } from '../src/lib/compagnon';
 import { EMOTIONS, dessinerRenard } from '../src/lib/renard';
 
 const EVENEMENTS = Object.keys(REACTIONS) as Evenement[];
@@ -167,5 +167,34 @@ describe('image fixe (prefers-reduced-motion)', () => {
         h += delai;
       }
     }
+  });
+});
+
+describe('le renard parle', () => {
+  it('un texte donné (indice, point du cours) reste jusqu’à la réaction suivante', () => {
+    const c = auRepos();
+    c.reagir('faux', 1000, true, 'À retenir : la règle.');
+    expect(c.humeur(1000).bulle).toBe('À retenir : la règle.');
+    expect(c.humeur(90_000).bulle).toBe('À retenir : la règle.');
+    c.reagir('question', 91_000, false);
+    expect(c.humeur(91_000).bulle).toBe('');
+  });
+  it('encourage après un moment de silence, pas avant', () => {
+    const c = auRepos();
+    expect(c.encourager(PAUSE_ENCOURAGEMENT - 1)).toBe(false);
+    expect(c.encourager(PAUSE_ENCOURAGEMENT)).toBe(true);
+    expect(REACTIONS.encouragement.bulles).toContain(c.humeur(PAUSE_ENCOURAGEMENT).bulle);
+    expect(c.encourager(PAUSE_ENCOURAGEMENT + 1000)).toBe(false);
+  });
+  it('n’encourage pas par-dessus un point du cours', () => {
+    const c = auRepos();
+    c.reagir('faux', 1000, true, 'À retenir : la règle.');
+    expect(c.encourager(100_000)).toBe(false);
+  });
+  it('encourager ne l’empêche pas de s’endormir', () => {
+    const c = auRepos();
+    c.encourager(PAUSE_ENCOURAGEMENT);
+    expect(c.humeur(AVANT_BAILLE + DUREE_BAILLE).emotion).toBe('dort');
+    expect(c.encourager(AVANT_BAILLE + DUREE_BAILLE + PAUSE_ENCOURAGEMENT)).toBe(false);
   });
 });

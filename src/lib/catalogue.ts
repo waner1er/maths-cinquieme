@@ -28,7 +28,7 @@ export const INFOS_THEMES: InfoTheme[] = [
   { id: 'equations', chapitre: 'Calcul littéral', attendus: ['Résoudre des équations ax = c ou x + b = c par opérations inverses'], titre: 'Équations', resume: 'Résoudre ax = c et x + b = c', notions: ['equation-addition', 'equation-produit'] },
   { id: 'problemes', chapitre: 'Calcul littéral', attendus: ['Donner à la lettre le statut d’inconnue et modéliser un problème par une équation ax = c ou x + b = c'], titre: 'Problèmes et équations', resume: 'Mettre un problème en équation et le résoudre', notions: ['probleme-resoudre', 'mise-en-equation'] },
   { id: 'motifs', chapitre: 'Calcul littéral', attendus: ['Produire une formule en fonction de n', 'Notion de « en fonction de » (première approche des fonctions)'], titre: 'Motifs évolutifs', resume: 'Compter les carrés et trouver la formule', notions: ['motif-etape', 'motif-formule'] },
-  // Domaine « Données, probabilités, proportionnalité » (phase 3) : page donnees.html
+  // Domaine « Données, probabilités, proportionnalité » (phase 3)
   { id: 'proportionnalite', chapitre: 'Proportionnalité', attendus: ['Reconnaître une situation de proportionnalité (tableau, situation, graphique)', 'Calculer et utiliser un coefficient de proportionnalité', 'Compléter un tableau de proportionnalité'], titre: 'Tableaux de proportionnalité', resume: 'Reconnaître, coefficient, compléter', notions: ['proportionnalite-reconnaitre', 'proportionnalite-coefficient', 'proportionnalite-completer'] },
   { id: 'pourcentages', chapitre: 'Proportionnalité', attendus: ['Appliquer un pourcentage', 'Calculer un pourcentage'], titre: 'Pourcentages', resume: 'Appliquer un taux, hausse et baisse', notions: ['pourcentage-appliquer', 'pourcentage-evolution', 'pourcentage-calculer'] },
   { id: 'ratio', chapitre: 'Proportionnalité', attendus: ['Partager une quantité selon un ratio donné'], titre: 'Partage selon un ratio', resume: 'Partager 35 billes selon le ratio 2 : 3', notions: ['ratio-partager', 'ratio-completer'] },
@@ -39,7 +39,7 @@ export const INFOS_THEMES: InfoTheme[] = [
   { id: 'probabilites', chapitre: 'Probabilités', attendus: ['Calculer une probabilité dans une situation d’équiprobabilité (dés, urnes, roues)'], titre: 'Calculer une probabilité', resume: 'Dés, urnes et roues', notions: ['probabilite-de', 'probabilite-urne', 'probabilite-roue'] },
   { id: 'tableaux-valeurs', chapitre: 'Fonctions', attendus: ['Notion de « en fonction de »', 'Formules simples', 'Tableaux de valeurs'], titre: 'Formules et tableaux de valeurs', resume: 'P = 3n + 5 : calculer, compléter, retrouver', notions: ['fonction-calculer', 'fonction-formule'] },
   { id: 'courbes', chapitre: 'Fonctions', attendus: ['Lire une courbe', 'Notion de « en fonction de »'], titre: 'Lire une courbe', resume: 'Lire une valeur, un instant, un maximum', notions: ['courbe-image', 'courbe-antecedent'] },
-  // Domaine « Espace et géométrie » (phase 5) : page geometrie.html
+  // Domaine « Espace et géométrie » (phase 5)
   { id: 'abscisses', chapitre: 'Repérage', attendus: ['Lire et placer des abscisses sur une droite graduée'], titre: 'Abscisses sur une droite', resume: 'Lire une abscisse, placer un point', notions: ['abscisse-lire', 'abscisse-placer'] },
   { id: 'coordonnees', chapitre: 'Repérage', attendus: ['Lire et placer des points dans un repère du plan'], titre: 'Coordonnées dans un repère', resume: 'Lire les coordonnées, placer un point', notions: ['coordonnees-lire', 'coordonnees-placer'] },
   { id: 'aires', chapitre: 'Aires et conversions', attendus: ['Aire d’un triangle', 'Aire d’un parallélogramme', 'Aire d’un disque'], titre: 'Aires', resume: 'Triangle, parallélogramme, disque', notions: ['aire-triangle', 'aire-parallelogramme', 'aire-disque'] },
@@ -49,7 +49,7 @@ export const INFOS_THEMES: InfoTheme[] = [
   { id: 'triangles', chapitre: 'Triangles et angles', attendus: ['Somme des angles d’un triangle', 'Inégalité triangulaire'], titre: 'Angles et côtés d’un triangle', resume: 'Somme des angles, le triangle existe-t-il ?', notions: ['somme-angles', 'inegalite-triangulaire'] },
   { id: 'angles', chapitre: 'Triangles et angles', attendus: ['Caractériser le parallélisme par les angles alternes-internes et correspondants'], titre: 'Angles et parallèles', resume: 'Alternes-internes, correspondants', notions: ['angles-reconnaitre', 'angles-paralleles'] },
   { id: 'symetrie-centrale', chapitre: 'Symétrie centrale', attendus: ['Symétrie centrale : définition (demi-tour) et propriétés', 'Centre de symétrie d’une figure'], titre: 'Symétrie centrale', resume: 'Symétrique d’un point, d’une figure', notions: ['symetrique-point', 'symetrique-figure', 'centre-symetrie'] },
-  // Domaine « Pensée informatique » (phase 6) : page informatique.html
+  // Domaine « Pensée informatique » (phase 6)
   { id: 'variables', chapitre: 'Variables et séquences', attendus: ['Langage par blocs : variables, instructions exécutées dans l’ordre', 'Prévoir le résultat d’un programme avant de l’exécuter'], titre: 'Variables', resume: 'Mettre, ajouter, suivre les valeurs', notions: ['variable-affecter', 'variable-suivre'] },
   { id: 'entrees-sorties', chapitre: 'Variables et séquences', attendus: ['Entrées et sorties d’un programme', 'Prévoir le résultat d’un programme avant de l’exécuter'], titre: 'Entrées et sorties', resume: 'Ce que dit le lutin, le nombre de départ', notions: ['entree-sortie', 'entree-retrouver'] },
   { id: 'boucles', chapitre: 'Boucles', attendus: ['Boucle répétée un nombre fixé de fois'], titre: 'Répéter n fois', resume: 'Nombre de tours, valeur après la boucle', notions: ['boucle-tours', 'boucle-valeur'] },
@@ -62,7 +62,7 @@ export const INFOS_THEMES: InfoTheme[] = [
 /**
  * Automatismes (phase 4) : questions courtes et rapides, à travailler souvent.
  * Ils ont leurs cinq paliers comme les thèmes, mais forment un mode à part
- * (#automatismes, page d'accueil) : ils ne sont pas dans la grille des chapitres.
+ * (/automatismes) : ils ne sont pas dans la grille des chapitres.
  * Identifiants préfixés « auto- » : ne jamais les renommer.
  */
 export const INFOS_AUTOMATISMES: InfoTheme[] = [
@@ -77,7 +77,7 @@ export const INFOS_AUTOMATISMES: InfoTheme[] = [
   { id: 'auto-symetries', chapitre: 'Automatismes', attendus: ['Symétries sur quadrillage'], titre: 'Symétries sur quadrillage', resume: 'Cocher l’image d’une figure', notions: ['symetrie-axiale-cases', 'symetrie-centrale-cases'] },
 ];
 
-/** Page qui joue un thème ou un automatisme (les automatismes sont sur la page d'accueil). */
+/** Page qui joue un thème ou un automatisme (les automatismes sont avec les nombres). */
 export function pageDuTheme(id: string): Page | undefined {
   const info = INFOS_THEMES.find((t) => t.id === id) ?? INFOS_AUTOMATISMES.find((t) => t.id === id);
   if (!info) return undefined;

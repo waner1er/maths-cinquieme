@@ -1,0 +1,169 @@
+{
+  "cote": 256,
+  "colonnes": 8,
+  "largeur": 2048,
+  "hauteur": 7168,
+  "emotions": {
+    "neutre": {
+      "titre": "Au repos",
+      "usage": "En continu, quand rien ne se passe : il respire, cligne des yeux, regarde autour de lui",
+      "ligne": 0,
+      "images": 24,
+      "imagesParSeconde": 4
+    },
+    "salut": {
+      "titre": "Salut !",
+      "usage": "Arrivée sur le site, ouverture d’une page",
+      "ligne": 3,
+      "images": 8,
+      "imagesParSeconde": 5.71
+    },
+    "content": {
+      "titre": "Content",
+      "usage": "Bonne réponse",
+      "ligne": 4,
+      "images": 8,
+      "imagesParSeconde": 8
+    },
+    "victoire": {
+      "titre": "Victoire",
+      "usage": "Fin de série réussie",
+      "ligne": 5,
+      "images": 8,
+      "imagesParSeconde": 6.67
+    },
+    "champion": {
+      "titre": "Champion",
+      "usage": "Série parfaite (10 sur 10), défi du jour réussi",
+      "ligne": 6,
+      "images": 8,
+      "imagesParSeconde": 5
+    },
+    "fier": {
+      "titre": "Fier",
+      "usage": "Palier supérieur proposé, progrès",
+      "ligne": 7,
+      "images": 8,
+      "imagesParSeconde": 3.33
+    },
+    "adore": {
+      "titre": "Adore",
+      "usage": "Notion maîtrisée, plusieurs bonnes réponses de suite",
+      "ligne": 8,
+      "images": 8,
+      "imagesParSeconde": 5
+    },
+    "encourage": {
+      "titre": "Encourage",
+      "usage": "Presque juste, « essaie encore »",
+      "ligne": 9,
+      "images": 8,
+      "imagesParSeconde": 6.67
+    },
+    "reflechit": {
+      "titre": "Réfléchit",
+      "usage": "Pendant que l’élève cherche la réponse",
+      "ligne": 10,
+      "images": 16,
+      "imagesParSeconde": 5
+    },
+    "idee": {
+      "titre": "Idée",
+      "usage": "Indice demandé",
+      "ligne": 12,
+      "images": 8,
+      "imagesParSeconde": 5.71
+    },
+    "explique": {
+      "titre": "Explique",
+      "usage": "Correction affichée : il montre la consigne",
+      "ligne": 13,
+      "images": 8,
+      "imagesParSeconde": 4
+    },
+    "lecture": {
+      "titre": "Lecture",
+      "usage": "Fiche méthode ouverte",
+      "ligne": 14,
+      "images": 16,
+      "imagesParSeconde": 5
+    },
+    "determine": {
+      "titre": "Déterminé",
+      "usage": "Palier Difficile ou Défi, début du défi du jour",
+      "ligne": 16,
+      "images": 8,
+      "imagesParSeconde": 5
+    },
+    "surpris": {
+      "titre": "Surpris",
+      "usage": "Défi relevé, résultat inattendu",
+      "ligne": 17,
+      "images": 8,
+      "imagesParSeconde": 8
+    },
+    "oups": {
+      "titre": "Oups",
+      "usage": "Mauvaise réponse",
+      "ligne": 18,
+      "images": 8,
+      "imagesParSeconde": 4
+    },
+    "triste": {
+      "titre": "Triste",
+      "usage": "Plusieurs erreurs de suite",
+      "ligne": 19,
+      "images": 8,
+      "imagesParSeconde": 2.67
+    },
+    "colere": {
+      "titre": "En colère",
+      "usage": "Clics au hasard, réponses envoyées sans lire",
+      "ligne": 20,
+      "images": 8,
+      "imagesParSeconde": 10
+    },
+    "boude": {
+      "titre": "Boude",
+      "usage": "Version douce de la colère : question passée, aide refusée",
+      "ligne": 21,
+      "images": 8,
+      "imagesParSeconde": 3.33
+    },
+    "confus": {
+      "titre": "Perdu",
+      "usage": "Réponse illisible, notion à revoir",
+      "ligne": 22,
+      "images": 8,
+      "imagesParSeconde": 5
+    },
+    "stresse": {
+      "titre": "Stressé",
+      "usage": "Chronomètre activé",
+      "ligne": 23,
+      "images": 8,
+      "imagesParSeconde": 6.67
+    },
+    "baille": {
+      "titre": "Bâille",
+      "usage": "Longue inactivité, avant de s’endormir",
+      "ligne": 24,
+      "images": 8,
+      "imagesParSeconde": 2.67
+    },
+    "dort": {
+      "titre": "Dort",
+      "usage": "Très longue inactivité ; se réveille au premier clic",
+      "ligne": 25,
+      "images": 16,
+      "imagesParSeconde": 4
+    },
+    "marche": {
+      "titre": "Marche",
+      "usage": "Déplacement dans la page, entrée et sortie",
+      "ligne": 27,
+      "images": 8,
+      "imagesParSeconde": 10
+    }
+  }
+}

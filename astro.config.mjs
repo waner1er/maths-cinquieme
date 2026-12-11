@@ -1,13 +1,18 @@
 // @ts-check
+import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 
-// Site 100 % statique. Le CSS est mis en ligne par Astro, le JS par
-// scripts/inline.mjs après le build : dist/index.html est autonome et
-// fonctionne dans n'importe quel sous-dossier, en FTP, sur GitHub Pages
-// ou ouvert directement depuis le disque.
+// Site 100 % statique : une page par écran, avec son adresse (src/lib/navigation.ts).
+// Après le build, scripts/relatif.mjs rend tous les liens relatifs : le site marche à
+// la racine d'un domaine ou dans n'importe quel sous-dossier (FTP, GitHub Pages).
 export default defineConfig({
   output: 'static',
-  // donnees.html et geometrie.html plutôt que donnees/index.html : liens relatifs simples.
-  build: { format: 'file', inlineStylesheets: 'always' },
+  // Une feuille de style et quelques scripts, partagés par toutes les pages.
+  build: { inlineStylesheets: 'never' },
   devToolbar: { enabled: false },
+  vite: {
+    plugins: [tailwindcss()],
+    // Les polices sont incluses dans le CSS, quelle que soit leur taille.
+    build: { assetsInlineLimit: (fichier) => (fichier.endsWith('.woff2') ? true : undefined) },
+  },
 });

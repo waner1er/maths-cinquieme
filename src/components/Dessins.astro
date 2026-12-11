@@ -1,0 +1,13 @@
+---
+/** Planche des dessins (lib/icones.ts), invisible : Icone.astro y renvoie. */
+import { ICONES } from '../lib/icones';
+
+interface Props {
+  /** Dessins utilisés sur la page (chapitres). */
+  noms: string[];
+}
+const { noms } = Astro.props;
+---
+<svg hidden aria-hidden="true">
+  {noms.map((nom) => <symbol id={`dessin-${nom}`} viewBox="0 0 64 64" set:html={ICONES[nom]} />)}
+</svg>

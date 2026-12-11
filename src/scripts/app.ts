@@ -1,24 +1,24 @@
 /**
- * Interface : une page par domaine (index.html, donnees.html, geometrie.html, informatique.html),
- * chacune ne jouant que ses thèmes ; un thème d'une autre page y renvoie (voir
- * router). Dans une page, les vues sont pilotées par l'ancre de l'URL.
- *   #                → choix du thème (index.html ; #donnees, #geometrie, #informatique : section du domaine)
- *   #theme           → choix du niveau
- *   #theme/niveau    → série de 10 questions
- *   #theme/niveau/notion → courte série ciblée sur une notion du thème (« M'entraîner sur ce point »)
- *   #automatismes    → mode Automatismes (chronomètre, défi du jour, série mélangée)
- *   #automatismes/niveau → série mélangée de tous les automatismes
- *   #automatismes/jour   → défi du jour (même série pour tout le monde ce jour-là)
- *   Les automatismes eux-mêmes (#auto-tables…) se jouent comme des thèmes.
+ * Interface. Chaque écran a son adresse (lib/navigation.ts) et sa page HTML. Les pages
+ * d'un domaine partagent leur script, qui ne joue que les thèmes de ce domaine : de
+ * l'une à l'autre, on change d'écran sans recharger (voir aller et router).
+ *   /domaine/chapitre → accueil du domaine, sur les fiches d'un chapitre (components/Accueil.astro)
+ *   /domaine/chapitre/theme → choix du niveau
+ *   /domaine/chapitre/theme/niveau → série de 10 questions
+ *   … ?notion=       → courte série ciblée sur une notion du thème (« M'entraîner sur ce point »)
+ *   /automatismes    → mode Automatismes (chronomètre, défi du jour, série mélangée)
+ *   Les automatismes eux-mêmes (/automatismes/carres…) se jouent comme des thèmes.
+ * Ne pas écrire d'adresse à la main : `lien`, `lienTheme`, `lienChapitre`.
  * Rien n'est enregistré d'une visite à l'autre : chaque série est indépendante
  * (pas de compte, pas de score gardé, pas de progression).
  * Niveaux : decouverte, vert, orange, rouge, defi (voir lib/types.ts).
  */
 import { AUTOMATISMES, theme as trouverTheme, themeDeNotion, voisins } from '../lib/registre';
-import { INFOS_THEMES, pageDuTheme } from '../lib/catalogue';
+import { chemin, cleChapitre, cleDomaine, lieuAutomatismes, lieuTheme, lireAncienneAncre, lireChemin, titrePage, type Lieu, type Teinte } from '../lib/navigation';
+import { EFFACER, PATTE } from '../lib/icones';
 import { creerSerieAutomatismes, dateDuJour, defiDuJour } from '../lib/automatismes';
 import { Chronometre, formatCourt, formatLong, parQuestion, reglages } from '../lib/chrono';
-import { CHAPITRES_GEOMETRIE, CHAPITRES_INFORMATIQUE, DOMAINES, FICHIER_PAGE, NIVEAUX, ORDRE_NIVEAUX, estNiveau, type Chapitre, type Clic, type Niveau, type Page, type Piege, type Question, type Theme } from '../lib/types';
+import { CHAPITRES_GEOMETRIE, CHAPITRES_INFORMATIQUE, DOMAINES, NIVEAUX, ORDRE_NIVEAUX, type Chapitre, type Clic, type Niveau, type Page, type Piege, type Question, type Theme } from '../lib/types';
 import { caseSous, noeudProche, position, texteCases, type Noeud } from '../lib/clic';
 import { apercu, creerSerie, creerSerieCiblee, exemplePalier } from '../lib/serie';
 import { suggestion } from '../lib/progression';
@@ -27,22 +27,53 @@ import { reconnaitrePiege } from '../lib/pieges';
 import { ScoreSerie, ecrireScore, POINT } from '../lib/score';
 import { typo } from '../lib/format';
 import { evenementFin } from '../lib/compagnon';
-import { installerRenard, reagir, renardFiche, suffixeVisite } from './avatar';
+import { aRetenir, garderChoix, installerRenard, proposer, reagir, renardFiche, type Aide } from './avatar';
 
 const app = document.getElementById('app')!;
 
 /**
  * Page en cours (une par domaine, voir `Page`) : elle ne connaît que les
- * générateurs de son domaine. L'accueil et les automatismes sont sur index.html.
+ * générateurs de son domaine. Les automatismes sont avec les nombres.
  */
 const PAGE = (document.body.dataset.page ?? 'index') as Page;
-/** Lien vers l'accueil (depuis une autre page : vers la section de son domaine). */
-const ACCUEIL = PAGE === 'index' ? '#' : `${FICHIER_PAGE.index}#${PAGE}`;
-/** Lien vers un thème, sur cette page ou sur celle de son domaine. */
-function lienTheme(id: string, suite = ''): string {
-  const p = pageDuTheme(id) ?? PAGE;
-  return `${p === PAGE ? '' : FICHIER_PAGE[p]}#${id}${suite}`;
+/** L'accueil du domaine, écrit dans components/Accueil.astro. */
+const accueil = document.getElementById('accueil')!;
+/** Chapitres du domaine, dans l'ordre. */
+const CHAPITRES_PAGE = DOMAINES.find((d) => d.page === PAGE)!.chapitres;
+/** Racine du site (« / », « /maths-cinquieme/ »…). Lue une fois : elle est relative à la première adresse. */
+const RACINE = new URL(document.documentElement.dataset.racine!, location.href).pathname;
+/** Lien vers un écran ; vers un thème, un palier ou une notion ; vers les fiches du chapitre d'un thème. */
+const lien = (l: Lieu) => RACINE + chemin(l);
+const lienTheme = (t: Theme, niveau?: Niveau, notion?: string) => lien(lieuTheme(t, niveau, notion));
+const lienChapitre = (t: Theme) => lien({ ...lieuTheme(t), theme: undefined });
+const ACCUEIL = lien({ page: PAGE });
+const LIEN_AUTOMATISMES = lien(lieuAutomatismes());
+
+/** L'écran d'une adresse du site (undefined : elle n'en est pas une). */
+function lireAdresse(url: URL | Location): Lieu | undefined {
+  if (url.origin !== location.origin || !url.pathname.startsWith(RACINE)) return undefined;
+  return lireChemin(url.pathname.slice(RACINE.length), new URLSearchParams(url.search).get('notion'));
 }
+
+/** Va à un écran ; s'il y est déjà, le relance (rejouer la même série ciblée). */
+function aller(l: Lieu, url = new URL(lien(l), location.href)) {
+  garderChoix(url);
+  if (l.page !== PAGE) return location.assign(url);
+  if (url.href !== location.href) history.pushState(null, '', url);
+  router();
+}
+
+/** Un clic sur un lien du site change d'écran sans recharger la page. */
+document.addEventListener('click', (e) => {
+  if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = (e.target as Element).closest('a');
+  if (!a || a.target) return;
+  const url = new URL(a.href);
+  const l = lireAdresse(url);
+  if (!l) return;
+  e.preventDefault();
+  aller(l, url);
+});
 
 // ---------- Utilitaires DOM ----------
 
@@ -171,66 +202,57 @@ function ouvrirFiches(ids: string[], options: { eviter?: Question; intro?: strin
   corps.scrollTop = 0;
 }
 
-// ---------- Vue 1 : thèmes ----------
+// ---------- Vue 1 : accueil ----------
 
-function vueAccueil(domaine?: string) {
-  niveauCourant(null);
-  const blocs: Node[] = [el('h1', {}, 'Choisis un thème'), el('p', { class: 'intro' }, 'Puis un palier, de Découverte à Défi. Chaque série est indépendante : rien n’est enregistré.')];
-  blocs.push(
-    el(
-      'section',
-      { class: 'auto-accueil', 'aria-labelledby': 'titre-auto-accueil' },
-      el('h2', { id: 'titre-auto-accueil' }, 'Automatismes'),
-      el(
-        'div',
-        { class: 'auto-liens' },
-        el('a', { class: 'auto-carte', href: '#automatismes' }, el('span', { class: 'titre' }, '10 questions rapides'), el('span', { class: 'resume' }, 'Tables, carrés, décimaux, fractions, pourcentages, divisibilité, droites graduées, probabilités, symétries')),
-        el('a', { class: 'auto-carte jour', href: '#automatismes/jour' }, el('span', { class: 'titre' }, 'Défi du jour'), el('span', { class: 'resume' }, 'La même série pour tout le monde aujourd’hui')),
-      ),
-    ),
-  );
-  let numero = 0;
-  for (const domaine of DOMAINES) {
-    if (!INFOS_THEMES.some((t) => domaine.chapitres.includes(t.chapitre))) continue;
-    const chapitres: Node[] = [];
-    for (const chapitre of domaine.chapitres) {
-      const grille = el('div', { class: 'grille' });
-      for (const t of INFOS_THEMES.filter((x) => x.chapitre === chapitre)) {
-        numero++;
-        grille.append(
-          el('a', { class: 'theme', href: lienTheme(t.id) }, el('span', { class: 'numero' }, String(numero)), el('span', { class: 'titre' }, t.titre), el('span', { class: 'resume' }, t.resume)),
-        );
-      }
-      chapitres.push(el('section', { class: 'chapitre' }, el('h3', {}, chapitre), grille));
-    }
-    blocs.push(el('section', { class: 'domaine', id: `domaine-${domaine.page}` }, el('h2', {}, domaine.nom), ...chapitres));
+/** La page prend la teinte du domaine, et sa pilule est marquée dans le bandeau. */
+function marquerDomaine(d: Teinte) {
+  document.body.dataset.domaine = d;
+  for (const lien of document.querySelectorAll<HTMLElement>('[data-lien-domaine]')) {
+    if (lien.dataset.lienDomaine === d) lien.setAttribute('aria-current', 'true');
+    else lien.removeAttribute('aria-current');
   }
-  app.replaceChildren(...blocs);
-  empilerFractions(app);
-  document.title = 'Maths 5e : s’entraîner en autonomie';
-  // Retour depuis une autre page : on revient à la section de son domaine.
-  if (domaine) document.getElementById(`domaine-${domaine}`)?.scrollIntoView();
 }
+
+/** Montre l'accueil du domaine, sur l'un de ses chapitres. */
+function vueAccueil(lieu: Lieu) {
+  niveauCourant(null);
+  const c = cleChapitre(lieu.chapitre ?? CHAPITRES_PAGE[0]);
+  marquerDomaine(cleDomaine(PAGE));
+  app.replaceChildren();
+  app.hidden = true;
+  accueil.hidden = false;
+  for (const bloc of accueil.querySelectorAll<HTMLElement>('[data-chapitre-accueil]')) bloc.hidden = bloc.dataset.chapitreAccueil !== c;
+  for (const lien of accueil.querySelectorAll<HTMLElement>('[data-chapitre]')) {
+    if (lien.dataset.chapitre === c) lien.setAttribute('aria-current', 'true');
+    else lien.removeAttribute('aria-current');
+  }
+  document.title = titrePage(lieu);
+}
+empilerFractions(accueil);
 
 // ---------- Vue 2 : niveaux ----------
 
 function vueNiveaux(t: Theme) {
   niveauCourant(null);
   const liste = el('div', { class: 'niveaux' });
-  for (const n of NIVEAUX) {
-    // Exemple de question du palier, toujours le même pour un thème donné.
-    const a = apercu(exemplePalier(t.generateur, t.id, n.id));
+  // Exemple de question de chaque palier, toujours le même pour un thème donné.
+  const exemples = NIVEAUX.map((n) => apercu(exemplePalier(t.generateur, t.id, n.id)));
+  // Même consigne partout : elle est dite une seule fois, au-dessus.
+  const commune = exemples.every((a) => a.expression && a.consigne === exemples[0].consigne) ? exemples[0].consigne : '';
+  for (const [rang, n] of NIVEAUX.entries()) {
+    // Difficulté : de une à cinq empreintes de renard.
+    const nom = el('span', { class: 'nom' }, n.nom, el('span', { class: 'pattes', html: PATTE.repeat(rang + 1) }));
+    const a = exemples[rang];
     liste.append(
       el(
         'a',
-        { class: `niveau ${n.id}`, href: `#${t.id}/${n.id}` },
-        el('span', { class: 'nom' }, n.nom),
+        { class: `niveau ${n.id}`, href: lienTheme(t, n.id) },
+        nom,
         el('span', { class: 'desc' }, n.description),
         el(
           'span',
           { class: 'apercu' },
-          el('span', { class: 'apercu-titre' }, 'Exemple'),
-          el('span', { class: 'apercu-consigne' }, a.consigne),
+          ...(commune ? [] : [el('span', { class: 'apercu-consigne' }, a.consigne)]),
           ...(a.expression ? [el('span', { class: 'apercu-expression' }, a.expression)] : []),
         ),
       ),
@@ -238,8 +260,8 @@ function vueNiveaux(t: Theme) {
   }
   const methode = el('button', { class: 'bouton methode', type: 'button' }, 'Revoir la méthode');
   methode.addEventListener('click', () => ouvrirFiches(t.notions));
-  const auto = t.chapitre === 'Automatismes';
-  app.replaceChildren(el('a', { class: 'retour', href: auto ? '#automatismes' : ACCUEIL }, auto ? '‹ Automatismes' : '‹ Thèmes'), el('h1', {}, t.titre), el('div', { class: 'avant-niveaux' }, el('p', { class: 'intro' }, 'Choisis ton niveau.'), methode), liste);
+  proposer(() => [{ texte: 'Revoir la méthode', faire: () => ouvrirFiches(t.notions) }]);
+  app.replaceChildren(el('a', { class: 'retour', href: lienChapitre(t) }, t.chapitre), el('h1', {}, t.titre), el('div', { class: 'avant-niveaux' }, el('p', { class: 'intro' }, commune ? `Choisis ton niveau. Un exemple pour chacun, avec la consigne « ${commune.replace(/\.$/, '')} ».` : 'Choisis ton niveau. Un exemple pour chacun :'), methode), liste);
   empilerFractions(liste);
   document.title = `${t.titre} – Maths 5e`;
   (liste.firstElementChild as HTMLElement).focus();
@@ -264,23 +286,8 @@ function blocExemple(ex: Question): HTMLElement {
   return el('section', { class: 'exemple', 'aria-label': 'Exemple résolu' }, ...contenu);
 }
 
-/**
- * Lien vers une série. Si l'adresse est déjà celle de la page (rejouer la même
- * série ciblée), l'ancre ne change pas : on relance la vue nous-mêmes.
- */
-function lienSerie(href: string, classe: string, texte: string): HTMLAnchorElement {
-  const a = el('a', { class: classe, href }, texte);
-  a.addEventListener('click', (e) => {
-    if (decodeURIComponent(location.hash) === decodeURIComponent(href)) {
-      e.preventDefault();
-      router();
-    }
-  });
-  return a;
-}
-
 /** Adresse de la série ciblée sur une notion, au palier donné (dans le thème qui la travaille). */
-const adresseCiblee = (notion: string, niveau: Niveau) => `#${themeDeNotion(notion)!.id}/${niveau}/${notion}`;
+const adresseCiblee = (notion: string, niveau: Niveau) => lienTheme(themeDeNotion(notion)!, niveau, notion);
 
 /** Une question d'une série, avec le thème et le palier d'où elle vient. */
 interface ItemSerie {
@@ -317,7 +324,7 @@ function vueSerie(t: Theme, niveau: Niveau, cible?: string) {
   const serie = cible ? creerSerieCiblee(t.generateur, niveau, cible) : creerSerie(t.generateur, niveau);
   jouerSerie({
     items: serie.map((q) => ({ q, theme: t, niveau })),
-    retour: { href: `#${t.id}`, texte: '‹ Niveaux' },
+    retour: { href: lienTheme(t), texte: 'Niveaux' },
     titre: t.titre,
     ...(ficheCible ? { sousTitre: el('p', { class: 'cible' }, el('strong', {}, 'Entraînement ciblé : '), ficheCible.titre) } : {}),
     chrono: reglages.chronometre && t.chapitre === 'Automatismes',
@@ -332,7 +339,9 @@ function jouerSerie(cfg: ConfigSerie) {
   let index = 0;
   const points = new ScoreSerie();
 
-  const barre = el('div', { class: 'barre' }, el('div', { class: 'remplissage' }));
+  // Le fil des questions : une perle par question, de la couleur de la réponse.
+  const perles = items.map((_, i) => el('li', { class: 'perle' }, String(i + 1)));
+  const fil = el('ol', { class: 'perles', role: 'progressbar', 'aria-label': 'Questions faites', 'aria-valuemin': '0', 'aria-valuemax': String(taille) }, ...perles);
   const compteur = el('span', { class: 'compteur' });
   const zone = el('section', { class: 'question carte' });
   const badge = el('span', { class: 'badge' }, cfg.badge ?? nomNiveau(items[0].niveau));
@@ -340,7 +349,7 @@ function jouerSerie(cfg: ConfigSerie) {
   const chrono = cfg.chrono ? new Chronometre() : null;
   const affichageChrono = el('span', { class: 'chrono', role: 'timer', 'aria-label': 'Temps de réponse' });
   const majChrono = () => {
-    if (chrono) affichageChrono.textContent = `⏱ ${formatCourt(chrono.ecoule())}`;
+    if (chrono) affichageChrono.textContent = formatCourt(chrono.ecoule());
   };
   if (chrono) {
     majChrono();
@@ -354,16 +363,14 @@ function jouerSerie(cfg: ConfigSerie) {
     el('div', { class: 'haut' }, el('a', { class: 'retour', href: cfg.retour.href }, cfg.retour.texte), el('div', { class: 'haut-droite' }, ...(chrono ? [affichageChrono] : []), badge)),
     el('h1', { class: 'petit' }, cfg.titre),
     ...(cfg.sousTitre ? [cfg.sousTitre] : []),
-    el('div', { class: 'progression' }, barre, compteur),
+    el('div', { class: 'progression' }, fil, compteur),
     zone,
   );
 
   function majProgression() {
-    (barre.firstElementChild as HTMLElement).style.width = `${(index / taille) * 100}%`;
+    perles.forEach((p, i) => p.classList.toggle('courante', i === index));
     compteur.textContent = `Question ${Math.min(index + 1, taille)} / ${taille} · Score ${ecrireScore(points.score)}`;
-    barre.setAttribute('role', 'progressbar');
-    barre.setAttribute('aria-valuenow', String(index));
-    barre.setAttribute('aria-valuemax', String(taille));
+    fil.setAttribute('aria-valuenow', String(index));
   }
 
   function afficher(item: ItemSerie) {
@@ -395,8 +402,11 @@ function jouerSerie(cfg: ConfigSerie) {
     let demandes = 0;
     const listeIndices = el('ul', { class: 'indices' });
     const boutonIndice = el('button', { class: 'bouton petit', type: 'button' });
+    // Le coût est annoncé avant le clic (il n'est compté qu'une fois par question).
+    const coute = () => demandes === 0;
+    const libelleIndice = () => `${montres === 0 ? 'Un indice' : 'Un autre indice'}${coute() ? ' (½ point)' : ''}`;
     const majIndice = () => {
-      boutonIndice.textContent = montres === 0 ? 'Un indice' : 'Un autre indice';
+      boutonIndice.textContent = libelleIndice();
       boutonIndice.hidden = termine || montres >= indices.length;
     };
     const montrerIndice = () => {
@@ -406,17 +416,27 @@ function jouerSerie(cfg: ConfigSerie) {
       majIndice();
     };
     boutonIndice.addEventListener('pointerdown', (e) => e.preventDefault()); // garde le focus dans le champ
-    boutonIndice.addEventListener('click', () => {
+    const demanderIndice = () => {
       if (termine || montres >= indices.length) return;
+      const texte = indices[montres];
       demandes++;
       montrerIndice();
-      reagir('indice');
-    });
+      reagir('indice', true, aRetenir('Un indice', texte));
+    };
+    boutonIndice.addEventListener('click', demanderIndice);
     majIndice();
     if (niveau === 'decouverte' && indices.length) montrerIndice();
+    const methode = () => ouvrirFiches([q.notion ?? ''], { eviter: q });
+    // Ce que propose le renard quand on clique sur lui : les mêmes aides que sous la question.
+    proposer(() => {
+      const aides: Aide[] = [];
+      if (!termine && montres < indices.length) aides.push({ texte: montres === 0 ? 'Un indice' : 'Un autre indice', ...(coute() ? { detail: 'La question vaudra un demi-point.' } : {}), faire: demanderIndice });
+      if (avecAides && q.notion && fiche(q.notion)) aides.push({ texte: 'Revoir la méthode', faire: methode });
+      return aides;
+    });
     if (avecAides) {
       const boutonMethode = el('button', { class: 'bouton petit', type: 'button' }, 'Revoir la méthode');
-      boutonMethode.addEventListener('click', () => ouvrirFiches([q.notion ?? ''], { eviter: q }));
+      boutonMethode.addEventListener('click', methode);
       const barre = el('div', { class: 'aides' });
       if (indices.length) barre.append(boutonIndice);
       if (q.notion && fiche(q.notion)) barre.append(boutonMethode);
@@ -453,7 +473,11 @@ function jouerSerie(cfg: ConfigSerie) {
         );
         empilerFractions(retour);
       }
-      reagir(!juste ? 'faux' : gagnes < POINT ? 'justeIndice' : 'juste');
+      perles[index].classList.add(!juste ? 'faux' : gagnes < POINT ? 'demi' : 'juste');
+      // Le renard rappelle le point du cours : le piège reconnu, sinon la règle de la notion.
+      const regle = q.notion ? fiche(q.notion)?.regle : undefined;
+      if (juste) reagir(gagnes < POINT ? 'justeIndice' : 'juste');
+      else reagir('faux', true, piege ? aRetenir('Le piège', piege.message) : regle ? aRetenir('À retenir', regle) : undefined);
       majProgression();
       suivant.hidden = false;
       suivant.focus();
@@ -483,8 +507,8 @@ function jouerSerie(cfg: ConfigSerie) {
           return;
         }
         conclure(saisie, v.statut === 'juste', () => {
-          valider.disabled = true;
-          effacer.disabled = true;
+          valider.hidden = true;
+          effacer.hidden = true;
           inter.corriger();
         });
       });
@@ -528,7 +552,9 @@ function jouerSerie(cfg: ConfigSerie) {
       placeholder: 'Ta réponse',
     });
     const valider = el('button', { class: 'bouton principal', type: 'submit' }, 'Valider');
-    const form = el('form', { class: 'formulaire' }, ...(q.prefixe ? [el('span', { class: 'prefixe' }, q.prefixe)] : []), champ, valider);
+    const rappel = el('span', { class: 'rappel', 'aria-hidden': 'true' }, 'Ta réponse');
+    rappel.hidden = true;
+    const form = el('form', { class: 'formulaire' }, rappel, ...(q.prefixe ? [el('span', { class: 'prefixe' }, q.prefixe)] : []), champ, valider);
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -547,9 +573,12 @@ function jouerSerie(cfg: ConfigSerie) {
         return;
       }
       conclure(saisie, v.statut === 'juste', () => {
+        // La correction prend la place du clavier : elle se lit sans défiler.
         champ.readOnly = true;
-        valider.disabled = true;
-        clavier.querySelectorAll('button').forEach((b) => (b.disabled = true));
+        champ.classList.add(v.statut);
+        rappel.hidden = false;
+        valider.hidden = true;
+        clavier.hidden = true;
       });
     });
 
@@ -584,7 +613,7 @@ function jouerSerie(cfg: ConfigSerie) {
       });
       clavier.append(b);
     }
-    const effacer = el('button', { class: 'touche effacer', type: 'button', 'aria-label': 'Effacer' }, '⌫');
+    const effacer = el('button', { class: 'touche effacer', type: 'button', 'aria-label': 'Effacer', html: EFFACER });
     effacer.addEventListener('pointerdown', (e) => e.preventDefault());
     effacer.addEventListener('click', () => {
       const debut = champ.selectionStart ?? champ.value.length;
@@ -604,6 +633,7 @@ function jouerSerie(cfg: ConfigSerie) {
     index = taille;
     majProgression();
     compteur.textContent = 'Série terminée';
+    proposer(() => []);
     chrono?.arreter();
     cfg.terminer(points, zone, chrono?.ecoule());
     reagir(evenementFin(points.score, taille));
@@ -626,7 +656,7 @@ function blocsScore(points: ScoreSerie, taille: number, duree?: number): Node[] 
   return [
     el('p', { class: 'score' }, `${ecrireScore(score)} / ${taille}`),
     el('p', { class: 'message' }, messageScore(score / taille)),
-    ...(duree !== undefined ? [el('p', { class: 'temps' }, `⏱ Temps de réponse : ${formatLong(duree)} (${parQuestion(duree, taille)} par question)`)] : []),
+    ...(duree !== undefined ? [el('p', { class: 'temps' }, `Temps de réponse : ${formatLong(duree)} (${parQuestion(duree, taille)} par question)`)] : []),
     ...(aides.length ? [el('p', { class: 'detail-score' }, aides.length > 1 ? `Dont ${aides.length} réponses justes après un indice (un demi-point chacune).` : 'Dont une réponse juste après un indice (un demi-point).')] : []),
   ];
 }
@@ -642,7 +672,7 @@ function finSerie(t: Theme, niveau: Niveau, cible: string | undefined, points: S
   const aRevoir = bilanSerie(detail);
   let premierLien: HTMLElement | null = null;
   if (conseil && !(conseil.type === 'monter' && !erreurs.length)) {
-    const liens: HTMLElement[] = conseil.paliers.map((p) => el('a', { class: `bouton palier ${p}`, href: `#${t.id}/${p}` }, `Palier ${nomNiveau(p)}`));
+    const liens: HTMLElement[] = conseil.paliers.map((p) => el('a', { class: `bouton palier ${p}`, href: lienTheme(t, p) }, `Palier ${nomNiveau(p)}`));
     premierLien = liens[0] ?? null;
     blocs.push(el('div', { class: `conseil ${conseil.type}`, role: 'status' }, el('p', {}, conseil.message), ...(liens.length ? [el('div', { class: 'liens-conseil' }, ...liens)] : [])));
   }
@@ -654,8 +684,8 @@ function finSerie(t: Theme, niveau: Niveau, cible: string | undefined, points: S
   }
   const actions: HTMLElement[] = [rejouer];
   // (tout juste : « Série complète » est déjà proposée dans « Pour aller plus loin »)
-  if (cible && erreurs.length) actions.push(el('a', { class: 'bouton', href: `#${t.id}/${niveau}` }, 'Série complète'));
-  actions.push(el('a', { class: 'bouton', href: `#${t.id}` }, 'Changer de niveau'), t.chapitre === 'Automatismes' ? el('a', { class: 'bouton', href: '#automatismes' }, 'Automatismes') : el('a', { class: 'bouton', href: ACCUEIL }, 'Autre thème'));
+  if (cible && erreurs.length) actions.push(el('a', { class: 'bouton', href: lienTheme(t, niveau) }, 'Série complète'));
+  actions.push(el('a', { class: 'bouton', href: lienTheme(t) }, 'Changer de niveau'), el('a', { class: 'bouton', href: lienChapitre(t) }, t.chapitre === 'Automatismes' ? 'Automatismes' : 'Autre thème'));
   blocs.push(el('div', { class: 'actions' }, ...actions));
   zone.replaceChildren(...blocs);
   (premierLien ?? rejouer).focus({ preventScroll: true });
@@ -673,7 +703,7 @@ function blocBilan(points: ReturnType<typeof bilanSerie>, palier: (notion: strin
       ...(pt.piege ? [el('p', { class: 'piege' }, el('span', { class: 'piege-titre' }, 'Le piège'), pt.piege.message)] : []),
       el('p', { class: 'regle' }, f.regle),
       blocExemple(exempleFiche(f, pt.questions)),
-      lienSerie(adresseCiblee(f.id, palier(f.id)), 'bouton principal entrainer', 'M’entraîner sur ce point'),
+      el('a', { class: 'bouton principal entrainer', href: adresseCiblee(f.id, palier(f.id)) }, 'M’entraîner sur ce point'),
     );
   });
   return el(
@@ -693,14 +723,14 @@ function blocPlusLoin(t: Theme, niveau: Niveau, cible?: string): HTMLElement {
   let lien: HTMLElement | null;
   if (cible) {
     texte = 'Ce point est acquis. Reprends la série complète pour tout mélanger.';
-    lien = el('a', { class: 'bouton principal', href: `#${t.id}/${niveau}` }, 'Série complète');
+    lien = el('a', { class: 'bouton principal', href: lienTheme(t, niveau) }, 'Série complète');
   } else if (dessus) {
     texte = `Tout est juste ! Pour aller plus loin, passe au palier ${nomNiveau(dessus)}.`;
-    lien = el('a', { class: `bouton palier ${dessus}`, href: `#${t.id}/${dessus}` }, `Palier ${nomNiveau(dessus)}`);
+    lien = el('a', { class: `bouton palier ${dessus}`, href: lienTheme(t, dessus) }, `Palier ${nomNiveau(dessus)}`);
   } else {
     const autre = voisins(t)[0];
     texte = autre ? `Tout est juste, même en Défi ! Pour aller plus loin, relève le Défi « ${autre.titre} ».` : 'Tout est juste, même en Défi ! Ce thème est maîtrisé.';
-    lien = autre ? el('a', { class: 'bouton palier defi', href: `#${autre.id}/defi` }, `Défi : ${autre.titre}`) : null;
+    lien = autre ? el('a', { class: 'bouton palier defi', href: lienTheme(autre, 'defi') }, `Défi : ${autre.titre}`) : null;
   }
   return el('section', { class: 'plus-loin', role: 'status' }, el('h2', {}, 'Pour aller plus loin'), el('p', {}, texte), ...(lien ? [lien] : []));
 }
@@ -902,21 +932,21 @@ function vueAutomatismes() {
   const date = dateDuJour();
   const jour = el(
     'a',
-    { class: 'defi-jour', href: '#automatismes/jour' },
+    { class: 'defi-jour', href: lien(lieuAutomatismes('jour')) },
     el('span', { class: 'titre' }, 'Défi du jour'),
     el('span', { class: 'date' }, dateLisible(date)),
     el('span', { class: 'resume' }, 'La même série pour tout le monde aujourd’hui : 3 questions faciles, 4 moyennes, 3 difficiles. Une nouvelle série chaque jour.'),
   );
 
-  const paliers = el('div', { class: 'paliers-auto' }, ...NIVEAUX.map((n) => el('a', { class: `bouton palier ${n.id}`, href: `#automatismes/${n.id}` }, n.nom)));
+  const paliers = el('div', { class: 'paliers-auto' }, ...NIVEAUX.map((n) => el('a', { class: `bouton palier ${n.id}`, href: lien(lieuAutomatismes('melange', n.id)) }, n.nom)));
 
   const grille = el('div', { class: 'grille' });
-  AUTOMATISMES.forEach((t, i) => {
-    grille.append(el('a', { class: 'theme', href: `#${t.id}` }, el('span', { class: 'numero' }, String(i + 1)), el('span', { class: 'titre' }, t.titre), el('span', { class: 'resume' }, t.resume)));
+  AUTOMATISMES.forEach((t) => {
+    grille.append(el('a', { class: 'theme', href: lienTheme(t) }, el('span', { class: 'titre' }, t.titre), el('span', { class: 'resume' }, t.resume)));
   });
 
   app.replaceChildren(
-    el('a', { class: 'retour', href: ACCUEIL }, '‹ Thèmes'),
+    el('a', { class: 'retour', href: ACCUEIL }, 'Accueil'),
     el('h1', {}, 'Automatismes'),
     el('p', { class: 'intro' }, 'Des questions courtes, corrigées tout de suite. Quelques minutes, souvent : c’est comme ça qu’on gagne en vitesse.'),
     reglage,
@@ -935,7 +965,7 @@ function vueSerieAutomatismes(niveau: Niveau) {
   const serie = creerSerieAutomatismes(niveau);
   jouerSerie({
     items: serie.map((x) => ({ q: x.q, theme: x.famille, niveau: x.niveau })),
-    retour: { href: '#automatismes', texte: '‹ Automatismes' },
+    retour: { href: LIEN_AUTOMATISMES, texte: 'Automatismes' },
     titre: 'Automatismes : tout mélanger',
     chrono: reglages.chronometre,
     terminer: (points, zone, duree) => finAutomatismes(points, serie.length, zone, duree, { niveau, rejouer: () => vueSerieAutomatismes(niveau) }),
@@ -950,7 +980,7 @@ function vueDefiDuJour() {
   const serie = defiDuJour(date);
   jouerSerie({
     items: serie.map((x) => ({ q: x.q, theme: x.famille, niveau: x.niveau })),
-    retour: { href: '#automatismes', texte: '‹ Automatismes' },
+    retour: { href: LIEN_AUTOMATISMES, texte: 'Automatismes' },
     titre: 'Défi du jour',
     sousTitre: el('p', { class: 'cible' }, el('strong', {}, dateLisible(date)), ' · la même série pour tout le monde, sans indice'),
     badge: 'Défi du jour',
@@ -971,7 +1001,7 @@ function finAutomatismes(points: ScoreSerie, taille: number, zone: HTMLElement, 
     const conseil = suggestion(score, taille, opts.niveau);
     if (conseil) {
       const message = conseil.type === 'maitrise' ? 'Défi réussi à 8/10 ou plus : tes automatismes sont solides !' : conseil.message;
-      const liens: HTMLElement[] = conseil.paliers.map((p) => el('a', { class: `bouton palier ${p}`, href: `#automatismes/${p}` }, `Palier ${nomNiveau(p)}`));
+      const liens: HTMLElement[] = conseil.paliers.map((p) => el('a', { class: `bouton palier ${p}`, href: lien(lieuAutomatismes('melange', p)) }, `Palier ${nomNiveau(p)}`));
       premierLien = liens[0] ?? null;
       blocs.push(el('div', { class: `conseil ${conseil.type}`, role: 'status' }, el('p', {}, message), ...(liens.length ? [el('div', { class: 'liens-conseil' }, ...liens)] : [])));
     }
@@ -980,7 +1010,7 @@ function finAutomatismes(points: ScoreSerie, taille: number, zone: HTMLElement, 
   if (aRevoir.length) blocs.push(blocBilan(aRevoir, opts.palier ?? (() => opts.niveau ?? 'vert')));
   const rejouer = el('button', { class: 'bouton principal', type: 'button' }, opts.jour ? 'Refaire le défi' : 'Nouvelle série');
   rejouer.addEventListener('click', opts.rejouer);
-  const actions: HTMLElement[] = [rejouer, el('a', { class: 'bouton', href: '#automatismes' }, 'Automatismes'), el('a', { class: 'bouton', href: ACCUEIL }, 'Autre thème')];
+  const actions: HTMLElement[] = [rejouer, el('a', { class: 'bouton', href: LIEN_AUTOMATISMES }, 'Automatismes'), el('a', { class: 'bouton', href: ACCUEIL }, 'Autre thème')];
   if (!erreurs.length && !premierLien) premierLien = rejouer;
   blocs.push(el('div', { class: 'actions' }, ...actions));
   zone.replaceChildren(...blocs);
@@ -990,26 +1020,36 @@ function finAutomatismes(points: ScoreSerie, taille: number, zone: HTMLElement, 
 // ---------- Routage ----------
 
 function router() {
-  const [idTheme, niveau, notion] = decodeURIComponent(location.hash.slice(1)).split('/');
-  const t = idTheme ? trouverTheme(idTheme) : undefined;
-  window.scrollTo(0, 0);
+  // Adresse d'avant (#reduire/rouge) : la nouvelle la remplace.
+  const ancien = lireAncienneAncre(location.hash);
+  const lieu = ancien ?? lireAdresse(location) ?? { page: PAGE };
+  if (ancien) {
+    const url = new URL(lien(ancien), location.href);
+    garderChoix(url);
+    if (ancien.page !== PAGE) return location.replace(url);
+    history.replaceState(null, '', url);
+  } else if (location.pathname !== RACINE && location.pathname.endsWith('/')) {
+    // Les serveurs ajoutent une barre à la fin.
+    history.replaceState(null, '', location.pathname.replace(/\/+$/, '') + location.search);
+  }
+  const t = lieu.theme ? trouverTheme(lieu.theme) : undefined;
+  const automatismes = lieu.chapitre === 'Automatismes';
+  const chezSoi = !t && !automatismes;
+  // D'une breloque à l'autre, on reste où l'on est dans la page.
+  if (accueil.hidden || !chezSoi) window.scrollTo(0, 0);
   if (dialogue.open) dialogue.close();
   reagir('repos');
-  // Thème d'une autre page (adresse d'avant le découpage, lien tapé à la main) : on y va.
-  const ailleurs = idTheme && !t ? pageDuTheme(idTheme) : undefined;
-  if (ailleurs && ailleurs !== PAGE) return location.replace(FICHIER_PAGE[ailleurs] + suffixeVisite() + location.hash);
-  // Les pages de domaine n'ont ni accueil ni automatismes : ils sont sur index.html.
-  if (PAGE !== 'index' && !t) return location.replace(FICHIER_PAGE.index + suffixeVisite() + (idTheme ? location.hash : `#${PAGE}`));
-  if (idTheme === 'automatismes') {
-    if (niveau === 'jour') return vueDefiDuJour();
-    if (estNiveau(niveau)) return vueSerieAutomatismes(niveau);
-    return vueAutomatismes();
-  }
-  // Adresses inconnues (dont les anciennes #mes-erreurs, #tableau-de-bord, #profils) : l'accueil.
-  if (!t) return vueAccueil(DOMAINES.some((d) => d.page === idTheme && d.page !== 'index') ? idTheme : undefined);
-  // Notion inconnue de ce thème : on joue la série complète.
-  if (estNiveau(niveau)) return vueSerie(t, niveau, notion && t.notions.includes(notion) ? notion : undefined);
-  return vueNiveaux(t);
+  proposer(() => [{ texte: 'Défi du jour', detail: '10 questions', faire: () => aller(lieuAutomatismes('jour')) }]);
+  if (chezSoi) return vueAccueil(lieu);
+  accueil.hidden = true;
+  // Les breloques ne descendent le long du fil qu'en arrivant sur la page.
+  accueil.querySelector('.guirlande')!.classList.remove('arrivee');
+  app.hidden = false;
+  marquerDomaine(automatismes ? 'automatismes' : cleDomaine(PAGE));
+  if (t) return lieu.niveau ? vueSerie(t, lieu.niveau, lieu.notion) : vueNiveaux(t);
+  if (lieu.mode === 'jour') return vueDefiDuJour();
+  if (lieu.mode === 'melange' && lieu.niveau) return vueSerieAutomatismes(lieu.niveau);
+  return vueAutomatismes();
 }
 
 /**
@@ -1019,6 +1059,8 @@ function router() {
  */
 export function demarrer() {
   installerRenard();
-  window.addEventListener('hashchange', router);
+  // Liens écrits dans la page : absolus, pour rester justes quand l'adresse change.
+  for (const a of document.querySelectorAll('a')) a.href = a.href;
+  window.addEventListener('popstate', router);
   router();
 }

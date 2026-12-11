@@ -6,7 +6,7 @@
   "description": "Exercices de maths de 5e générés aléatoirement : puissances et calcul littéral",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/inline.mjs",
+    "build": "astro build && node scripts/relatif.mjs",
     "preview": "astro preview",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -16,7 +16,9 @@
     "astro": "^7.4.13"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "rolldown": "1.3.4",
+    "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }

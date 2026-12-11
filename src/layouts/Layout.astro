@@ -1,0 +1,43 @@
+---
+/**
+ * Mise en page commune à toutes les pages.
+ *
+ * Polices (Google Fonts, sous licence libre) : Fredoka et Nunito, embarquées dans la
+ * feuille de style par global.css plutôt que chargées chez Google : l'élève n'est
+ * pas suivie.
+ */
+import '../styles/global.css';
+import Mascot from '../components/Mascot.astro';
+import Navbar from '../components/Navbar.astro';
+import { cleDomaine, titrePage, type Lieu } from '../lib/navigation';
+
+interface Props {
+  lieu: Lieu;
+}
+const { lieu } = Astro.props;
+// data-racine, plus bas : la racine du site, rendue relative par scripts/relatif.mjs.
+const domaine = lieu.chapitre === 'Automatismes' ? 'automatismes' : cleDomaine(lieu.page);
+---
+<!doctype html>
+<html lang="fr" data-racine="/">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Exercices de maths de 5e générés au hasard pour s’entraîner en autonomie." />
+    <meta name="theme-color" content="#FDFBF7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#2a2330" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23FFB7B2' stroke='%235f3520' stroke-width='2'/%3E%3Cg fill='%235f3520'%3E%3Cpath d='M16 16c4 0 7.500 3.500 7.500 6.500S20 26 16 26s-7.500-.5-7.500-3.500S12 16 16 16z'/%3E%3Cellipse cx='8' cy='15.500' rx='2.500' ry='3.300'/%3E%3Cellipse cx='13' cy='9.500' rx='2.500' ry='3.800'/%3E%3Cellipse cx='19' cy='9.500' rx='2.500' ry='3.800'/%3E%3Cellipse cx='24' cy='15.500' rx='2.500' ry='3.300'/%3E%3C/g%3E%3C/svg%3E" />
+    <title>{titrePage(lieu)}</title>
+  </head>
+  <body data-page={lieu.page} data-domaine={domaine}>
+    <Navbar courant={domaine} />
+    <main>
+      <slot name="accueil" />
+      <div id="app" aria-live="polite">
+        <noscript><p class="carte">Cette page a besoin de JavaScript pour générer les exercices.</p></noscript>
+      </div>
+    </main>
+    <Mascot />
+    <slot />
+  </body>
+</html>

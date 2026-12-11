@@ -1,0 +1,55 @@
+---
+/**
+ * Accueil d'un domaine : ses chapitres pendus au fil, et les fiches du
+ * chapitre choisi. Écrit ici en entier, sur toutes les pages du domaine : app.ts le
+ * montre ou le cache selon l'adresse.
+ */
+import Dessins from './Dessins.astro';
+import Guirlande from './Guirlande.astro';
+import SubjectCard from './SubjectCard.astro';
+import { INFOS_THEMES } from '../lib/catalogue';
+import { chemin, cleChapitre, cleDomaine, lieuAutomatismes, lieuTheme, type Lieu } from '../lib/navigation';
+import { DOMAINES } from '../lib/types';
+import { VIGNETTES } from '../lib/vignettes';
+
+interface Props {
+  lieu: Lieu;
+}
+const { lieu } = Astro.props;
+const { page } = lieu;
+
+/** Un morceau qui commence ainsi ne se lit pas seul : le résumé reste une phrase. */
+const SUITE = /, (à|puis|ou|un|une|le|la|d’)(?![\p{L}])/u;
+/** « Compléter, simplifier » → deux points. */
+const enListe = (resume: string) => (SUITE.test(resume) || !resume.includes(', ') ? [resume] : resume.split(', ').map((x) => x[0].toUpperCase() + x.slice(1)));
+
+const domaine = DOMAINES.find((d) => d.page === page)!;
+const ailleurs = lieu.theme !== undefined || lieu.chapitre === 'Automatismes';
+const choisi = !ailleurs && lieu.chapitre ? lieu.chapitre : domaine.chapitres[0];
+const chapitres = domaine.chapitres.map((nom) => ({ nom, cle: cleChapitre(nom), themes: INFOS_THEMES.filter((t) => t.chapitre === nom) }));
+---
+<section id="accueil" hidden={ailleurs} aria-labelledby="titre-accueil">
+  <Dessins noms={chapitres.map((c) => c.cle)} />
+  <div class="ouverture">
+    <h1 id="titre-accueil">On travaille quoi aujourd’hui ?</h1>
+    <a class="postit" href={`/${chemin(lieuAutomatismes('jour'))}`}>
+      <span class="font-titre text-xl leading-tight">Défi du jour</span>
+      <span class="text-base leading-snug max-sm:hidden">10 questions, les mêmes pour tout le monde</span>
+    </a>
+  </div>
+  <Guirlande page={page} nom={domaine.nom} chapitres={domaine.chapitres} />
+  {
+    chapitres.map((c) => (
+      <section class="chapitre-accueil" data-chapitre-accueil={c.cle} hidden={c.nom !== choisi} aria-labelledby={`chapitre-${c.cle}`}>
+        <h2 id={`chapitre-${c.cle}`}>
+          {c.nom} <span class="compte">{c.themes.length > 1 ? `${c.themes.length} fiches` : '1 fiche'}</span>
+        </h2>
+        <div class:list={['sujets', [2, 4].includes(c.themes.length) && 'paires', c.themes.length === 1 && 'seule']}>
+          {c.themes.map((t) => (
+            <SubjectCard title={t.titre} subject={c.nom} description={t.resume} color={cleDomaine(page)} icon={c.cle} vignette={VIGNETTES[t.id]} href={`/${chemin(lieuTheme(t))}`} points={c.themes.length <= 2 ? t.attendus : enListe(t.resume)} />
+          ))}
+        </div>
+      </section>
+    ))
+  }
+</section>

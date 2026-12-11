@@ -1,0 +1,32 @@
+---
+/**
+ * Fiche d'un thème : une page de cahier au coin corné, dans le pastel de son domaine.
+ * L'intérieur est mis en page dans site.css (« .sujet ») : il y en a 45 sur l'accueil.
+ */
+import Icone from './Icone.astro';
+import { slug, type Teinte } from '../lib/navigation';
+
+interface Props {
+  title: string;
+  /** Matière : ici, le chapitre. */
+  subject: string;
+  description: string;
+  color: Teinte;
+  /** Nom d'un dessin de lib/icones.ts. */
+  icon: string;
+  href: string;
+  /** Bout de maths écrit en grand sur les carreaux ; sans lui, le dessin du chapitre. */
+  vignette?: string;
+  /** Ce que l'on y travaille, en liste, à la place de la description. */
+  points?: readonly string[];
+}
+const { title, subject, description, color, icon, href, vignette, points = [] } = Astro.props;
+const id = `fiche-${slug(title)}`;
+---
+<a class="sujet rounded-3xl border-2 border-(--p) bg-surface shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md" href={href} data-teinte={color} aria-labelledby={id}>
+  <span class="carreaux" aria-hidden="true">{vignette ? <span>{vignette}</span> : <Icone nom={icon} />}</span>
+  <span class="matiere"><Icone nom={icon} />{subject}</span>
+  <span class="titre" id={id}>{title}</span>
+  <span class="coeurs" role="list">{(points.length ? points : [description]).map((p) => <span role="listitem">{p}</span>)}</span>
+  <span class="corne" aria-hidden="true"></span>
+</a>

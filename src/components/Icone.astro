@@ -1,0 +1,12 @@
+---
+/**
+ * Dessin d'un chapitre. Décoratif : le nom est toujours écrit à côté. Il renvoie à la
+ * planche de dessins de la page (Dessins.astro) : chaque dessin n'y est écrit qu'une fois.
+ */
+interface Props {
+  nom: string;
+  class?: string;
+}
+const { nom, class: classe } = Astro.props;
+---
+<svg class:list={['icone', classe]} aria-hidden="true" focusable="false"><use href={`#dessin-${nom}`}></use></svg>

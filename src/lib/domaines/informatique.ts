@@ -1,4 +1,4 @@
-/** Page informatique.html : « Pensée informatique » (phase 6). */
+/** Domaine « Pensée informatique » (phase 6). */
 import { enregistrer } from '../registre';
 import { ajouterFiches } from '../cours/base';
 import { variables } from '../generators/variables';

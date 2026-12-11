@@ -73,11 +73,12 @@ tests/
   informatique.test.ts     phase 6 : registre, réponses recalculées par un interpréteur écrit dans le test, accessibilité, pièges
   pages.test.ts            une page ne connaît que les thèmes et fiches de son domaine (pages-informatique.test.ts : informatique.html)
   renard.test.ts, compagnon.test.ts  dessin du renard ; ses réactions, dans l'ordre et à l'heure
-scripts/inline.mjs           post-build : JS regroupé (rolldown) et intégré dans chaque page HTML
+scripts/relatif.mjs          post-build : liens relatifs, pour marcher dans un sous-dossier
 .github/workflows/deploy.yml tests + build + publication GitHub Pages
 ```
 
-**Une seule page HTML.** L'accueil, le choix du niveau et l'exercice sont trois vues
+**Une seule page HTML** (au début ; depuis le 11 décembre 2026, une page par écran : voir
+« Adresses classiques »). L'accueil, le choix du niveau et l'exercice sont trois vues
 de la même page, pilotées par l'ancre de l'URL :
 
 - `#` : grille des thèmes
@@ -1225,6 +1226,64 @@ reconnue à l'écran, inactivité, onglet caché, mouvement réduit, masquage d'
 à l'autre. De 320 à 1920 px (11 tailles, 8 vues) : aucun débordement, aucun bouton,
 champ ou lien caché par l'en-tête. Aucune écriture dans le stockage, aucune erreur
 JS. Pages : 271, 178, 171 et 150 Ko.
+
+## Nouvel habillage : kawaii pastel (11 décembre 2026)
+
+**L'accueil.** Un bandeau de pilules, une par domaine, chacune dans son pastel (rose,
+menthe, lavande, vanille ; miel pour les automatismes). Le domaine choisi affiche ses
+chapitres, pendus à un fil comme des breloques. Un chapitre choisi affiche ses fiches.
+La page prend la teinte du domaine. Le défi du jour est un post-it.
+
+**Le fil, d'un écran à l'autre.** Pendant une série, les questions sont des perles sur ce
+fil : cœur vert si c'est juste, demi-cœur avec un indice, rose si c'est faux. Les
+paliers se lisent aussi en empreintes de renard, d'une à cinq. Tous les dessins ont le
+trait brun du renard.
+
+**Le renard**, en bas à droite. Un clic ouvre son menu : un indice (le demi-point est
+annoncé), la méthode, un encouragement. Sur grand écran, sa bulle dit l'indice et, après
+une erreur, le piège reconnu ou la règle à retenir. Il encourage tout seul après 45
+secondes de silence. Sur téléphone et tablette, il est dans une bande en bas de l'écran
+(avant : dans l'en-tête). Il ne passe toujours pas par-dessus la question.
+
+**Choix.**
+
+- La demande citait des matières d'exemple (français, histoire…) : le site reste un site
+  de maths, les fiches sont les 45 thèmes.
+- Polices Fredoka et Nunito incluses dans la feuille de style, et non chargées chez
+  Google : l'élève n'est pas suivie.
+- La nuit, le fond est prune avec les mêmes pastels.
+- Tailwind sert dans les composants Astro ; les écrans construits par `app.ts` gardent
+  leurs classes, dans `site.css`.
+
+## Adresses classiques (11 décembre 2026)
+
+**Avant** : quatre fichiers HTML, et la fin de l'adresse après un `#`
+(`informatique.html#boucles`). En développement, ces fichiers répondaient 404 : Astro
+refuse de servir un fichier posé à la racine du projet, où le build les copiait.
+
+**Maintenant** : `/domaine/chapitre/theme/niveau`, par exemple
+`/informatique/boucles/repeter-n-fois/facile`. Chaque morceau est le nom affiché à
+l'écran ; en enlever un, c'est remonter d'un écran. Une page HTML par écran (354), la
+même règle partout (`src/lib/navigation.ts`, seul endroit où une adresse est écrite).
+
+| Écran | Adresse |
+|---|---|
+| Accueil, accueil d'un domaine | `/`, `/geometrie` |
+| Fiches d'un chapitre | `/geometrie/solides` |
+| Niveaux d'un thème | `/nombres/operations/priorites-operatoires` |
+| Série, série ciblée | `…/facile`, `…/facile?notion=priorites-produit` |
+| Automatismes | `/automatismes`, `/automatismes/carres/facile` |
+| Série mélangée, défi du jour | `/automatismes/serie-melangee/facile`, `/automatismes/defi-du-jour` |
+
+- **D'un écran à l'autre dans un domaine**, la page ne se recharge pas (History API) :
+  réglages de la visite et renard restent en place. Le bouton retour du navigateur marche.
+- **Les adresses d'avant marchent toutes** (`#reduire/rouge`, `geometrie.html#aires`…) et
+  sont remplacées par les nouvelles. Elles passent par les identifiants de thèmes : ne
+  jamais les renommer. Changer le titre d'un thème change son adresse.
+- **Ce que l'on perd** : ouvrir une page directement depuis le disque (`file://`). Les
+  copies à la racine du projet et `scripts/inline.mjs` sont supprimées.
+- **Sous-dossier** : toujours sans configuration, `scripts/relatif.mjs` rend les liens
+  relatifs.
 
 ## Écarts assumés par rapport à la demande initiale
 

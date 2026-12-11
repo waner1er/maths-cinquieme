@@ -36,6 +36,8 @@ docs/HISTORIQUE.md.
   (fait le 2 décembre 2026).
 - [x] **Le renard** (hors plan) : avatar animé qui accompagne l'élève sur les quatre
   pages (fait le 11 décembre 2026).
+- [x] **Nouvel habillage** (hors plan) : accueil par domaine et par chapitre, thème kawaii
+  pastel, menu du renard (fait le 11 décembre 2026).
 - **Toutes les phases prévues sont faites** (2 décembre 2026). Pas d'étape en
   cours : l'application est considérée comme complète. Les points non couverts
   sont gardés dans la section 8, « Pistes pour une évolution future », au cas où.
@@ -429,6 +431,6 @@ officiel (bilan, section 7, point 10).
 progression (scores, historique, « Mes erreurs », profils), export / import, PWA.
 
 Contraintes à garder : `generate(niveau)` et les champs de `Question`, identifiants
-jamais renommés, rien d'enregistré dans le navigateur, une page autonome par
-domaine sous ~300 Ko (une nouvelle page si besoin), tests Vitest avec réponses
+jamais renommés, rien d'enregistré dans le navigateur, une adresse classique par
+écran (`/domaine/chapitre/theme/niveau`, voir `src/lib/navigation.ts`), tests Vitest avec réponses
 recalculées autrement.

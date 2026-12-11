@@ -1,4 +1,4 @@
-// index.html : accueil, « Nombres et calculs », automatismes.
+// Domaine « Nombres et calculs », et les automatismes.
 import '../lib/domaines/nombres';
 import { demarrer } from './app';
 
