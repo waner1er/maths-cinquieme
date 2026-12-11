@@ -15,10 +15,11 @@ const classe = (charme: string) => charme.replace('thé', 'the');
 
 describe('les trois univers', () => {
   it('ont chacun leur compagnon, leurs mots et leur portrait', () => {
-    for (const { id, portrait } of UNIVERS) {
+    for (const { id, portrait, grimace } of UNIVERS) {
       expect(AVATARS[id], id).toBeDefined();
       for (const [nom, mots] of Object.entries({ ...MOTS, ...NOMS_AVATARS })) expect(mots[id], `${id}, ${nom}`).toBeTruthy();
       expect(FICHIERS.has(`univers/${portrait}`), portrait).toBe(true);
+      expect(FICHIERS.has(`univers/${grimace}`), grimace).toBe(true);
     }
   });
 

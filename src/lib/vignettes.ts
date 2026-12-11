@@ -38,4 +38,13 @@ export const VIGNETTES: Record<string, string> = {
   'entrees-sorties': '? → 12',
   conditions: 'si x > 5',
   'lutin-boucles': 'répéter 3 fois',
+  'auto-tables': '7 × 8',
+  'auto-carres': '9² = 81',
+  'auto-decimaux': '3,5 × 100',
+  'auto-fractions': '1/2 + 1/4',
+  'auto-pourcentages': '10 % de 60',
+  'auto-divisibilite': '135 ÷ 9 ?',
+  'auto-droites': '0 … ? … 1',
+  'auto-probabilites': '1 sur 4',
+  'auto-symetries': 'A → A′',
 };

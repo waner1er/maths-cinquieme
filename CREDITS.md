@@ -12,6 +12,7 @@ La page `/credits` du site en donne la version courte.
 | Les petits dessins en pixels (`src/univers/*/charmes.ts`) | dessinés pour ce site, en code | propre au projet |
 | Police « Craie Pixel » (`public/polices/craie-pixel.woff`) | dessinée pour ce site (`scripts/police.mjs`) | propre au projet |
 | Figures de maths | tracées par le site | propre au projet |
+| Questions de la Course aux nombres (`src/lib/course/`) | recopiées des sujets de 5e du concours, 2016 à 2026 ; figures redessinées | **non vérifiés**, voir « La Course aux nombres » |
 | Police Fredoka | The Fredoka Project Authors | SIL Open Font License 1.1 (`public/licences/`) |
 | Police Nunito | The Nunito Project Authors | SIL Open Font License 1.1 (`public/licences/`) |
 | Astro, Vite, Tailwind CSS | leurs auteurs | licence MIT |
@@ -35,6 +36,16 @@ Ne pas écrire le nom d'un jeu existant dans le site.
 
 **Avant de vendre le site** (abonnement, application payante) : relire les conditions d'OpenAI
 du moment et faire vérifier le héros et les décors par quelqu'un dont c'est le métier.
+
+## La Course aux nombres
+
+Les questions viennent des sujets du concours, écrits par des enseignants de plusieurs académies
+(ceux de 2025 et 2026 portent le logo de l'académie de Strasbourg). Le 11 décembre 2026, aucune
+licence n'a été trouvée, ni dans les sujets, ni en ligne : on ne sait donc pas si les reprendre est
+permis. Les PDF d'origine ne sont pas dans le dépôt.
+
+**À faire** : demander l'accord des organisateurs, au plus tard avant de vendre le site. Sans
+accord, remplacer les questions par des questions écrites pour le site.
 
 ## Le renard
 

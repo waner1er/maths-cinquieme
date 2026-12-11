@@ -17,6 +17,7 @@ const phrases: Phrases = {
   presque: ['Presque ! Vérifie tes mesures.', 'Tu y es presque.', 'Tout près ! Regarde le message.'],
   illisible: ['Mes lunettes… je n’arrive pas à lire !', 'Vérifie ce que tu as écrit.'],
   faux: ['Une expérience ratée apprend toujours quelque chose.', 'Pas grave, on regarde la correction ?', 'Les savants aussi se trompent. Lis l’explication.'],
+  fauxEnCourse: ['Erreur de mesure ! On continue.', 'Aïe, c’est faux. À la suivante !', 'Raté ! On refera le calcul après.'],
   indice: ['J’ai une idée ! Lis bien l’indice.', 'Ça devrait t’aider !'],
   ficheFermee: ['À toi d’expérimenter !'],
   encouragement: ['Tes résultats sont prometteurs !', 'Je suis là si tu bloques.', 'Pas à pas, on avance.', 'Une erreur, c’est une découverte.', 'Respire, tu vas trouver.'],

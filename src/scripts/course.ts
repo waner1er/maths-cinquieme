@@ -2,7 +2,8 @@
  * Une épreuve de la Course aux nombres : la ligne de départ, les questions, l'arrivée.
  * Deux façons de courir : s'entraîner (sans chronomètre, corrigé à chaque question) ou
  * prendre le départ (tout le temps de l'épreuve, corrigé à la fin). Dans la course, le
- * lièvre avance avec le chronomètre. Les sujets et la correction sont dans lib/course/.
+ * lièvre avance avec le chronomètre. Une erreur se voit tout de suite, dans les deux cas :
+ * le coureur tremble et grimace, et le compagnon le dit. Les sujets et la correction sont dans lib/course/.
  */
 import { epreuve as trouver, epreuveSurprise } from '../lib/course';
 import { SURPRISE, record, themeCourse } from '../lib/course/adresses';
@@ -36,22 +37,32 @@ let ancienRecord: number | null = null;
 
 // ---------- La piste ----------
 
-/** La piste : l'élève avance d'un pas par réponse ; le lièvre, s'il court, avec le temps. */
+/** La piste : l'élève avance d'un pas par bonne réponse, et reste sur place s'il se trompe ; le lièvre, s'il court, avec le temps. */
 function piste(taille: number, course: boolean) {
-  const eleve = el('span', { class: 'coureur eleve', html: UNIVERS.map((u) => `<img class="u-${u.id}" src="${adresse(`univers/${u.portrait}`)}" alt="" loading="lazy">`).join('') });
+  const eleve = el('span', { class: 'coureur eleve', html: UNIVERS.map((u) => `<img class="u-${u.id}" src="${adresse(`univers/${u.portrait}`)}" alt="" loading="lazy"><img class="u-${u.id} grimace" src="${adresse(`univers/${u.grimace}`)}" alt="" loading="lazy">`).join('') });
+  let grimace = 0;
   const lievre = el('span', { class: 'coureur lievre', html: charme('lievre') });
   const element = el(
     'div',
-    { class: 'piste', role: 'progressbar', 'aria-label': 'Questions faites', 'aria-valuemin': '0', 'aria-valuemax': String(taille), 'aria-valuenow': '0' },
+    { class: 'piste', role: 'progressbar', 'aria-label': 'Bonnes réponses', 'aria-valuemin': '0', 'aria-valuemax': String(taille), 'aria-valuenow': '0' },
     ...(course ? [el('div', { class: 'couloir' }, lievre)] : []),
     el('div', { class: 'couloir' }, eleve),
     el('span', { class: 'ligne-arrivee' }),
   );
   return {
     element,
-    avancer(faites: number) {
-      eleve.style.setProperty('--x', String(faites / taille));
-      element.setAttribute('aria-valuenow', String(faites));
+    avancer(justes: number) {
+      eleve.style.setProperty('--x', String(justes / taille));
+      element.setAttribute('aria-valuenow', String(justes));
+    },
+    /** Il s'est trompé : il tremble et fait la grimace, un court moment. `false` : il se reprend. */
+    grimacer(oui = true) {
+      clearTimeout(grimace);
+      eleve.classList.remove('aie');
+      if (!oui) return;
+      void eleve.offsetWidth; // Deux erreurs de suite : il tremble deux fois.
+      eleve.classList.add('aie');
+      grimace = window.setTimeout(() => eleve.classList.remove('aie'), 1800);
     },
     courir: (x: number) => lievre.style.setProperty('--x', String(x)),
   };
@@ -81,7 +92,7 @@ function depart() {
     el(
       'div',
       { class: 'departs' },
-      choix('Prendre le départ', charme('lievre'), `${e.minutes} minutes, comme le jour de la course. Arrive au bout avant ${trois(MOTS.lievre)} ! La correction est à la fin.`, 'vert', false),
+      choix('Prendre le départ', charme('lievre'), `${e.minutes} minutes, comme le jour de la course. Chaque bonne réponse te fait avancer : arrive au bout avant ${trois(MOTS.lievre)} ! Si tu te trompes, ${trois(MOTS.compagnon)} te le dit. La correction est à la fin.`, 'vert', false),
       choix('M’entraîner', charme('rouleau'), 'Sans chronomètre. La correction vient après chaque question.', 'decouverte', true),
     ),
     score,
@@ -113,6 +124,7 @@ function courir(e: Epreuve, libre: boolean) {
   p.avancer(0);
   window.scrollTo(0, 0);
 
+  const justes = () => copies.filter((c) => c?.juste).length;
   const ecoule = () => performance.now() - debut;
   const noter = (k: number, saisie: string, juste: boolean) => (copies[k] = { saisie, juste, duree: performance.now() - debutQuestion });
 
@@ -149,7 +161,8 @@ function courir(e: Epreuve, libre: boolean) {
     arrivee(e, libre, copies, journal, Math.min(ecoule(), duree), tempsFini);
   }
 
-  function poser() {
+  /** `rate` : la réponse d'avant était fausse, le compagnon est en train de le dire. */
+  function poser(rate = false) {
     const k = deroule.courante;
     if (k === null) return arriver();
     const x = e.questions[k];
@@ -160,9 +173,9 @@ function courir(e: Epreuve, libre: boolean) {
     const aides = el('div', { class: 'aides' });
     let termine = false;
 
-    const suite = () => {
-      p.avancer(deroule.repondues);
-      poser();
+    const suite = (rate = false) => {
+      p.avancer(justes());
+      poser(rate);
     };
     /** L'entraînement : la correction, puis la question suivante. */
     const corriger = (saisie: string, juste: boolean) => {
@@ -182,8 +195,9 @@ function courir(e: Epreuve, libre: boolean) {
         else if (b.dataset.valeur === saisie) b.classList.add('ko');
       });
       reagir(juste ? 'juste' : 'faux');
-      p.avancer(deroule.repondues);
-      const suivant = bouton(deroule.courante === null ? 'Voir mon score' : 'Question suivante', 'principal suivant', suite);
+      p.grimacer(!juste && saisie !== '');
+      p.avancer(justes());
+      const suivant = bouton(deroule.courante === null ? 'Voir mon score' : 'Question suivante', 'principal suivant', () => suite());
       carte.append(suivant);
       suivant.focus();
     };
@@ -199,8 +213,12 @@ function courir(e: Epreuve, libre: boolean) {
       if (libre) return corriger(saisie, v.statut === 'juste');
       termine = true;
       deroule.repondre(saisie);
-      noter(k, saisie, v.statut === 'juste');
-      suite();
+      const rate = v.statut !== 'juste';
+      noter(k, saisie, !rate);
+      p.grimacer(rate);
+      annonce.textContent = rate ? `Question ${k + 1} : c’est faux.` : '';
+      if (rate) reagir('fauxEnCourse');
+      suite(rate);
     };
 
     const saisie = reponse(x, donner);
@@ -214,7 +232,7 @@ function courir(e: Epreuve, libre: boolean) {
     carte.replaceChildren(...enonce(x), ...saisie.elements, retour, aides);
     empilerFractions(carte);
     (saisie.champ ?? carte).focus({ preventScroll: true });
-    reagir('question', libre);
+    if (!rate) reagir('question', libre);
   }
   poser();
 }
@@ -276,7 +294,7 @@ function arrivee(e: Epreuve, libre: boolean, copies: (Copie | null)[], journal: 
   const blocs: Node[] = [
     ...(sur && score / sur >= 0.8 ? [el('div', { class: 'medaille', html: hanamaru() })] : []),
     el('p', { class: 'score' }, `${score} / ${sur}`),
-    el('p', { class: 'message', html: libre || tempsFini || faites < taille ? (score / sur >= 0.8 ? 'Très belle course !' : score / sur >= 0.5 ? 'Bien couru !' : 'Courage, chaque course fait progresser.') : `Tu arrives avant ${trois(MOTS.lievre)} !` }),
+    el('p', { class: 'message', html: !libre && score === taille ? `Tu arrives avant ${trois(MOTS.lievre)} !` : score / sur >= 0.8 ? 'Très belle course !' : score / sur >= 0.5 ? 'Bien couru !' : 'Courage, chaque course fait progresser.' }),
     ...(libre ? [] : [el('p', { class: 'temps' }, tempsFini ? 'Le temps est écoulé.' : `En ${formatLong(temps)}`)]),
     ...(faites < taille && !libre ? [el('p', { class: 'detail-score' }, `${pluriel(taille - faites, 'question')} sans réponse.`)] : []),
   ];
@@ -288,7 +306,7 @@ function arrivee(e: Epreuve, libre: boolean, copies: (Copie | null)[], journal: 
   const carte = el('div', { class: 'carte question fin-course' }, ...blocs);
   const p = piste(taille, !libre);
   zone.replaceChildren(p.element, carte);
-  p.avancer(faites);
+  p.avancer(score);
   p.courir(allure(temps, e.minutes * 60_000));
   empilerFractions(carte);
   window.scrollTo(0, 0);

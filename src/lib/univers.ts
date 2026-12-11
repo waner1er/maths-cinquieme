@@ -1,6 +1,7 @@
 /**
  * Les trois univers graphiques du site, au choix dans le bandeau (components/MenuUnivers.astro) :
  * mêmes écrans et mêmes exercices, autre décor, autres couleurs, autre compagnon, autres mots.
+ * `grimace` : la tête du portrait quand il se trompe, dans la Course aux nombres.
  * Le choix est un attribut de la page, <html data-univers="…">, posé avant le premier
  * affichage (layouts/Layout.astro).
  *
@@ -9,9 +10,9 @@
  * à part (pages/univers/[nom].css.ts) et ne s'applique que sous [data-univers='<id>'].
  */
 export const UNIVERS = [
-  { id: 'kawaii', nom: 'Kawaii', portrait: 'kawaii/portrait.svg' },
-  { id: 'retro', nom: 'Rétro gaming', portrait: 'retro/portrait.webp' },
-  { id: 'science', nom: 'Scientifique', portrait: 'science/portrait.webp' },
+  { id: 'kawaii', nom: 'Kawaii', portrait: 'kawaii/portrait.svg', grimace: 'kawaii/grimace.svg' },
+  { id: 'retro', nom: 'Rétro gaming', portrait: 'retro/portrait.webp', grimace: 'retro/grimace.webp' },
+  { id: 'science', nom: 'Scientifique', portrait: 'science/portrait.webp', grimace: 'science/grimace.webp' },
 ] as const;
 export type Univers = (typeof UNIVERS)[number]['id'];
 

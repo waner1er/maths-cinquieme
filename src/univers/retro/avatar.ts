@@ -23,6 +23,7 @@ const phrases: Phrases = {
   presque: ['À un pixel près !', 'Presque ! Encore un essai.', 'Tout près ! Regarde le message.'],
   illisible: ['Commande inconnue. Réessaie !', 'Vérifie ce que tu as écrit.'],
   faux: ['Le calcul a esquivé ! On regarde la correction ?', 'Pas grave, il te reste des vies.', 'Ça arrive aux meilleurs. Lis l’explication.'],
+  fauxEnCourse: ['Touché ! C’est faux, on continue.', 'Aïe, une erreur ! On repart.', 'Raté ! La suivante est pour toi.'],
   indice: ['Bonus trouvé ! Lis bien l’indice.', 'Ça devrait t’aider !'],
   ficheFermee: ['Retour au combat !'],
   encouragement: ['Tu avances bien dans le niveau !', 'Je suis là si tu bloques.', 'Pas à pas, on passe le niveau.', 'Se tromper, c’est gagner de l’expérience.', 'Respire, tu vas y arriver.'],

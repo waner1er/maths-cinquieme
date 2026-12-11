@@ -17,7 +17,9 @@
 import { AUTOMATISMES, theme as trouverTheme, themeDeNotion, voisins } from '../lib/registre';
 import { COURS, chemin, cleChapitre, cleDomaine, lieuAutomatismes, lieuCours, lieuTheme, lireAncienneAncre, lireChemin, titrePage, type Lieu, type Teinte } from '../lib/navigation';
 import { PATTE } from '../lib/icones';
-import { CHARME_PALIER, charme, hanamaru, type Charme } from '../lib/decors';
+import { AUTOCOLLANTS, CHARME_PALIER, charme, hanamaru, type Charme } from '../lib/decors';
+import { TRACE_FIL, attaches, grigris } from '../lib/fil';
+import { VIGNETTES } from '../lib/vignettes';
 import { creerSerieAutomatismes, dateDuJour, defiDuJour } from '../lib/automatismes';
 import { Chronometre, formatCourt, formatLong, parQuestion, reglages } from '../lib/chrono';
 import { CHAPITRES_GEOMETRIE, CHAPITRES_INFORMATIQUE, NIVEAUX, ORDRE_NIVEAUX, type Chapitre, type Clic, type InfoTheme, type Niveau, type Page, type Piege, type Question, type Theme } from '../lib/types';
@@ -964,30 +966,44 @@ function vueAutomatismes() {
     el('p', { class: 'aide-reglage' }, 'Mesure ton temps de réponse. Réglage valable pour cette visite seulement.'),
   );
 
-  const date = dateDuJour();
   const jour = el(
     'a',
-    { class: 'defi-jour', href: lien(lieuAutomatismes('jour')) },
-    el('span', { class: 'titre' }, 'Défi du jour'),
-    el('span', { class: 'date' }, dateLisible(date)),
-    el('span', { class: 'resume' }, 'La même série pour tout le monde aujourd’hui : 3 questions faciles, 4 moyennes, 3 difficiles. Une nouvelle série chaque jour.'),
+    { class: 'postit', href: lien(lieuAutomatismes('jour')) },
+    el('span', { class: 'font-titre text-xl leading-tight' }, 'Défi du jour'),
+    el('span', { class: 'date' }, dateLisible(dateDuJour())),
+    el('span', {}, '10 questions, les mêmes pour tout le monde'),
   );
 
-  const paliers = el('div', { class: 'paliers-auto' }, ...NIVEAUX.map((n) => el('a', { class: `bouton palier ${n.id}`, href: lien(lieuAutomatismes('melange', n.id)) }, n.nom)));
+  // Les cinq paliers pendent au fil, comme les chapitres de l'accueil.
+  const hauteurs = attaches(NIVEAUX.length);
+  const fil = el(
+    'nav',
+    { class: 'guirlande arrivee paliers-fil', 'aria-label': 'Palier de la série mélangée' },
+    el('span', { html: `<svg class="fil" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="${TRACE_FIL}" vector-effect="non-scaling-stroke"></path></svg>` }),
+    ...grigris(NIVEAUX.length).map(({ nom, style }) => el('span', { class: 'grigri', 'aria-hidden': 'true', style, html: charme(nom) })),
+    el('ul', { style: `--n:${NIVEAUX.length}` }, ...NIVEAUX.map((n, i) => el(
+      'li',
+      { style: `--y:${hauteurs[i]}px;--i:${i}` },
+      el('a', { class: `breloque ${n.id}`, href: lien(lieuAutomatismes('melange', n.id)) }, el('span', { class: 'pendentif pastille', html: charme(CHARME_PALIER[n.id]) }), el('span', { class: 'nom' }, n.nom)),
+    ))),
+  );
 
-  const grille = el('div', { class: 'grille' });
-  AUTOMATISMES.forEach((t) => {
-    grille.append(el('a', { class: 'theme', href: lienTheme(t) }, el('span', { class: 'titre' }, t.titre), el('span', { class: 'resume' }, t.resume)));
-  });
+  // Une page de cahier par automatisme (components/SubjectCard.astro).
+  const fiches = el('div', { class: 'sujets' }, ...AUTOMATISMES.map((t, i) => el(
+    'a',
+    { class: 'sujet rounded-3xl border-2 border-(--p) bg-surface shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md', href: lienTheme(t), 'data-teinte': 'automatismes' },
+    el('span', { class: 'carreaux', 'aria-hidden': 'true' }, el('span', {}, VIGNETTES[t.id])),
+    el('span', { class: 'autocollant', 'aria-hidden': 'true', html: charme(AUTOCOLLANTS[i % AUTOCOLLANTS.length]) }),
+    el('span', { class: 'titre' }, t.titre),
+    el('span', { class: 'resume' }, t.resume),
+    el('span', { class: 'corne', 'aria-hidden': 'true' }),
+  )));
 
   app.replaceChildren(
     el('a', { class: 'retour', href: ACCUEIL }, 'Accueil'),
-    el('h1', {}, 'Automatismes'),
-    el('p', { class: 'intro' }, 'Des questions courtes, corrigées tout de suite. Quelques minutes, souvent : c’est comme ça qu’on gagne en vitesse.'),
-    reglage,
-    jour,
-    el('section', { class: 'chapitre' }, el('h2', {}, 'Tout mélanger'), el('p', { class: 'intro' }, '10 questions : chaque automatisme au moins une fois. Choisis ton palier.'), paliers),
-    el('section', { class: 'chapitre' }, el('h2', {}, 'Un automatisme à la fois'), grille),
+    el('div', { class: 'ouverture' }, el('div', {}, el('h1', {}, 'Automatismes'), el('p', { class: 'intro auto-intro' }, 'Des questions courtes, corrigées tout de suite. Quelques minutes, souvent : c’est comme ça qu’on gagne en vitesse.')), jour),
+    el('section', { class: 'chapitre' }, el('h2', {}, 'Tout mélanger'), el('p', { class: 'intro' }, '10 questions : chaque automatisme au moins une fois. Choisis ton palier.'), fil, reglage),
+    el('section', { class: 'chapitre' }, el('h2', {}, 'Un automatisme à la fois'), fiches),
   );
   empilerFractions(app);
   document.title = 'Automatismes – Maths 5e';

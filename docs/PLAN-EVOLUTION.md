@@ -45,7 +45,7 @@ docs/HISTORIQUE.md.
 - [x] **Trois univers** (hors plan) : kawaii, rétro gaming et scientifique, au choix dans le
   bandeau, chacun avec son décor et son compagnon (décision 11) (fait le 11 décembre 2026).
 - [x] **Course aux nombres** (hors plan) : les épreuves de 2016 à 2026 et une épreuve
-  surprise, dans leur propre catégorie (en ligne le 11 décembre 2026 ; finitions ci-dessous).
+  surprise, dans leur propre catégorie (décision 14) (fait le 11 décembre 2026).
 - [x] **Tous les exercices visibles** (hors plan) : les sous-catégories, cachées par erreur,
   sont revenues ; chaque page de domaine montre tous ses chapitres, avec les automatismes
   qui s'y rattachent (fait le 11 décembre 2026).
@@ -56,36 +56,26 @@ Toutes les phases prévues sont faites. Ce qui reste est trié ci-dessous.
 
 **1. À décider**
 
-- [x] **Les PDF de la Course aux nombres** : les 17 sujets sont retirés du dépôt et gardés sur
-  l'ordinateur (`courses/`, ignoré par Git). Ils restent dans l'historique des commits
-  (fait le 11 décembre 2026).
-- [ ] **Les droits des questions recopiées** : les questions de ces sujets sont sur le site ;
-  leurs droits restent à vérifier et `CREDITS.md` n'en parle pas.
-- [x] **Le workflow en double** : `astro.yml`, qui échouait à chaque push, est supprimé ;
-  `deploy.yml` reste le seul déploiement (fait le 11 décembre 2026).
 - [ ] **L'espace parent** (en local seulement) : le plan est prêt, il attend un accord.
+- [ ] **Les droits de la Course aux nombres** : aucune licence n'a été trouvée, ni dans les
+  sujets, ni en ligne. Écrire aux organisateurs (l'académie de Strasbourg signe les sujets de 2025
+  et 2026), au plus tard avant un abonnement payant. Voir `CREDITS.md`.
 
-**2. À finir : la Course aux nombres**
+**2. Plus tard**
 
-- [ ] Jouer une course entière : fin du temps, résultat enregistré avec un compte, damier
-  d'arrivée (sa classe CSS vient de changer de nom).
-- [ ] Documentation : README, DESIGN, CREDITS, HISTORIQUE, et une décision 14 en section 6.
+- [ ] **Les sons** : rien pour l'instant, mais tout est prévu en section 9.
+- [ ] Les pistes de la section 8, après le bilan du programme (section 7, point 10).
 
-**3. À corriger : l'affichage**
+**Fait le 11 décembre 2026**
 
-- [ ] Bandeau sur ordinateur (vu à 1280 px) : il passe sur deux lignes et la bulle
-  « Mon jardin » s'étire.
-- [ ] Bord du champ de réponse trop pâle.
-- [ ] Écran Automatismes : une grille de cartes toutes pareilles, sans le fil.
-- [ ] Petits téléphones : vérifier que la bande du renard ne cache pas le clavier.
-
-**4. À nettoyer**
-
-- [ ] « Limites connues » de HISTORIQUE.md : plusieurs points ne sont plus vrais (progression,
-  `index.html` à la racine, quatre pages).
-
-**5. Plus tard** : les pistes de la section 8. La première étape serait le bilan du programme
-(section 7, point 10).
+- [x] Course aux nombres vérifiée de bout en bout, avec un compte : fin du temps, record,
+  arrivée, entraînement. L'erreur se voit : le coureur tremble et grimace, le compagnon le dit.
+- [x] Affichage : bandeau sur une ligne, contour des champs, écran Automatismes, petits
+  téléphones.
+- [x] Documentation, et « Limites connues » de HISTORIQUE.md remises à jour.
+- [x] Les 17 PDF retirés du dépôt (ils restent dans l'historique des commits et, sur
+  l'ordinateur, dans `courses/`).
+- [x] `astro.yml`, le déploiement en double, supprimé.
 
 ## 1. Le point de départ
 
@@ -356,6 +346,8 @@ jusqu'à », conditions composées (et, ou, non), écrire ou compléter un progr
 | 11 | Garder l'univers choisi d'une visite à l'autre | **Oui** (11 décembre 2026) : c'est un réglage d'affichage, gardé dans le navigateur (`maths5e.univers`, `src/scripts/univers.ts`), pour tous, même sans jardin ni compte. |
 | 12 | L'univers d'un élève inscrit (version locale) | **Il suit son compte** (11 décembre 2026) : l'univers affiché à l'inscription est enregistré, la connexion y ramène. L'élève en change quand il veut : le dernier choisi remplace l'ancien, et la progression, commune aux trois, ne bouge pas. |
 | 13 | Qui crée les comptes (version locale) | **Un adulte** (11 décembre 2026) : l'élève ne s'inscrit pas seul, pour le moment. Le formulaire et l'adresse `inscription` de l'API sont retirés ; `npm run comptes -- creer <pseudo>` crée le compte. La version d'essai ne change pas : son « jardin » n'est pas un compte. |
+| 14 | La Course aux nombres | **Une catégorie à part** (11 décembre 2026), avec les vraies épreuves. Une erreur se signale aussitôt, même pendant la course chronométrée ; la bonne réponse ne vient qu'à la fin. |
+| 15 | Des sons sur le site | **Plus tard** (11 décembre 2026) : rien à coder maintenant, mais l'évolution est préparée en section 9. |
 | 7 | Niveaux plus marqués et plus nombreux | **Oui** : exemple de question sur l'écran de choix, cinq paliers (Découverte, Facile, Moyen, Difficile, Défi), séries ordonnées du plus simple au plus difficile, suggestion de montée ou de descente. |
 
 ### Décision 7 : des niveaux plus progressifs (validée, faite le 1er décembre 2026)
@@ -484,3 +476,33 @@ Contraintes à garder : `generate(niveau)` et les champs de `Question`, identifi
 jamais renommés (la base des élèves s'en sert), rien d'enregistré dans le navigateur sans que l'élève ait créé son jardin, une adresse classique par
 écran (`/domaine/chapitre/theme/niveau`, voir `src/lib/navigation.ts`), tests Vitest avec réponses
 recalculées autrement.
+
+## 9. Évolution prévue : les sons
+
+Décision 15 : pas de son pour l'instant. Voici de quoi s'y mettre sans rien chercher.
+
+**Où les brancher.** Tout ce qui arrive à l'élève passe déjà par une seule fonction, `reagir()`
+(`src/scripts/avatar.ts`), avec un évènement de `src/lib/compagnon.ts`. Un module
+`src/scripts/sons.ts`, appelé par elle, suffit : aucun écran à modifier. Le compagnon masqué réagit
+encore : les sons marcheraient aussi.
+
+| Moment | Évènement |
+|---|---|
+| Bonne réponse | `juste`, `justeIndice` |
+| Erreur | `faux`, `fauxEnCourse` (en course, avec le tremblement) |
+| Presque, illisible | `presque`, `illisible` |
+| Indice | `indice` |
+| Fin de série | `courage`, `victoire`, `champion` |
+| Départ, dernière minute d'une course | `chrono` sert aux deux : à séparer en deux évènements |
+
+Un son par moment et par univers : clochette (kawaii), bip de console (rétro), bulle d'éprouvette
+(scientifique).
+
+**Les règles à tenir.**
+
+- **Coupés au départ.** Un bouton dans le bandeau les allume ; le choix se garde comme celui de
+  l'univers (décision 11). Les navigateurs refusent de toute façon un son avant le premier geste.
+- **Jamais seuls** : tout ce qu'un son dit se voit aussi.
+- **Courts et doux** : moins d'une seconde, et pas de son humiliant sur une erreur.
+- **Libres de droits** : fabriqués par le code (Web Audio : rien à télécharger, rien à créditer),
+  ou sous licence CC0, inscrits dans `CREDITS.md`.

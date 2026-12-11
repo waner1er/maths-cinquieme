@@ -14,7 +14,8 @@ figure (placer un point, cocher des cases, toucher la case d'arrivée d'un
 lutin), au doigt ou au clavier. Mode
 « Automatismes » : questions courtes (tables, carrés, décimaux, fractions,
 pourcentages, divisibilité, droites graduées, probabilités, symétries),
-chronomètre facultatif et défi du jour. Un renard animé, que l'on peut masquer,
+chronomètre facultatif et défi du jour. « Course aux nombres » : les épreuves du concours,
+de 2016 à 2026, contre la montre ou à l'entraînement. Un renard animé, que l'on peut masquer,
 accompagne et encourage l'élève. Trois univers, au choix dans le bandeau : kawaii (le
 renard), rétro gaming (un héros) et scientifique (un vieux professeur). Chaque thème a aussi son cours (explication, règle,
 méthode, exemple, piège), et `/cours` les rassemble tous.
@@ -78,7 +79,7 @@ réseau de la maison. Ne pas exposer ce serveur sur Internet.
 npm run build
 ```
 
-Le build produit dans `dist/` **une page par écran** (403), chacune avec son adresse :
+Le build produit dans `dist/` **une page par écran** (plus de 400), chacune avec son adresse :
 `/domaine/chapitre/theme/niveau`, par exemple
 `/informatique/boucles/repeter-n-fois/facile`. Elles partagent une feuille de style et
 quelques scripts (`dist/_astro/`). Il faut un serveur : ouvrir un fichier de `dist/`
@@ -106,6 +107,7 @@ construit).
 - `src/scripts/app.ts` : interface (thème, niveau, exercices)
 - `src/lib/blocs.ts` : programmes par blocs (exécution, texte pour les lecteurs d'écran, dessin des blocs et de la grille du lutin)
 - `src/lib/catalogue.ts` : tous les thèmes (titres, chapitres, notions) ; `src/lib/domaines/` : générateurs et fiches de chaque domaine
+- `src/lib/course/`, `src/scripts/course.ts`, `src/pages/course-aux-nombres/` : la Course aux nombres (sujets, correction, déroulé)
 - `src/lib/lecons/` : les cours, une leçon par thème ; `src/pages/cours.astro` : leur sommaire
 - `src/lib/decors.ts`, `src/components/Decor.astro`, `src/styles/decor.css` : décors (étoiles, cerf-volant, paysage…)
 - `src/univers/` : les trois univers, un dossier chacun (style, dessins, compagnon) ; `src/lib/univers.ts` : leur liste et leurs mots ; `public/univers/` : leurs images, découpées par `scripts/univers.py`

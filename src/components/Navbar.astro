@@ -25,7 +25,7 @@ interface Props {
 }
 const { courant } = Astro.props;
 const pilule =
-  "grid min-h-11 place-items-center rounded-full border-2 border-(--p) bg-surface px-2 text-center font-titre text-[0.95rem] leading-none text-texte no-underline transition-transform hover:-translate-y-0.5 active:translate-y-0 aria-[current]:bg-(--p) aria-[current]:text-sur-pastel sm:px-4 sm:text-base";
+  "grid min-h-11 place-items-center rounded-full border-2 border-(--p) bg-surface px-2 text-center font-titre text-[0.95rem] leading-none text-texte no-underline transition-transform hover:-translate-y-0.5 active:translate-y-0 aria-[current]:bg-(--p) aria-[current]:text-sur-pastel max-[359px]:px-1 max-[359px]:text-sm sm:px-4 sm:text-base xl:max-[1879px]:px-3";
 const pages: { href: string; teinte: Teinte; nom: string; court: string }[] = [
   ...DOMAINES.map((d) => ({
     href: chemin({ page: d.page }),
@@ -43,12 +43,12 @@ const pages: { href: string; teinte: Teinte; nom: string; court: string }[] = [
     href: COURSE,
     teinte: "course",
     nom: "Course aux nombres",
-    court: "Course aux nombres",
+    court: "Course",
   },
 ];
 ---
 
-<header class="entete flex flex-wrap gap-x-6 gap-y-3 border-teinte bg-surface px-4 py-3 lg:px-8">
+<header class="entete flex flex-wrap items-center gap-x-3 gap-y-3 border-teinte bg-surface px-4 py-3 sm:gap-x-6 lg:px-8 xl:gap-x-4">
   <a
     class="marque font-titre text-2xl leading-none text-trait no-underline"
     href="/"
@@ -59,14 +59,14 @@ const pages: { href: string; teinte: Teinte; nom: string; court: string }[] = [
     </span>
   </a>
   <nav
-    class="domaines order-last grid w-full grid-cols-3 gap-2 sm:flex sm:flex-wrap lg:order-none lg:w-auto lg:flex-1"
+    class="domaines order-last grid w-full grid-cols-3 gap-2 sm:flex sm:flex-wrap xl:order-none xl:w-auto xl:flex-1"
     aria-label="Menu"
   >
     {pages.map((p) => (
       <a
         class:list={[
           pilule,
-          p.teinte === "cours" && "lg:ml-auto",
+          p.teinte === "cours" && "xl:ml-auto",
           p.teinte === "course" && "max-sm:col-span-3",
         ]}
         href={`/${p.href}`}
@@ -74,8 +74,11 @@ const pages: { href: string; teinte: Teinte; nom: string; court: string }[] = [
         data-lien-domaine={p.teinte}
         aria-current={p.teinte === courant ? "true" : undefined}
       >
-        <span class="min-[1680px]:hidden">{p.court}</span>
-        <span class="max-[1679px]:hidden">{p.nom}</span>
+        <span class="min-[1880px]:hidden">
+          {p.court}
+          {p.teinte === "course" && <span class="xl:max-[1479px]:hidden">{" aux nombres"}</span>}
+        </span>
+        <span class="max-[1879px]:hidden">{p.nom}</span>
       </a>
     ))}
   </nav>

@@ -223,6 +223,7 @@ def heros():
         'dort': [pose(8, 4, (z1, 150, 46)), pose(8, 5, (z1, 148, 50), (z2, 168, 20))],
         'marche': [pose(1, 5), pose(2, 1), pose(1, 6), pose(2, 4)],
     }
+    grimace = pose(5, 4)
     toutes = [(nom, im) for nom, l in cases.items() for im in l]
     n = 6
     planche = Image.new('RGBA', (n * L, math.ceil(len(toutes) / n) * H))
@@ -234,6 +235,8 @@ def heros():
     (RACINE / 'src/univers/retro/poses.json').write_text(json.dumps({'cote': L, 'colonnes': n, 'taille': list(planche.size), 'poses': ou}) + '\n')
     # Le portrait, dans le menu du bandeau.
     ecrire(cases['neutre'][0].crop((32, 16, 164, 148)).resize((88, 88), Image.LANCZOS), 'retro/portrait.webp')
+    # La grimace du coureur, quand il se trompe (Course aux nombres).
+    ecrire(grimace.crop((32, 48, 164, 180)).resize((88, 88), Image.LANCZOS), 'retro/grimace.webp')
 
 
 # ------------------------------------------------------------------ le décor rétro
@@ -328,11 +331,11 @@ def science():
 
 # --------------------------------------------------------------------- le professeur
 
-def professeur():
-    cote = 96
+def pixels_professeur(cote, *quoi):
+    """Le professeur en pixels : toute sa planche, ou seulement sa grimace."""
     with tempfile.TemporaryDirectory() as t:
         page, image = f'{t}/p.html', f'{t}/p.png'
-        infos = json.loads(subprocess.run(['node', str(RACINE / 'scripts/professeur.mjs'), page, str(cote)], check=True, capture_output=True, text=True).stdout)
+        infos = json.loads(subprocess.run(['node', str(RACINE / 'scripts/professeur.mjs'), page, str(cote), *quoi], check=True, capture_output=True, text=True).stdout)
         subprocess.run(['google-chrome', '--headless=new', '--disable-gpu', '--hide-scrollbars', f'--user-data-dir={t}/chrome', '--default-background-color=00000000', f'--window-size={infos["taille"][0]},{infos["taille"][1]}', f'--screenshot={image}', f'file://{page}'], check=True, capture_output=True)
         im = Image.open(image).convert('RGBA').crop((0, 0, *infos['taille']))
     alpha = im.getchannel('A').point(lambda v: 255 if v > 110 else 0)
@@ -354,17 +357,30 @@ def professeur():
     contour = Image.new('RGBA', im.size, (44, 38, 56, 0))
     contour.putalpha(large)
     contour.alpha_composite(im)
-    im = contour
+    return contour, infos
+
+
+def portrait_professeur(case, nom):
+    tete = rogner(case)
+    tete = tete.crop((0, 0, tete.width, round(tete.height * 0.72)))
+    ecrire(tete.resize((tete.width * 2, tete.height * 2), Image.NEAREST), f'science/{nom}.webp')
+
+
+def professeur():
+    cote = 96
+    im, infos = pixels_professeur(cote)
     ecrire(im, 'science/professeur.webp')
     (RACINE / 'src/univers/science/poses.json').write_text(json.dumps(infos) + '\n')
     i = infos['poses']['neutre'][0]
     x, y = i % infos['colonnes'] * cote, i // infos['colonnes'] * cote
-    tete = im.crop((x, y, x + cote, y + cote))
-    tete = rogner(tete)
-    tete = tete.crop((0, 0, tete.width, round(tete.height * 0.72)))
-    ecrire(tete.resize((tete.width * 2, tete.height * 2), Image.NEAREST), 'science/portrait.webp')
+    portrait_professeur(im.crop((x, y, x + cote, y + cote)), 'portrait')
+
+
+def grimaces():
+    """La grimace du coureur (Course aux nombres) : celles du professeur et du renard ; celle du héros est dans heros()."""
+    portrait_professeur(pixels_professeur(96, 'grimace')[0], 'grimace')
 
 
 if __name__ == '__main__':
-    for nom in sys.argv[1:] or ('heros', 'retro', 'science', 'professeur'):
-        {'heros': heros, 'retro': retro, 'science': science, 'professeur': professeur}[nom]()
+    for nom in sys.argv[1:] or ('heros', 'retro', 'science', 'professeur', 'grimaces'):
+        {'heros': heros, 'retro': retro, 'science': science, 'professeur': professeur, 'grimaces': grimaces}[nom]()

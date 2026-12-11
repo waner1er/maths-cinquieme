@@ -24,6 +24,7 @@ export type Evenement =
   | 'presque'
   | 'illisible'
   | 'faux'
+  | 'fauxEnCourse' // Course aux nombres : il le dit, sans faire perdre de temps
   | 'indice'
   | 'fiche'
   | 'ficheFermee'
@@ -56,6 +57,7 @@ export const REACTIONS: Record<Evenement, Reaction> = {
   presque: { etapes: [['encourage', 4.8]], bulles: ['Tu y es presque !', 'Encore un petit effort !', 'Tout près ! Regarde le message.'] },
   illisible: { etapes: [['encourage', 4.8]], bulles: ['Je n’arrive pas à lire. Réessaie !', 'Vérifie ce que tu as écrit.'] },
   faux: { etapes: [['oups', 2], ['explique', 8]], bulles: ['Oups ! On regarde la correction ?', 'Pas grave, on apprend comme ça.', 'Ça arrive ! Lis l’explication.'] },
+  fauxEnCourse: { etapes: [['oups', 2.4], REFLECHIT], bulles: ['Oups, c’est faux ! On continue.', 'Raté ! La suivante est pour toi.', 'Aïe, une erreur. On repart !'] },
   indice: { etapes: [['idee', 4.2]], bulles: ['Une idée ! Lis bien l’indice.', 'Ça devrait t’aider !'] },
   fiche: { etapes: [['lecture', Infinity]] },
   ficheFermee: { etapes: [], bulles: ['À toi de jouer !'] },

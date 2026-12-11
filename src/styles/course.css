@@ -35,6 +35,12 @@
 .couloir + .couloir { border-top: 2.5px dashed var(--trait); }
 .coureur { --x: 0; position: absolute; bottom: 0.2rem; left: calc(0.4rem + var(--x) * (100% - var(--pion) - 0.5rem)); width: var(--pion); height: var(--pion); transition: left 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
 .coureur img, .coureur .charme { width: 100%; height: 100%; object-fit: contain; }
+.coureur img { position: absolute; inset: 0; }
+/* Une erreur : il tremble et fait la grimace (sans bouger, si l'élève préfère moins d'animations). */
+.coureur .grimace, .coureur.aie img:not(.grimace) { visibility: hidden; }
+.coureur.aie .grimace { visibility: visible; }
+.coureur.aie { animation: tremble 0.55s linear; }
+@keyframes tremble { 0%, 100% { transform: none; } 10%, 50%, 90% { transform: translateX(-5px) rotate(-7deg); } 30%, 70% { transform: translateX(5px) rotate(7deg); } }
 .coureur.lievre { transition: left 0.3s linear; color: var(--trait); }
 .ligne-arrivee { position: absolute; inset: 0 0 0 auto; width: 1.2rem; background: repeating-conic-gradient(#22313d 0 25%, #fff 0 50%) 0 0 / 1.2rem 1.2rem; }
 .chrono.presse { color: var(--texte); padding: 0.1rem 0.8rem; border-radius: 999px; background: var(--vanille); color: var(--sur-pastel); }
@@ -70,6 +76,6 @@
 .geo .g-cube.g-dessus { fill: var(--surface); }
 .geo .g-cube.g-cote { fill: var(--pastel); fill-opacity: 0.8; }
 .geo .g-quad.g-fort { stroke: var(--doux); }
-@media (prefers-reduced-motion: reduce) { .dossard, .coureur, .coureur.lievre { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .dossard, .coureur, .coureur.lievre { transition: none; } .coureur.aie { animation: none; } }
 /* En course, la figure laisse voir le champ sans défiler. */
 .course-epreuve .question > .figure svg { max-height: 11rem; }

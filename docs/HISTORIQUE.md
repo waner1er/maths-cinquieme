@@ -1363,18 +1363,52 @@ compagnon et quelques mots changent.
 - **Tests** : `tests/univers.test.ts` (mots, portraits, une image par émotion, un dessin par
   dessin kawaii, styles qui ne débordent pas et sans adresse absolue).
 
+## Course aux nombres (11 décembre 2026)
+
+Une catégorie à part, `/course-aux-nombres` (décision 14) : 16 épreuves de 5e, de 2016 à 2026,
+et une épreuve surprise qui pioche dans toutes. 30 questions, sans calculatrice.
+
+- **Deux façons de courir** : prendre le départ (9 minutes le plus souvent, contre un lièvre qui
+  avance avec le temps, correction à la fin), ou s'entraîner (sans chronomètre, corrigé à chaque
+  question).
+- **Le coureur avance d'un pas par bonne réponse** : il n'atteint l'arrivée qu'avec 30 sur 30.
+- **Une erreur se voit tout de suite**, dans les deux cas : le coureur reste sur place, tremble et fait la grimace,
+  le compagnon le dit dans sa bulle (évènement `fauxEnCourse`), et un lecteur d'écran l'annonce.
+  « Je ne sais pas » n'est pas une erreur. Pour un élève qui préfère moins d'animations, la
+  grimace reste, le tremblement non.
+- **Grimaces** : `public/univers/*/grimace.*`, produites par `scripts/univers.py`.
+- **Progression** : le record de chaque épreuve vient des vraies courses, pas de l'entraînement.
+  Une course s'affiche sur 30, même si le temps s'est écoulé avant la fin.
+- **Code** : `src/lib/course/` (sujets, correction, déroulé), `src/scripts/course.ts`,
+  `src/styles/course.css` ; tests dans `tests/course.test.ts`.
+
+## Affichage : le bandeau, les champs, les automatismes (11 décembre 2026)
+
+- **Tous les exercices visibles** : chaque domaine montre tous ses chapitres, et les automatismes
+  qui s'y rattachent (`tests/accueil.test.ts`).
+- **Bandeau** : une seule ligne à partir de 1024 px. Sous 1480 px, l'univers n'y est
+  que par son portrait, et « Course aux nombres » s'y abrège en « Course ».
+- **Champ de réponse** : son contour dépasse 3 pour 1 dans les trois univers, de jour et de nuit
+  (`--contour-champ`).
+- **Automatismes** : les cinq paliers de la série mélangée pendent au fil (`src/lib/fil.ts`, le
+  même que celui de l'accueil) ; chaque automatisme a sa fiche de cahier ; le défi du jour est sur
+  son post-it.
+- **Petit téléphone** (moins de 740 px de haut) : pendant une série ou une course, la bande du
+  compagnon passe sous l'exercice, au lieu de cacher le clavier.
+
 ## Écarts assumés par rapport à la demande initiale
 
-- **Une page au lieu de plusieurs** : nécessaire pour avoir un fichier unique, sans
-  chemin à configurer. Depuis la phase 5 : une page autonome par domaine (trois
-  fichiers, quatre depuis la phase 6), pour rester sous ~300 Ko par fichier.
+- **Une page par écran** : l'idée de départ (un fichier unique, à ouvrir d'un double-clic) a été
+  abandonnée le 11 décembre 2026 pour de vraies adresses. Il faut donc un serveur.
 - **Développer** : l'expression de départ recopiée n'est pas acceptée ; la réponse
   doit être sans parenthèses et réduite.
 
 ## Limites connues
 
-- Aucune progression n'est gardée : ni score, ni historique, ni liste d'erreurs. La
-  suggestion de palier ne connaît que la dernière série jouée.
+- Sans jardin (en ligne) ni compte (en local), rien n'est gardé : la suggestion de palier ne
+  connaît alors que la dernière série jouée.
+- Version en ligne : la progression reste dans un seul navigateur. Changer d'appareil ou effacer
+  les données du navigateur la fait perdre.
 - Les exercices existants comparent les réponses en décimaux avec une tolérance ; le
   calcul exact (phase 0) est réservé aux fractions, probabilités et fréquences.
 - Un piège n'est reconnu que si la réponse fausse est exactement celle prévue : une
@@ -1385,23 +1419,22 @@ compagnon et quelques mots changent.
   s'adaptent pas à la réponse fausse que l'élève a tapée (seule la correction le fait).
 - La difficulté qui ordonne une série est une estimation automatique, pas un
   classement fait à la main question par question.
-- `./index.html` à la racine n'est à jour qu'après `npm run build`.
 - Version locale : pas de chiffrement (http), donc à réserver à la maison ; pas de compte
   parent ; mot de passe oublié, il faut passer par le terminal (`npm run comptes`).
 - Défi du jour : la date est celle de l'appareil ; deux élèves dans des fuseaux
   horaires différents peuvent avoir des séries différentes au même instant. Une mise à
   jour des générateurs change la série du jour.
-- Le chronomètre ne garde aucun temps : pas de record ni de comparaison d'un jour à
-  l'autre (décision 8).
+- Le chronomètre des automatismes ne montre aucun record de temps d'un jour à l'autre.
+- Course aux nombres : les droits des questions ne sont pas vérifiés (`CREDITS.md`) ; l'élève qui
+  quitte une course avant la fin n'en garde rien.
 - Fractions : nombres positifs seulement (les fractions négatives ne sont pas au
   programme de 5e). Les énoncés « Démontrer » utilisent une seule lettre n pour les
   réponses à saisir ; les preuves à deux lettres (2a + 2b) sont proposées en choix.
 - Phase 3 : pas de construction de diagramme (lecture seulement), pas d'histogramme
   ni de répétition d'expériences (fréquence qui se stabilise) ; les courbes ne
   passent que par des points entiers de la grille.
-- Quatre pages au lieu d'une : passer d'un domaine à l'autre recharge la page (un
-  réglage de la visite, comme le chronomètre, revient alors à sa valeur par
-  défaut) ; en FTP, il faut déposer les quatre fichiers.
+- Passer d'un domaine à l'autre recharge la page : un réglage de la visite, comme le chronomètre,
+  revient alors à sa valeur par défaut.
 - Phase 5 : pas de construction libre (compas, équerre) ni de propriétés des
   parallélogrammes, hauteurs et médianes ; les perspectives et patrons se
   travaillent par des choix. Les figures d'aires et d'angles ne sont pas en vraie

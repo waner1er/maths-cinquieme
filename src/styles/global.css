@@ -151,6 +151,8 @@
   @media (prefers-color-scheme: dark) { :root { --dose: 15%; } }
   body, body * { --accent-clair: color-mix(in srgb, var(--pastel) var(--dose), var(--surface)); }
   body {
+    /* Le contour d'un champ se voit sur la page : au moins 3 pour 1. */
+    --contour-champ: color-mix(in srgb, var(--accent) 80%, var(--surface));
     --neutre: var(--accent);
     --vert-clair: color-mix(in srgb, var(--menthe) var(--dose), var(--surface));
     --orange-clair: color-mix(in srgb, var(--vanille) var(--dose), var(--surface));

@@ -28,6 +28,7 @@ describe('réactions du renard', () => {
     ['presque', ['encourage', 'neutre']],
     ['illisible', ['encourage', 'neutre']],
     ['faux', ['oups', 'explique', 'neutre']],
+    ['fauxEnCourse', ['oups', 'reflechit', 'neutre']],
     ['indice', ['idee', 'neutre']],
     ['fiche', ['lecture']],
     ['victoire', ['victoire', 'neutre']],

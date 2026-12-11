@@ -118,6 +118,8 @@ function jardin(bilans: Map<string, BilanNotion>): HTMLElement {
 }
 
 const nomSerie = (s: Serie) => (s.mode === 'course' && s.theme ? nomSerieCourse(s.theme) : s.mode === 'jour' ? 'Défi du jour' : s.theme ? (themeParId(s.theme)?.titre ?? 'Série') : 'Automatismes mélangés') + (s.mode === 'ciblee' ? ' (entraînement ciblé)' : '');
+/** Une vraie course est toujours allée au bout (du temps, ou des questions) : sur 30, même si tout n'est pas fait. */
+const score = (s: Serie) => (s.mode === 'course' && !s.theme?.endsWith('-libre') ? `${ecrire(s.points)} / ${s.taille}` : `${ecrire(s.points)} / ${s.faites}${s.faites < s.taille ? ' (pas finie)' : ''}`);
 function dernieresSeries(suivi: Suivi): HTMLElement | null {
   const liste = suivi.series.slice(0, 10);
   if (!liste.length) return null;
@@ -129,7 +131,7 @@ function dernieresSeries(suivi: Suivi): HTMLElement | null {
       el('td', { 'data-nom': 'Jour' }, jour(s.le)),
       el('th', { scope: 'row' }, nomSerie(s)),
       el('td', { 'data-nom': 'Palier' }, NIVEAUX.find((n) => n.id === s.niveau)?.nom ?? '–'),
-      el('td', { 'data-nom': 'Score' }, `${ecrire(s.points)} / ${s.faites}${s.faites < s.taille ? ' (pas finie)' : ''}`),
+      el('td', { 'data-nom': 'Score' }, score(s)),
       el('td', { 'data-nom': 'Ton avis' }, s.ressenti ? RESSENTIS[s.ressenti] : '–'),
     ),
   );

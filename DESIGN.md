@@ -209,6 +209,7 @@ Des pastels clairs en aplat et en bordure, une encre foncée de la même famille
 - **Vanille** (`vanille`) : domaine « Pensée informatique », palier Moyen, encadré « Le piège » et réponse presque juste.
 
 ### Tertiary
+- **Pistache** (`pistache`) : Course aux nombres.
 - **Miel** (`miel`) : automatismes et défi du jour (post-it compris).
 - **Lagon** (`lagon`) : palier Découverte.
 - **Lilas** (`lilas`) : palier Défi.
@@ -294,7 +295,7 @@ Les dessins tiennent dans un carré de 64, trait rond de 3, aplats pastel et bla
 ## Components
 
 ### Le fil à breloques
-La pièce maîtresse de l'accueil : elle remplace un menu de chapitres.
+La pièce maîtresse de l'accueil : elle remplace un menu de chapitres. Sur l'écran Automatismes, elle porte les cinq paliers de la série mélangée, chacun dans son pastel avec son porte-bonheur.
 - **Forme :** une courbe brune de 3 px sur toute la colonne. Chaque breloque pend d'un point calculé sur la courbe : une corde, un disque de papier de 6 rem, un nom en Fredoka.
 - **Choisie :** la corde s'allonge (1,6 puis 3 rem), le disque et le nom prennent le pastel du domaine, les aplats du dessin passent au blanc.
 - **Survol et focus :** le disque se teinte à 30 % et la breloque se balance (0,9 s). Au clavier, le contour de focus entoure le disque.
@@ -325,12 +326,12 @@ Fond à peine teinté par le pastel du palier, bordure pleine. Le nom est accomp
 - **Badge de palier :** pilule pleine, Fredoka. **Étiquette de chapitre :** pilule pleine, inclinée, avec un petit dessin.
 
 ### Inputs / Fields
-- **Style :** grand (1,6 rem), bordure pastel, arrondi de 1,25 rem. **Focus :** la bordure prend l'encre.
-- **Juste :** bordure menthe, gras. **Faux :** bordure en tirets et un tiret à droite, sous l'étiquette « Ta réponse ». Les chiffres restent intacts : barrer, en maths, veut dire simplifier.
+- **Style :** grand (1,6 rem), contour d'encre adoucie (`--contour-champ`, au moins 3:1 sur la page), arrondi de 1,25 rem. **Focus :** la bordure prend l'encre, entourée d'un halo pastel de 3 px.
+- **Juste :** bordure menthe foncée, gras. **Faux :** bordure en tirets et un tiret à droite, sous l'étiquette « Ta réponse ». Les chiffres restent intacts : barrer, en maths, veut dire simplifier.
 - **Clavier :** touches de 2,75 rem de haut au moins, fond blanc cassé, bordure lin.
 
 ### Navigation
-- **Bandeau :** blanc, bordé de festons à la teinte du domaine, comme un petit rideau (noren). Une pilule de 2,75 rem de haut par domaine, chacune dans son pastel ; celle du domaine ouvert est pleine. Cours (lagon) et Automatismes (miel) sont à part, à droite ; le jardin de l'élève (lilas) vient après, avec le porte-bonheur de l'élève.
+- **Bandeau :** blanc, bordé de festons à la teinte du domaine, comme un petit rideau (noren). Une pilule de 2,75 rem de haut par domaine, chacune dans son pastel ; celle du domaine ouvert est pleine. Cours (lagon), Automatismes (miel) et Course aux nombres (pistache) sont à part, à droite ; le jardin de l'élève (lilas) vient après, avec le porte-bonheur de l'élève.
 - **Retour :** un chevron et le nom de l'écran précédent, en ardoise douce.
 
 ### Le renard
@@ -339,6 +340,11 @@ Fond à peine teinté par le pastel du palier, bordure pleine. Le nom est accomp
 - **Bulle :** blanche, bordure à la teinte du domaine, pointe vers lui. Les indices et points de cours y vont seulement sur grand écran.
 - **Menu :** au clic, quelques choix en blocs clairs. Échap, un choix ou un clic ailleurs le referme.
 - **Fiche méthode :** quand elle s'ouvre, il quitte sa place et lit dans la fenêtre.
+
+### La Course aux nombres
+- **Épreuves :** un dossard de coureur par épreuve ; le record s'y inscrit.
+- **Piste :** deux couloirs et un damier d'arrivée. En haut, le lièvre (chauve-souris en rétro, robot au laboratoire), qui avance avec le temps ; en bas, la tête du compagnon, qui avance d'un pas par bonne réponse.
+- **Erreur :** le coureur reste sur place, tremble (0,55 s) et fait la grimace, yeux plissés (1,8 s) ; le compagnon le dit. Jamais de moquerie. Sans animations, la grimace seule.
 
 ### Le décor
 De petits objets japonais (étoiles, fleurs de cerisier, carpe et cerf-volant, grue, nuages, porte-bonheur), dessinés comme les icônes dans `src/lib/decors.ts`.

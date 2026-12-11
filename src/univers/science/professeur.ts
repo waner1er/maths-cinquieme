@@ -196,5 +196,7 @@ export function dessinerProfesseur(nom: NomEmotion, t = 0): string {
   const k = ((t % 1) + 1) % 1;
   return assembler(pose(nom, k), MAINS[nom]?.(k) ?? '').replaceAll(C.trait, T);
 }
+/** Une pose à part, hors des émotions : la grimace de la Course aux nombres. */
+export const svgPose = (p: Pose): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VUE_PROFESSEUR}">${assembler(p, '').replaceAll(C.trait, T)}</svg>`;
 export const svgProfesseur = (nom: NomEmotion, t = 0): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VUE_PROFESSEUR}">${dessinerProfesseur(nom, t)}</svg>`;
-export { EMOTIONS, NOMS_EMOTIONS } from '../../lib/renard';
+export { EMOTIONS, GRIMACE, NOMS_EMOTIONS, portraitRenard } from '../../lib/renard';

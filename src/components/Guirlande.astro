@@ -1,10 +1,10 @@
 ---
 /**
- * Le fil : les chapitres d'un domaine y pendent comme des breloques. Le fil est une
- * courbe y = 2t(1 − t)·CREUX ; chaque attache est calculée sur cette courbe.
+ * Le fil : les chapitres d'un domaine y pendent comme des breloques (lib/fil.ts).
  */
 import Icone from "./Icone.astro";
 import { charme } from "../lib/decors";
+import { TRACE_FIL, attaches, grigris } from "../lib/fil";
 import { chemin, cleChapitre, cleDomaine } from "../lib/navigation";
 import type { Chapitre, Page } from "../lib/types";
 
@@ -14,20 +14,7 @@ interface Props {
   chapitres: readonly Chapitre[];
 }
 const { page, nom, chapitres } = Astro.props;
-const CREUX = 84;
-// Entre deux breloques, une étoile ou une fleur au bout d'un petit fil.
-const grigris = chapitres.slice(1).map((_, i) => {
-  const t = (i + 1) / chapitres.length;
-  return {
-    x: t * 100,
-    y: Math.round(2 * t * (1 - t) * CREUX),
-    nom: i % 2 ? ("sakura" as const) : ("etoile" as const),
-  };
-});
-const attaches = chapitres.map((c, i) => {
-  const t = (i + 0.5) / chapitres.length;
-  return { c, y: Math.round(2 * t * (1 - t) * CREUX) };
-});
+const hauteurs = attaches(chapitres.length);
 ---
 
 <nav
@@ -43,21 +30,16 @@ const attaches = chapitres.map((c, i) => {
     focusable="false"
   >
     <path
-      d={`M0 1Q50 ${CREUX + 1} 100 1`}
+      d={TRACE_FIL}
       vector-effect="non-scaling-stroke"
     ></path>
   </svg>
-  {grigris.map(({ x, y, nom }, i) => (
-    <span
-      class="grigri"
-      aria-hidden="true"
-      style={`--x:${x}%;--y:${y}px;--l:${i % 2 ? 2.4 : 1.2}rem`}
-      set:html={charme(nom)}
-    />
+  {grigris(chapitres.length).map(({ nom, style }) => (
+    <span class="grigri" aria-hidden="true" style={style} set:html={charme(nom)} />
   ))}
   <ul style={`--n:${chapitres.length}`}>
-    {attaches.map(({ c, y }, i) => (
-      <li style={`--y:${y}px;--i:${i}`}>
+    {chapitres.map((c, i) => (
+      <li style={`--y:${hauteurs[i]}px;--i:${i}`}>
         <a
           class="breloque"
           href={`/${chemin({ page, chapitre: c })}`}

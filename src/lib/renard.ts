@@ -950,6 +950,11 @@ export function dessinerRenard(nom: NomEmotion, t = 0): string {
   return assembler((EMOTIONS[nom] as Emotion).pose(((t % 1) + 1) % 1));
 }
 
+/** La grimace du coureur qui se trompe, dans la Course aux nombres : yeux plissés, dents serrées. */
+export const GRIMACE: Pose = { tete: { angle: 5 }, oreilles: [26, 22], yeux: 'serres', bouche: 'dents', sourcils: [16, 14], joues: 2 };
+/** Sa tête seule, pour ses portraits (scripts/univers.py). */
+export const portraitRenard = (p: Pose): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="110 60 900 900" width="96" height="96">${assembler(p)}</svg>`;
+
 /** Image SVG complète, autonome. */
 export function svgRenard(nom: NomEmotion, t = 0): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VUE_RENARD}">${dessinerRenard(nom, t)}</svg>`;
