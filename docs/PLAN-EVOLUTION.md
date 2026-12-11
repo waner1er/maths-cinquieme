@@ -44,9 +44,47 @@ docs/HISTORIQUE.md.
   thème, comptes et progression en local (décision 9) (fait le 11 décembre 2026).
 - [x] **Trois univers** (hors plan) : kawaii, rétro gaming et scientifique, au choix dans le
   bandeau, chacun avec son décor et son compagnon (décision 11) (fait le 11 décembre 2026).
-- **Toutes les phases prévues sont faites** (2 décembre 2026). Pas d'étape en
-  cours : l'application est considérée comme complète. Les points non couverts
-  sont gardés dans la section 8, « Pistes pour une évolution future », au cas où.
+- [x] **Course aux nombres** (hors plan) : les épreuves de 2016 à 2026 et une épreuve
+  surprise, dans leur propre catégorie (en ligne le 11 décembre 2026 ; finitions ci-dessous).
+- [x] **Tous les exercices visibles** (hors plan) : les sous-catégories, cachées par erreur,
+  sont revenues ; chaque page de domaine montre tous ses chapitres, avec les automatismes
+  qui s'y rattachent (fait le 11 décembre 2026).
+
+Toutes les phases prévues sont faites. Ce qui reste est trié ci-dessous.
+
+## Ce qu'il reste à faire (11 décembre 2026)
+
+**1. À décider**
+
+- [ ] **Les PDF de la Course aux nombres** : les 17 sujets de `courses/CAN_5e/` sont dans le
+  dépôt, qui est public, sans que leurs droits aient été vérifiés. Le site ne s'en sert pas.
+  Les questions recopiées sur le site posent la même question ; `CREDITS.md` n'en parle pas.
+- [ ] **Le workflow en double** : `.github/workflows/astro.yml` échoue à chaque push (Node 20,
+  trop ancien pour Astro 7). S'il marchait, il publierait sans les tests ni
+  `scripts/relatif.mjs`. `deploy.yml` suffit.
+- [ ] **L'espace parent** (en local seulement) : le plan est prêt, il attend un accord.
+
+**2. À finir : la Course aux nombres**
+
+- [ ] Jouer une course entière : fin du temps, résultat enregistré avec un compte, damier
+  d'arrivée (sa classe CSS vient de changer de nom).
+- [ ] Documentation : README, DESIGN, CREDITS, HISTORIQUE, et une décision 14 en section 6.
+
+**3. À corriger : l'affichage**
+
+- [ ] Bandeau sur ordinateur (vu à 1280 px) : il passe sur deux lignes et la bulle
+  « Mon jardin » s'étire.
+- [ ] Bord du champ de réponse trop pâle.
+- [ ] Écran Automatismes : une grille de cartes toutes pareilles, sans le fil.
+- [ ] Petits téléphones : vérifier que la bande du renard ne cache pas le clavier.
+
+**4. À nettoyer**
+
+- [ ] « Limites connues » de HISTORIQUE.md : plusieurs points ne sont plus vrais (progression,
+  `index.html` à la racine, quatre pages).
+
+**5. Plus tard** : les pistes de la section 8. La première étape serait le bilan du programme
+(section 7, point 10).
 
 ## 1. Le point de départ
 
