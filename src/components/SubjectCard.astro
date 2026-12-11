@@ -4,6 +4,7 @@
  * L'intérieur est mis en page dans site.css (« .sujet ») : il y en a 45 sur l'accueil.
  */
 import Icone from './Icone.astro';
+import { AUTOCOLLANTS, charme } from '../lib/decors';
 import { slug, type Teinte } from '../lib/navigation';
 
 interface Props {
@@ -19,12 +20,17 @@ interface Props {
   vignette?: string;
   /** Ce que l'on y travaille, en liste, à la place de la description. */
   points?: readonly string[];
+  /** Identifiant du thème (version locale : son état y est affiché). */
+  theme?: string;
+  /** Rang de la fiche : il choisit son autocollant. */
+  rang?: number;
 }
-const { title, subject, description, color, icon, href, vignette, points = [] } = Astro.props;
+const { title, subject, description, color, icon, href, vignette, points = [], theme, rang = 0 } = Astro.props;
 const id = `fiche-${slug(title)}`;
 ---
-<a class="sujet rounded-3xl border-2 border-(--p) bg-surface shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md" href={href} data-teinte={color} aria-labelledby={id}>
+<a class="sujet rounded-3xl border-2 border-(--p) bg-surface shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md" href={href} data-teinte={color} data-theme={theme} aria-labelledby={id}>
   <span class="carreaux" aria-hidden="true">{vignette ? <span>{vignette}</span> : <Icone nom={icon} />}</span>
+  <span class="autocollant" aria-hidden="true" set:html={charme(AUTOCOLLANTS[rang % AUTOCOLLANTS.length])} />
   <span class="matiere"><Icone nom={icon} />{subject}</span>
   <span class="titre" id={id}>{title}</span>
   <span class="coeurs" role="list">{(points.length ? points : [description]).map((p) => <span role="listitem">{p}</span>)}</span>

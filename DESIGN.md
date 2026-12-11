@@ -239,7 +239,7 @@ Une colonne centrée : 66 rem pour les écrans où l'on choisit, 46 rem pendant 
 
 - **Grand écran (1100 px et plus) :** 18 rem restent libres à droite. Le post-it du défi s'y accroche en haut, le renard s'y tient en bas avec sa bulle au-dessus. Si l'écran fait moins de 720 px de haut, le post-it revient dans la page et le renard rapetisse.
 - **En dessous de 1100 px :** le renard passe dans une bande en bas de l'écran, bulle à sa gauche. La page garde 5,5 rem de vide en bas et le focus ne se glisse pas dessous. À l'horizontale, sur un écran peu haut, la bande redevient un simple pied de page.
-- **Téléphone (moins de 640 px) :** les quatre domaines tiennent sur deux colonnes, avec un nom court. Pendant une série, ils disparaissent : reste le logo et Automatismes.
+- **Téléphone (moins de 640 px) :** le menu tient sur trois colonnes, avec des noms courts. Pendant une série, il disparaît.
 - **Fiches :** grille qui se remplit seule (18 rem au moins par fiche, 22 rem quand il y en a deux ou quatre, une seule fiche limitée à 30 rem).
 - **Paliers (900 px et plus) :** deux cartes larges, puis trois.
 
@@ -308,7 +308,7 @@ Fond à peine teinté par le pastel du palier, bordure pleine. Le nom est accomp
 - **Clavier :** touches de 2,75 rem de haut au moins, fond blanc cassé, bordure lin.
 
 ### Navigation
-- **Bandeau :** blanc, souligné par la teinte du domaine. Une pilule de 2,75 rem de haut par domaine, chacune dans son pastel ; celle du domaine ouvert est pleine. Automatismes est à part, à droite.
+- **Bandeau :** blanc, bordé de festons à la teinte du domaine, comme un petit rideau (noren). Une pilule de 2,75 rem de haut par domaine, chacune dans son pastel ; celle du domaine ouvert est pleine. Cours (lagon) et Automatismes (miel) sont à part, à droite ; en version locale, le compte (lilas) vient après, avec le porte-bonheur de l'élève.
 - **Retour :** un chevron et le nom de l'écran précédent, en ardoise douce.
 
 ### Le renard
@@ -316,6 +316,22 @@ Fond à peine teinté par le pastel du palier, bordure pleine. Le nom est accomp
 - **Bulle :** blanche, bordure à la teinte du domaine, pointe vers lui. Les indices et points de cours y vont seulement sur grand écran.
 - **Menu :** au clic, quelques choix en blocs clairs. Échap, un choix ou un clic ailleurs le referme.
 - **Fiche méthode :** quand elle s'ouvre, il quitte sa place et lit dans la fenêtre.
+
+### Le décor
+De petits objets japonais (étoiles, fleurs de cerisier, carpe et cerf-volant, grue, nuages, porte-bonheur), dessinés comme les icônes dans `src/lib/decors.ts`.
+- **Place :** dans les marges (`Decor.astro`), jamais sous un texte : la marge gauche n'apparaît qu'à partir de 1440 px. En bas de page, un paysage (collines, montagne, torii, cerisiers) que la page entière surplombe.
+- **Sur les écrans :** un autocollant par fiche, un porte-bonheur par palier, des grigris entre les breloques.
+- **Récompense :** le hanamaru, la fleur des copies réussies au Japon, se dessine sur une bonne réponse et à partir de 8 sur 10.
+- **Symboles :** pas de soleil à rayons ni d'emblème chargé.
+
+### Le cours
+Une colonne de 46 rem, une carte par notion. Toujours dans le même ordre : l'explication, « À retenir » sur fond teinté, la méthode numérotée, un exemple résolu que l'on peut retirer, le piège, puis le bouton pour s'entraîner.
+
+### Le jardin (version locale)
+La progression est un jardin, pas un tableau de chiffres.
+- **Plantes :** un thème, une plante posée sur la plate-bande de son domaine. Graine, pousse, bouton, fleur ; l'état est aussi écrit.
+- **Note de difficulté :** de une à cinq perles roses, avec les mots pour le dire. Jamais de rouge, jamais de classement.
+- **Conseils :** une liste ; seul le premier est sur fond teinté, avec un bouton principal.
 
 ### Listes
 Cœurs pour ce qu'on travaille, étoiles pour les indices, dessinés en SVG. Les étapes d'une correction gardent des numéros, à l'encre de la teinte.

@@ -7,6 +7,9 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && node scripts/relatif.mjs",
+    "build:local": "MATHS_LOCAL=1 astro build && node scripts/relatif.mjs dist-local",
+    "local": "npm run build:local && node serveur/index.mjs",
+    "comptes": "node serveur/gerer.mjs",
     "preview": "astro preview",
     "test": "vitest run",
     "test:watch": "vitest",

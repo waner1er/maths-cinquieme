@@ -4,31 +4,41 @@
  * l'une à l'autre, on change d'écran sans recharger (voir aller et router).
  *   /domaine/chapitre → accueil du domaine, sur les fiches d'un chapitre (components/Accueil.astro)
  *   /domaine/chapitre/theme → choix du niveau
+ *   /domaine/chapitre/theme/cours → le cours du thème (lib/lecons/)
  *   /domaine/chapitre/theme/niveau → série de 10 questions
  *   … ?notion=       → courte série ciblée sur une notion du thème (« M'entraîner sur ce point »)
  *   /automatismes    → mode Automatismes (chronomètre, défi du jour, série mélangée)
  *   Les automatismes eux-mêmes (/automatismes/carres…) se jouent comme des thèmes.
  * Ne pas écrire d'adresse à la main : `lien`, `lienTheme`, `lienChapitre`.
- * Rien n'est enregistré d'une visite à l'autre : chaque série est indépendante
- * (pas de compte, pas de score gardé, pas de progression).
+ * En ligne, rien n'est enregistré d'une visite à l'autre : chaque série est indépendante.
+ * Version locale (lib/local.ts) : les réponses d'un élève connecté sont enregistrées par
+ * le serveur (scripts/suivi.ts), et l'accueil le conseille (scripts/accueil-suivi.ts).
  * Niveaux : decouverte, vert, orange, rouge, defi (voir lib/types.ts).
  */
 import { AUTOMATISMES, theme as trouverTheme, themeDeNotion, voisins } from '../lib/registre';
-import { chemin, cleChapitre, cleDomaine, lieuAutomatismes, lieuTheme, lireAncienneAncre, lireChemin, titrePage, type Lieu, type Teinte } from '../lib/navigation';
+import { COURS, chemin, cleChapitre, cleDomaine, lieuAutomatismes, lieuCours, lieuTheme, lireAncienneAncre, lireChemin, titrePage, type Lieu, type Teinte } from '../lib/navigation';
 import { EFFACER, PATTE } from '../lib/icones';
+import { CHARME_PALIER, charme, hanamaru, type Charme } from '../lib/decors';
 import { creerSerieAutomatismes, dateDuJour, defiDuJour } from '../lib/automatismes';
 import { Chronometre, formatCourt, formatLong, parQuestion, reglages } from '../lib/chrono';
-import { CHAPITRES_GEOMETRIE, CHAPITRES_INFORMATIQUE, DOMAINES, NIVEAUX, ORDRE_NIVEAUX, type Chapitre, type Clic, type Niveau, type Page, type Piege, type Question, type Theme } from '../lib/types';
+import { CHAPITRES_GEOMETRIE, CHAPITRES_INFORMATIQUE, DOMAINES, NIVEAUX, ORDRE_NIVEAUX, type Chapitre, type Clic, type InfoTheme, type Niveau, type Page, type Piege, type Question, type Theme } from '../lib/types';
 import { caseSous, noeudProche, position, texteCases, type Noeud } from '../lib/clic';
 import { apercu, creerSerie, creerSerieCiblee, exemplePalier } from '../lib/serie';
 import { suggestion } from '../lib/progression';
 import { fiche, exempleFiche, bilanSerie } from '../lib/cours/base';
+import { lecon } from '../lib/lecons/base';
+import { INFOS_THEMES } from '../lib/catalogue';
+import { LOCAL } from '../lib/local';
+import { RESSENTIS, type Ressenti } from '../lib/suivi';
+import { Journal, afficherCompte, coursLu, eleveConnecte, type InfosSerie } from './suivi';
+import { installerSuiviAccueil } from './accueil-suivi';
 import { reconnaitrePiege } from '../lib/pieges';
 import { ScoreSerie, ecrireScore, POINT } from '../lib/score';
-import { typo } from '../lib/format';
+import { el, empilerFractions, suivreTypographie } from './dom';
 import { evenementFin } from '../lib/compagnon';
 import { aRetenir, garderChoix, installerRenard, proposer, reagir, renardFiche, type Aide } from './avatar';
 
+suivreTypographie();
 const app = document.getElementById('app')!;
 
 /**
@@ -46,8 +56,10 @@ const RACINE = new URL(document.documentElement.dataset.racine!, location.href).
 const lien = (l: Lieu) => RACINE + chemin(l);
 const lienTheme = (t: Theme, niveau?: Niveau, notion?: string) => lien(lieuTheme(t, niveau, notion));
 const lienChapitre = (t: Theme) => lien({ ...lieuTheme(t), theme: undefined });
+const lienCours = (t: InfoTheme) => lien(lieuCours(t));
 const ACCUEIL = lien({ page: PAGE });
 const LIEN_AUTOMATISMES = lien(lieuAutomatismes());
+const adresseTousLesCours = RACINE + COURS;
 
 /** L'écran d'une adresse du site (undefined : elle n'en est pas une). */
 function lireAdresse(url: URL | Location): Lieu | undefined {
@@ -75,83 +87,12 @@ document.addEventListener('click', (e) => {
   aller(l, url);
 });
 
-// ---------- Utilitaires DOM ----------
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, ...enfants: (Node | string)[]): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (k === 'html') e.innerHTML = v;
-    else e.setAttribute(k, v);
-  }
-  e.append(...enfants);
-  return e;
-}
-
 function niveauCourant(n: Niveau | null) {
   if (n) document.body.dataset.niveau = n;
   else delete document.body.dataset.niveau;
 }
 
 const nomNiveau = (n: Niveau) => NIVEAUX.find((x) => x.id === n)!.nom;
-
-/**
- * Affiche les fractions « 3/4 » (et « ?/20 ») empilées, dans tous les textes
- * d'un bloc. Le texte lu par un lecteur d'écran reste « 3 sur 4 ».
- */
-const FRACTION = /([\d?]+)\/([\d?]+)/g;
-function empilerFractions(racine: HTMLElement) {
-  const marcheur = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);
-  const textes: Text[] = [];
-  for (let n = marcheur.nextNode(); n; n = marcheur.nextNode()) {
-    const t = n as Text;
-    if (/[\d?]\/[\d?]/.test(t.data) && !t.parentElement?.closest('svg, .frac, input')) textes.push(t);
-  }
-  for (const t of textes) {
-    const morceaux: (Node | string)[] = [];
-    let dernier = 0;
-    for (const m of t.data.matchAll(FRACTION)) {
-      morceaux.push(t.data.slice(dernier, m.index));
-      morceaux.push(
-        el(
-          'span',
-          { class: 'frac' },
-          el('span', { class: 'num', 'aria-hidden': 'true' }, m[1]),
-          el('span', { class: 'den', 'aria-hidden': 'true' }, m[2]),
-          el('span', { class: 'lecteur' }, `${m[1]} sur ${m[2]}`),
-        ),
-      );
-      dernier = m.index! + m[0].length;
-    }
-    morceaux.push(t.data.slice(dernier));
-    t.replaceWith(...morceaux);
-  }
-}
-
-/**
- * Typographie française (espace fine insécable devant ? ! : ;) appliquée à tous
- * les textes affichés, au fur et à mesure qu'ils sont ajoutés à la page.
- * Les écritures mathématiques (expressions, fractions, figures) ne sont pas touchées.
- */
-const HORS_TYPO = '.expression, .apercu-expression, .frac, svg, script, style';
-function corrigerTexte(t: Text) {
-  if (t.parentElement?.closest(HORS_TYPO)) return;
-  const nouveau = typo(t.data, t.previousSibling !== null);
-  if (nouveau !== t.data) t.data = nouveau;
-}
-function typographier(racine: Node) {
-  if (racine.nodeType === Node.TEXT_NODE) return corrigerTexte(racine as Text);
-  const marcheur = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);
-  for (let n = marcheur.nextNode(); n; n = marcheur.nextNode()) corrigerTexte(n as Text);
-}
-new MutationObserver((mutations) => {
-  for (const m of mutations) {
-    // Rien à corriger dans un dessin (celui du renard change vingt fois par seconde).
-    if (m.target instanceof SVGElement) continue;
-    if (m.type === 'characterData') corrigerTexte(m.target as Text);
-    else m.addedNodes.forEach(typographier);
-  }
-}).observe(document.body, { childList: true, subtree: true, characterData: true });
-typographier(document.body);
 
 // ---------- Fiches méthode (fenêtre « Revoir la méthode ») ----------
 
@@ -182,7 +123,9 @@ function ouvrirFiches(ids: string[], options: { eviter?: Question; intro?: strin
     tirer();
     const autre = el('button', { class: 'bouton petit', type: 'button' }, 'Un autre exemple');
     autre.addEventListener('click', tirer);
-    const corps = [el('p', { class: 'regle' }, f.regle), zoneExemple, autre];
+    const t = themeDeNotion(f.id);
+    const boutons = el('div', { class: 'aides' }, autre, ...(t && lecon(t.id) && !document.body.dataset.niveau ? [el('a', { class: 'bouton petit', href: lienCours(t) }, 'Lire tout le cours')] : []));
+    const corps = [el('p', { class: 'regle' }, f.regle), zoneExemple, boutons];
     if (fiches.length === 1) return el('section', { class: 'fiche' }, el('h3', {}, f.titre), ...corps);
     const d = el('details', { class: 'fiche' }, el('summary', {}, f.titre), ...corps);
     d.open = i === 0;
@@ -241,7 +184,7 @@ function vueNiveaux(t: Theme) {
   const commune = exemples.every((a) => a.expression && a.consigne === exemples[0].consigne) ? exemples[0].consigne : '';
   for (const [rang, n] of NIVEAUX.entries()) {
     // Difficulté : de une à cinq empreintes de renard.
-    const nom = el('span', { class: 'nom' }, n.nom, el('span', { class: 'pattes', html: PATTE.repeat(rang + 1) }));
+    const nom = el('span', { class: 'nom' }, el('span', { class: 'nom-palier', html: `${charme(CHARME_PALIER[n.id])}<span>${n.nom}</span>` }), el('span', { class: 'pattes', html: PATTE.repeat(rang + 1) }));
     const a = exemples[rang];
     liste.append(
       el(
@@ -260,11 +203,92 @@ function vueNiveaux(t: Theme) {
   }
   const methode = el('button', { class: 'bouton methode', type: 'button' }, 'Revoir la méthode');
   methode.addEventListener('click', () => ouvrirFiches(t.notions));
-  proposer(() => [{ texte: 'Revoir la méthode', faire: () => ouvrirFiches(t.notions) }]);
-  app.replaceChildren(el('a', { class: 'retour', href: lienChapitre(t) }, t.chapitre), el('h1', {}, t.titre), el('div', { class: 'avant-niveaux' }, el('p', { class: 'intro' }, commune ? `Choisis ton niveau. Un exemple pour chacun, avec la consigne « ${commune.replace(/\.$/, '')} ».` : 'Choisis ton niveau. Un exemple pour chacun :'), methode), liste);
+  const cours = lecon(t.id);
+  proposer(() => [...(cours ? [{ texte: 'Lire le cours', faire: () => aller(lieuCours(t)) }] : []), { texte: 'Revoir la méthode', faire: () => ouvrirFiches(t.notions) }]);
+  // Le cours d'abord : les paliers viennent après.
+  const bandeau = cours
+    ? el('a', { class: 'vers-cours', href: lienCours(t) }, el('span', { class: 'pastille', html: charme('rouleau') }), el('span', { class: 'vers-cours-texte' }, el('span', { class: 'titre' }, 'Lire le cours'), el('span', { class: 'resume' }, 'La règle, la méthode et un exemple, avant de t’entraîner.')))
+    : null;
+  app.replaceChildren(el('a', { class: 'retour', href: lienChapitre(t) }, t.chapitre), el('h1', {}, t.titre), ...(bandeau ? [bandeau] : []), el('div', { class: 'avant-niveaux' }, el('p', { class: 'intro' }, commune ? `Choisis ton niveau. Un exemple pour chacun, avec la consigne « ${commune.replace(/\.$/, '')} ».` : 'Choisis ton niveau. Un exemple pour chacun :'), methode), liste);
   empilerFractions(liste);
   document.title = `${t.titre} – Maths 5e`;
   (liste.firstElementChild as HTMLElement).focus();
+}
+
+// ---------- Le cours d'un thème ----------
+
+/** Petit titre accompagné d'un dessin. */
+const titreCharme = (nom: Charme, texte: string) => el('p', { class: 'titre-charme' }, el('span', { class: 'dessin', html: charme(nom) }), texte);
+
+/** Le cours : pour chaque notion, l'explication, la règle, la méthode, un exemple et le piège. */
+function vueCours(t: Theme) {
+  niveauCourant(null);
+  document.body.dataset.ecran = 'cours';
+  document.title = titrePage(lieuCours(t));
+  const l = lecon(t.id)!;
+  const notions = t.notions.map((n) => ({ f: fiche(n)!, p: l.parties[n] }));
+  const parties = notions.map(({ f, p }) => {
+    const zoneExemple = el('div', { class: 'zone-exemple' });
+    const tirer = () => {
+      zoneExemple.replaceChildren(blocExemple(exempleFiche(f)));
+      empilerFractions(zoneExemple);
+    };
+    tirer();
+    const autre = el('button', { class: 'bouton petit', type: 'button' }, 'Un autre exemple');
+    autre.addEventListener('click', tirer);
+    return el(
+      'section',
+      { class: 'partie carte', id: f.id, tabindex: '-1', 'aria-labelledby': `cours-${f.id}` },
+      el('h2', { id: `cours-${f.id}` }, f.titre),
+      el('p', {}, p.texte),
+      el('div', { class: 'a-retenir' }, titreCharme('etoile', 'À retenir'), el('p', {}, f.regle)),
+      el('div', { class: 'methode-cours' }, titreCharme('onigiri', 'La méthode'), el('ol', { class: 'etapes' }, ...p.methode.map((e) => el('li', {}, e)))),
+      zoneExemple,
+      el('p', { class: 'piege' }, el('span', { class: 'piege-titre' }, 'Le piège'), p.piege),
+      el('div', { class: 'aides' }, el('a', { class: 'bouton principal', href: adresseCiblee(f.id, 'decouverte') }, 'M’entraîner sur ce point'), autre),
+    );
+  });
+  // Plusieurs notions : un sommaire mène à chacune.
+  const sommaire = el('ol', { class: 'plan-cours' });
+  parties.forEach((partie, i) => {
+    const b = el('button', { type: 'button' }, notions[i].f.titre);
+    b.addEventListener('click', () => {
+      partie.scrollIntoView({ block: 'start' });
+      partie.focus({ preventScroll: true });
+    });
+    sommaire.append(el('li', {}, b));
+  });
+  const rang = INFOS_THEMES.findIndex((x) => x.id === t.id);
+  const suivant = INFOS_THEMES[rang + 1];
+  const fin = el(
+    'section',
+    { class: 'fin-cours carte', 'aria-labelledby': 'fin-cours' },
+    el('h2', { id: 'fin-cours' }, 'À toi de jouer !'),
+    el('p', {}, 'Choisis ton palier. En Découverte, un exemple résolu t’accompagne à chaque question.'),
+    el('div', { class: 'paliers-auto' }, ...NIVEAUX.map((n) => el('a', { class: `bouton palier ${n.id}`, href: lienTheme(t, n.id) }, n.nom))),
+    el('div', { class: 'suite-cours' }, el('a', { href: adresseTousLesCours }, 'Tous les cours'), ...(suivant ? [el('a', { href: lien(lieuCours(suivant)) }, `Cours suivant : ${suivant.titre}`)] : [])),
+  );
+  app.replaceChildren(
+    el('a', { class: 'retour', href: lienTheme(t) }, 'Exercices'),
+    el('h1', {}, t.titre),
+    el('p', { class: 'ouverture-cours' }, l.intro),
+    ...(l.mots ? [el('section', { class: 'mots', 'aria-labelledby': 'mots-cours' }, el('h2', { id: 'mots-cours' }, 'Les mots à connaître'), el('dl', {}, ...l.mots.map(([mot, sens]) => el('div', {}, el('dt', {}, mot), el('dd', {}, sens)))))] : []),
+    ...(parties.length > 1 ? [el('nav', { 'aria-label': 'Dans ce cours' }, sommaire)] : []),
+    ...parties,
+    fin,
+  );
+  empilerFractions(app);
+  // Le renard lit avec l'élève.
+  reagir('fiche');
+  if (LOCAL) {
+    // Arrivé à la fin : le cours est lu.
+    const guetteur = new IntersectionObserver((vus) => {
+      if (!vus.some((v) => v.isIntersecting)) return;
+      guetteur.disconnect();
+      void coursLu(t.id);
+    });
+    guetteur.observe(fin);
+  }
 }
 
 // ---------- Vue 3 : exercices ----------
@@ -309,6 +333,8 @@ interface ConfigSerie {
   sansAide?: boolean;
   /** Chronomètre (automatismes, si le réglage est activé) : temps de réponse seulement. */
   chrono?: boolean;
+  /** Version locale : ce qu'est cette série, pour la progression de l'élève. */
+  suivi: Omit<InfosSerie, 'taille'>;
   /** Écran de fin : `zone` reçoit le score et le bilan ; `duree` : temps de réponse (chronomètre). */
   terminer(points: ScoreSerie, zone: HTMLElement, duree?: number): void;
 }
@@ -328,6 +354,7 @@ function vueSerie(t: Theme, niveau: Niveau, cible?: string) {
     titre: t.titre,
     ...(ficheCible ? { sousTitre: el('p', { class: 'cible' }, el('strong', {}, 'Entraînement ciblé : '), ficheCible.titre) } : {}),
     chrono: reglages.chronometre && t.chapitre === 'Automatismes',
+    suivi: { theme: t.id, niveau, mode: cible ? 'ciblee' : 'theme' },
     terminer: (points, zone, duree) => finSerie(t, niveau, cible, points, serie.length, zone, duree),
   });
 }
@@ -338,6 +365,7 @@ function jouerSerie(cfg: ConfigSerie) {
   const taille = items.length;
   let index = 0;
   const points = new ScoreSerie();
+  const journal = LOCAL ? new Journal({ ...cfg.suivi, taille }) : null;
 
   // Le fil des questions : une perle par question, de la couleur de la réponse.
   const perles = items.map((_, i) => el('li', { class: 'perle' }, String(i + 1)));
@@ -379,6 +407,7 @@ function jouerSerie(cfg: ConfigSerie) {
     const avecAides = niveau !== 'defi' && !cfg.sansAide;
     majProgression();
     chrono?.demarrer();
+    const debut = performance.now();
     // Le renard : déterminé au début d'un Défi, stressé par le chronomètre, sinon il
     // réfléchit. Il ne parle pas à chaque question.
     const defi = index === 0 && document.body.dataset.niveau === 'defi';
@@ -458,9 +487,10 @@ function jouerSerie(cfg: ConfigSerie) {
       // Erreur typique reconnue : son message passe en tête de la correction.
       const piege: Piege | undefined = juste ? undefined : reconnaitrePiege(q, saisie);
       const gagnes = points.repondre(q, juste, demandes, t.id, piege);
+      if (q.notion) journal?.reponse({ notion: q.notion, niveau, points: gagnes, indices: demandes, piege: piege?.id ?? null, duree: performance.now() - debut });
       if (juste) {
         retour.className = 'retour-reponse juste';
-        retour.replaceChildren(el('strong', {}, gagnes < POINT ? 'C’est juste ! Avec un indice, tu gagnes un demi-point.' : 'Bravo, c’est juste !'));
+        retour.replaceChildren(el('span', { class: 'fleur', html: hanamaru() }), el('strong', {}, gagnes < POINT ? 'C’est juste ! Avec un indice, tu gagnes un demi-point.' : 'Bravo, c’est juste !'));
       } else {
         retour.className = 'retour-reponse faux';
         const etapes = el('ol', { class: 'etapes' }, ...q.correction.map((c) => el('li', {}, c)));
@@ -636,6 +666,7 @@ function jouerSerie(cfg: ConfigSerie) {
     proposer(() => []);
     chrono?.arreter();
     cfg.terminer(points, zone, chrono?.ecoule());
+    if (LOCAL && journal) void blocRessenti(journal, zone);
     reagir(evenementFin(points.score, taille));
     empilerFractions(zone);
     window.scrollTo(0, 0);
@@ -645,6 +676,24 @@ function jouerSerie(cfg: ConfigSerie) {
 }
 
 
+/** Version locale : « C'était comment ? », sous le score. La réponse ajuste les conseils. */
+async function blocRessenti(journal: Journal, zone: HTMLElement) {
+  if (!(await eleveConnecte())) return;
+  const boutons = ([1, 2, 3] as Ressenti[]).map((n) => {
+    const b = el('button', { class: 'bouton petit', type: 'button', 'aria-pressed': 'false' }, RESSENTIS[n]);
+    b.addEventListener('click', () => {
+      boutons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      void journal.ressenti(n);
+    });
+    return b;
+  });
+  const bloc = el('div', { class: 'ressenti', role: 'group', 'aria-label': 'Comment as-tu trouvé cette série ?' }, el('p', {}, 'Comment as-tu trouvé cette série ?'), el('div', { class: 'aides' }, ...boutons));
+  const alerte = el('p', { class: 'alerte', role: 'alert' });
+  zone.querySelector('.message')?.after(bloc, alerte);
+  await journal.fini();
+  if (journal.perdues) alerte.textContent = 'Une partie de cette série n’a pas pu être enregistrée dans ta progression.';
+}
+
 /** Message sous le score. */
 function messageScore(taux: number): string {
   return taux === 1 ? 'Parfait !' : taux >= 0.8 ? 'Très bien !' : taux >= 0.5 ? 'Bien, continue comme ça.' : 'Courage, rejoue pour progresser.';
@@ -653,9 +702,13 @@ function messageScore(taux: number): string {
 /** Lignes de score communes aux deux écrans de fin. */
 function blocsScore(points: ScoreSerie, taille: number, duree?: number): Node[] {
   const { score, aides } = points;
+  // 8/10 ou plus : le hanamaru, la fleur des copies réussies.
+  const fleur = score / taille >= 0.8;
   return [
+    ...(fleur ? [el('div', { class: 'medaille', html: hanamaru() })] : []),
     el('p', { class: 'score' }, `${ecrireScore(score)} / ${taille}`),
     el('p', { class: 'message' }, messageScore(score / taille)),
+    ...(score === taille ? [el('p', { class: 'detail-score' }, 'Tu as un hanamaru : la fleur que les profs dessinent au Japon sur les copies parfaites.')] : []),
     ...(duree !== undefined ? [el('p', { class: 'temps' }, `Temps de réponse : ${formatLong(duree)} (${parQuestion(duree, taille)} par question)`)] : []),
     ...(aides.length ? [el('p', { class: 'detail-score' }, aides.length > 1 ? `Dont ${aides.length} réponses justes après un indice (un demi-point chacune).` : 'Dont une réponse juste après un indice (un demi-point).')] : []),
   ];
@@ -691,6 +744,12 @@ function finSerie(t: Theme, niveau: Niveau, cible: string | undefined, points: S
   (premierLien ?? rejouer).focus({ preventScroll: true });
 }
 
+/** Bouton vers le cours d'une notion, si elle en a un. */
+function coursDe(notion: string): HTMLElement[] {
+  const t = themeDeNotion(notion);
+  return t && lecon(t.id) ? [el('a', { class: 'bouton', href: lienCours(t) }, 'Revoir le cours')] : [];
+}
+
 /** Bilan de cours : pour chaque notion ratée, la règle, le piège reconnu, un exemple résolu et un entraînement ciblé. */
 function blocBilan(points: ReturnType<typeof bilanSerie>, palier: (notion: string) => Niveau): HTMLElement {
   const articles = points.map((pt) => {
@@ -703,7 +762,7 @@ function blocBilan(points: ReturnType<typeof bilanSerie>, palier: (notion: strin
       ...(pt.piege ? [el('p', { class: 'piege' }, el('span', { class: 'piege-titre' }, 'Le piège'), pt.piege.message)] : []),
       el('p', { class: 'regle' }, f.regle),
       blocExemple(exempleFiche(f, pt.questions)),
-      el('a', { class: 'bouton principal entrainer', href: adresseCiblee(f.id, palier(f.id)) }, 'M’entraîner sur ce point'),
+      el('div', { class: 'aides' }, el('a', { class: 'bouton principal entrainer', href: adresseCiblee(f.id, palier(f.id)) }, 'M’entraîner sur ce point'), ...coursDe(f.id)),
     );
   });
   return el(
@@ -968,6 +1027,7 @@ function vueSerieAutomatismes(niveau: Niveau) {
     retour: { href: LIEN_AUTOMATISMES, texte: 'Automatismes' },
     titre: 'Automatismes : tout mélanger',
     chrono: reglages.chronometre,
+    suivi: { theme: null, niveau, mode: 'melange' },
     terminer: (points, zone, duree) => finAutomatismes(points, serie.length, zone, duree, { niveau, rejouer: () => vueSerieAutomatismes(niveau) }),
   });
 }
@@ -986,6 +1046,7 @@ function vueDefiDuJour() {
     badge: 'Défi du jour',
     sansAide: true,
     chrono: reglages.chronometre,
+    suivi: { theme: null, niveau: null, mode: 'jour' },
     terminer: (points, zone, duree) => finAutomatismes(points, serie.length, zone, duree, { jour: true, palier: (n) => serie.find((x) => x.q.notion === n)?.niveau ?? 'vert', rejouer: vueDefiDuJour }),
   });
 }
@@ -1040,12 +1101,14 @@ function router() {
   if (dialogue.open) dialogue.close();
   reagir('repos');
   proposer(() => [{ texte: 'Défi du jour', detail: '10 questions', faire: () => aller(lieuAutomatismes('jour')) }]);
+  delete document.body.dataset.ecran;
   if (chezSoi) return vueAccueil(lieu);
   accueil.hidden = true;
   // Les breloques ne descendent le long du fil qu'en arrivant sur la page.
   accueil.querySelector('.guirlande')!.classList.remove('arrivee');
   app.hidden = false;
   marquerDomaine(automatismes ? 'automatismes' : cleDomaine(PAGE));
+  if (t && lieu.cours) return vueCours(t);
   if (t) return lieu.niveau ? vueSerie(t, lieu.niveau, lieu.notion) : vueNiveaux(t);
   if (lieu.mode === 'jour') return vueDefiDuJour();
   if (lieu.mode === 'melange' && lieu.niveau) return vueSerieAutomatismes(lieu.niveau);
@@ -1062,5 +1125,9 @@ export function demarrer() {
   // Liens écrits dans la page : absolus, pour rester justes quand l'adresse change.
   for (const a of document.querySelectorAll('a')) a.href = a.href;
   window.addEventListener('popstate', router);
+  if (LOCAL) {
+    void afficherCompte();
+    void installerSuiviAccueil(accueil, lien);
+  }
   router();
 }

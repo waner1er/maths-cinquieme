@@ -5,7 +5,7 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const dist = 'dist';
+const dist = process.argv[2] ?? 'dist';
 const fichiers = readdirSync(dist, { recursive: true }).map(String);
 const pages = fichiers.filter((f) => f.endsWith('.html'));
 for (const nom of pages) {

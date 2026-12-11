@@ -1,11 +1,16 @@
 /* Feuille de style du site.
    - global.css : Tailwind, polices, couleurs ;
    - site.css : habillage des écrans construits par scripts/app.ts ;
+   - decor.css : décors (nuages, cerf-volant, paysage, autocollants) ;
+   - cours.css : les cours ; suivi.css : comptes et progression (version locale) ;
    - figures.css : figures mathématiques.
    Les composants Astro (src/components/) utilisent les classes de Tailwind. Le reste
    passe dans la couche « components » : une classe de Tailwind l'emporte toujours. */
 @import 'tailwindcss' source('../');
 @import './site.css' layer(components);
+@import './decor.css' layer(components);
+@import './cours.css' layer(components);
+@import './suivi.css' layer(components);
 @import './figures.css' layer(components);
 
 /* Polices de Google Fonts (licence OFL, voir src/fonts/), réduites aux caractères du
@@ -125,6 +130,8 @@
   [data-domaine='geometrie'] { --teinte: var(--lavande); --pastel: var(--lavande); --accent: var(--lavande-encre); }
   [data-domaine='informatique'] { --teinte: var(--vanille); --pastel: var(--vanille); --accent: var(--vanille-encre); }
   [data-domaine='automatismes'] { --teinte: var(--miel); --pastel: var(--miel); --accent: var(--miel-encre); }
+  [data-domaine='cours'] { --teinte: var(--lagon); --pastel: var(--lagon); --accent: var(--lagon-encre); }
+  [data-domaine='progres'] { --teinte: var(--lilas); --pastel: var(--lilas); --accent: var(--lilas-encre); }
   /* … et, pendant une série, la carte et les boutons prennent celle du palier. */
   body[data-niveau='decouverte'] { --pastel: var(--lagon); --accent: var(--lagon-encre); }
   body[data-niveau='vert'] { --pastel: var(--menthe); --accent: var(--menthe-encre); }
@@ -149,6 +156,8 @@
   [data-teinte='geometrie'] { --p: var(--lavande); }
   [data-teinte='informatique'] { --p: var(--vanille); }
   [data-teinte='automatismes'] { --p: var(--miel); }
+  [data-teinte='cours'] { --p: var(--lagon); }
+  [data-teinte='progres'] { --p: var(--lilas); }
 
   /* Surfaces du navigateur : sélection, curseur, cases natives, barre de défilement. */
   ::selection { background: var(--pastel); color: var(--sur-pastel); }

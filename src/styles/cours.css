@@ -1,0 +1,53 @@
+/* Les cours : le sommaire (pages/cours.astro) et le cours d'un thème (app.ts, vueCours). */
+
+/* Sur l'écran d'un thème, le cours passe avant les paliers. */
+.vers-cours { display: flex; align-items: center; gap: 1rem; margin: 0 0 1.5rem; padding: 0.8rem 1.25rem 0.8rem 0.9rem; border: 2px solid var(--pastel); border-radius: var(--rayon); background: var(--surface); color: var(--texte); text-decoration: none; transition: translate 0.15s, box-shadow 0.15s; box-shadow: 0 1px 3px rgb(95 53 32 / 0.1); }
+.vers-cours:hover { translate: 0 -2px; box-shadow: 0 6px 12px -4px rgb(95 53 32 / 0.18); }
+.vers-cours .pastille { width: 4rem; height: 4rem; background: var(--accent-clair); }
+.vers-cours .charme { width: 2.7rem; transition: rotate 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+.vers-cours:hover .charme { rotate: -8deg; }
+.vers-cours-texte { display: grid; }
+.vers-cours .titre { font-family: var(--font-titre); font-size: 1.35rem; line-height: 1.25; }
+.vers-cours .resume { color: var(--doux); line-height: 1.35; }
+
+/* ---------- Le cours ---------- */
+.ouverture-cours { margin-bottom: 1.5rem; font-size: 1.25rem; line-height: 1.55; }
+.mots { margin-bottom: 1.5rem; padding: 1.1rem 1.4rem 1.25rem; border-radius: var(--rayon); background: color-mix(in srgb, var(--miel) var(--dose), var(--surface)); }
+.mots h2, .fin-cours h2 { font-size: 1.35rem; }
+.mots dl { display: grid; gap: 0.5rem; margin-top: 0.6rem; }
+.mots dl > div { display: grid; grid-template-columns: minmax(7rem, 11rem) 1fr; gap: 0 1rem; }
+.mots dt { font-weight: 800; }
+@media (max-width: 559px) { .mots dl > div { grid-template-columns: 1fr; } }
+.plan-cours { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
+.plan-cours button { min-height: 2.75rem; padding: 0.35rem 1rem; border: 2px dashed var(--pastel); border-radius: 999px; background: var(--surface); color: var(--texte); font-weight: 700; font-size: 1rem; line-height: 1.25; text-align: left; }
+.plan-cours button:hover { background: var(--accent-clair); }
+.partie { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; margin-bottom: 1.5rem; scroll-margin-top: 1rem; outline-offset: 4px; }
+.partie:focus:not(:focus-visible) { outline: none; }
+.titre-charme { display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-titre); font-size: 1.15rem; color: var(--accent); }
+.titre-charme .dessin { width: 1.9rem; flex: none; }
+.titre-charme .charme { stroke-width: 4; }
+.a-retenir { display: grid; gap: 0.35rem; padding: 0.9rem 1.2rem 1.1rem; border: 2px solid var(--pastel); border-radius: 1.25rem; background: var(--accent-clair); }
+.a-retenir > p:last-child { font-weight: 700; }
+.methode-cours .etapes { margin-top: 0.4rem; }
+.methode-cours .etapes li { margin: 0.35rem 0; }
+.fin-cours { display: grid; gap: 1rem; background: color-mix(in srgb, var(--pastel) var(--dose), var(--surface)); }
+.suite-cours { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; }
+
+/* ---------- Le sommaire ---------- */
+.cours-domaine { margin-top: 2.25rem; }
+.cours-domaine > h2 { margin-bottom: 0.5rem; font-size: 1.75rem; }
+.cours-chapitre { display: grid; grid-template-columns: 4rem minmax(9rem, 14rem) 1fr; gap: 0 1.25rem; align-items: start; padding: 1.1rem 0; border-top: 2px dotted var(--p); }
+.cours-chapitre .pastille { width: 4rem; height: 4rem; border: 2.5px solid currentColor; }
+.cours-chapitre .icone { width: 62%; height: 62%; }
+.cours-chapitre h3 { padding-top: 0.2rem; font-size: 1.25rem; line-height: 1.25; }
+.cours-chapitre ul { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+.cours-chapitre a { display: inline-block; padding: 0.15rem 0; font-weight: 700; color: var(--texte); text-decoration-color: var(--p); text-decoration-thickness: 3px; }
+.cours-chapitre a:hover { text-decoration-color: currentColor; }
+.cours-chapitre .resume { display: block; color: var(--doux); font-size: 1rem; line-height: 1.35; }
+.lu { display: inline-block; padding: 0 0.6rem; border-radius: 999px; background: var(--menthe); color: var(--sur-pastel); font-size: 0.9rem; font-weight: 700; }
+@media (max-width: 639px) {
+  .cours-chapitre { grid-template-columns: 3rem 1fr; gap: 0.6rem 0.9rem; align-items: center; }
+  .cours-chapitre .pastille { width: 3rem; height: 3rem; }
+  .cours-chapitre h3 { padding: 0; }
+  .cours-chapitre ul { grid-column: 1 / -1; }
+}

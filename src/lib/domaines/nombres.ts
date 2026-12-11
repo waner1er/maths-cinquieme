@@ -1,6 +1,8 @@
 /** Domaine « Nombres et calculs » et les automatismes. */
 import { enregistrer } from '../registre';
 import { ajouterFiches } from '../cours/base';
+import { ajouterLecons } from '../lecons/base';
+import { LECONS_NOMBRES } from '../lecons/nombres';
 import { priorites } from '../generators/priorites';
 import { arithmetique } from '../generators/arithmetique';
 import { relatifs } from '../generators/relatifs';
@@ -38,3 +40,4 @@ import { FICHES_AUTOMATISMES } from '../cours/automatismes';
 
 enregistrer({ priorites, arithmetique, relatifs, 'fractions-egales': fractionsEgales, 'fractions-comparer': fractionsComparer, 'fractions-addition': fractionsAddition, 'fractions-quantite': fractionsQuantite, carres, formules, programmes, substitution, 'somme-produit': sommeProduit, 'vrai-faux': vraiFaux, demontrer, 'developper': developperFactoriser, 'reduire': reduireGenerateur, equations, problemes, motifs, 'auto-tables': autoTables, 'auto-carres': autoCarres, 'auto-decimaux': autoDecimaux, 'auto-fractions': autoFractions, 'auto-pourcentages': autoPourcentages, 'auto-divisibilite': autoDivisibilite, 'auto-droites': autoDroites, 'auto-probabilites': autoProbabilites, 'auto-symetries': autoSymetries });
 ajouterFiches([...FICHES_OPERATIONS, ...FICHES_RELATIFS, ...FICHES_FRACTIONS, ...FICHES_PUISSANCES, ...FICHES_LITTERAL, ...FICHES_AUTOMATISMES]);
+ajouterLecons(LECONS_NOMBRES);

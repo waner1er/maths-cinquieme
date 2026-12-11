@@ -1,0 +1,23 @@
+---
+/**
+ * Le décor : nuages, étoiles et pétales dans les marges, cerf-volant tenu par le
+ * renard, paysage en bas de page. Derrière tout le reste (site.css, « Le décor »),
+ * et caché aux lecteurs d'écran.
+ */
+import { PAYSAGE, carpe, cerfVolant, charme, petale } from '../lib/decors';
+
+interface Props {
+  partie: 'ciel' | 'paysage';
+}
+const { partie } = Astro.props;
+---
+{
+  partie === 'ciel' ? (
+    <div class="ciel" aria-hidden="true">
+      <div class="vol"><svg class="ficelle" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false"><path d="M104 0C60 34 70 62 4 100" vector-effect="non-scaling-stroke" /></svg><Fragment set:html={cerfVolant('losange')} /></div>
+      <Fragment set:html={charme('nuage', 'n1') + charme('nuage', 'n2') + charme('nuage', 'n3') + charme('etoile', 'e1') + charme('etoile', 'e2') + charme('etoile', 'e3') + charme('sakura', 's1') + charme('sakura', 's2') + carpe('c1') + charme('grue', 'g1') + [1, 2, 3, 4, 5].map((i) => petale(`petale p${i}`)).join('')} />
+    </div>
+  ) : (
+    <div class="paysage" aria-hidden="true" set:html={PAYSAGE} />
+  )
+}

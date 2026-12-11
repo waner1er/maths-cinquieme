@@ -30,8 +30,8 @@ describe('adresses', () => {
     expect(new Set(chemins).size).toBe(chemins.length);
     for (const c of chemins) expect(c).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*(\/[a-z0-9]+(-[a-z0-9]+)*)*$/);
   });
-  it('un écran par domaine, chapitre, thème et palier', () => {
-    expect(tousLesLieux().length).toBe(4 + (CHAPITRES.length + 1) + THEMES.length * 6 + 5 + 1);
+  it('un écran par domaine, chapitre, thème, palier et cours', () => {
+    expect(tousLesLieux().length).toBe(4 + (CHAPITRES.length + 1) + THEMES.length * 6 + INFOS_THEMES.length + 5 + 1);
   });
   it('remonter d’un morceau mène à un écran', () => {
     for (const c of tousLesLieux().map(chemin)) {

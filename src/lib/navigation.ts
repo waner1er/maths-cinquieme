@@ -7,7 +7,8 @@
  * enlever un, c'est remonter d'un écran. Les automatismes n'ont pas de chapitres
  * (/automatismes/tables-de-multiplication/facile) ; ils ont en plus
  * /automatismes/serie-melangee/facile et /automatismes/defi-du-jour. Une série
- * ciblée ajoute sa notion : ?notion=priorites-produit.
+ * ciblée ajoute sa notion : ?notion=priorites-produit. Chaque thème a aussi son cours
+ * (/informatique/boucles/repeter-n-fois/cours) ; /cours les liste tous.
  *
  * Les adresses d'avant (index.html#reduire/rouge, geometrie.html#aires…) mènent
  * encore au bon écran : voir `lireAncienneAncre`.
@@ -16,7 +17,7 @@ import { INFOS_AUTOMATISMES, INFOS_THEMES } from './catalogue';
 import { DOMAINES, NIVEAUX, estNiveau, type Chapitre, type InfoTheme, type Niveau, type Page } from './types';
 
 /** Domaine, dans les adresses ; c'est aussi sa teinte (son pastel). « automatismes » : le mode à part. */
-export type Teinte = 'nombres' | 'donnees' | 'geometrie' | 'informatique' | 'automatismes';
+export type Teinte = 'nombres' | 'donnees' | 'geometrie' | 'informatique' | 'automatismes' | 'cours' | 'progres';
 
 export const cleDomaine = (page: Page): Teinte => (page === 'index' ? 'nombres' : page);
 
@@ -50,6 +51,8 @@ export interface Lieu {
   theme?: string;
   niveau?: Niveau;
   notion?: string;
+  /** Le cours du thème. */
+  cours?: true;
   /** Automatismes : la série mélangée (avec son niveau) ou le défi du jour. */
   mode?: 'melange' | 'jour';
 }
@@ -58,11 +61,15 @@ const THEMES: InfoTheme[] = [...INFOS_THEMES, ...INFOS_AUTOMATISMES];
 const CHAPITRES: Chapitre[] = [...DOMAINES.flatMap((d) => d.chapitres), 'Automatismes'];
 const MELANGE = 'serie-melangee';
 const JOUR = 'defi-du-jour';
+/** Page de tous les cours, et dernier morceau de l'adresse d'un cours. */
+export const COURS = 'cours';
 
 const slugNiveau = (n: Niveau) => slug(NIVEAUX.find((x) => x.id === n)!.nom);
 
 /** Écran d'un thème. */
 export const lieuTheme = (t: InfoTheme, niveau?: Niveau, notion?: string): Lieu => ({ page: pageDuChapitre(t.chapitre), chapitre: t.chapitre, theme: t.id, niveau, notion });
+/** Cours d'un thème. */
+export const lieuCours = (t: InfoTheme): Lieu => ({ page: pageDuChapitre(t.chapitre), chapitre: t.chapitre, theme: t.id, cours: true });
 /** Écran des automatismes. */
 export const lieuAutomatismes = (mode?: Lieu['mode'], niveau?: Niveau): Lieu => ({ page: 'index', chapitre: 'Automatismes', mode, niveau });
 
@@ -73,7 +80,8 @@ export function chemin(l: Lieu): string {
   else if (l.mode === 'melange' && l.niveau) morceaux.push(MELANGE, slugNiveau(l.niveau));
   else if (l.theme) {
     morceaux.push(slug(THEMES.find((t) => t.id === l.theme)!.titre));
-    if (l.niveau) morceaux.push(slugNiveau(l.niveau));
+    if (l.cours) morceaux.push(COURS);
+    else if (l.niveau) morceaux.push(slugNiveau(l.niveau));
   }
   return morceaux.join('/') + (l.theme && l.niveau && l.notion ? `?notion=${l.notion}` : '');
 }
@@ -94,6 +102,10 @@ export function lireChemin(chemin: string, notion?: string | null): Lieu | undef
   const [b, c, ...reste] = suite;
   if (reste.length) return undefined;
   if (!b) return { page: pageDuChapitre(chapitre), chapitre };
+  if (c === COURS) {
+    const info = INFOS_THEMES.find((x) => x.chapitre === chapitre && slug(x.titre) === b);
+    return info && lieuCours(info);
+  }
   const niveau = NIVEAUX.find((n) => slug(n.nom) === c)?.id;
   if (c && !niveau) return undefined;
   if (chapitre === 'Automatismes') {
@@ -111,6 +123,7 @@ export function tousLesLieux(): Lieu[] {
     ...DOMAINES.map((d) => ({ page: d.page })),
     ...CHAPITRES.map((chapitre) => ({ page: pageDuChapitre(chapitre), chapitre })),
     ...THEMES.flatMap((t) => [lieuTheme(t), ...niveaux.map((n) => lieuTheme(t, n))]),
+    ...INFOS_THEMES.map(lieuCours),
     ...niveaux.map((n) => lieuAutomatismes('melange', n)),
     lieuAutomatismes('jour'),
   ];
@@ -119,6 +132,7 @@ export function tousLesLieux(): Lieu[] {
 /** Titre d'un écran, dans l'onglet du navigateur. */
 export function titrePage(l: Lieu): string {
   const nom = l.mode === 'jour' ? 'Défi du jour' : l.theme ? THEMES.find((t) => t.id === l.theme)!.titre : l.chapitre;
+  if (l.cours) return `Cours : ${nom} – Maths 5e`;
   return nom ? `${nom} – Maths 5e` : 'Maths 5e : s’entraîner en autonomie';
 }
 

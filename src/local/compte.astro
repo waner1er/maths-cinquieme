@@ -1,0 +1,89 @@
+---
+/** Version locale : se connecter, créer un compte, gérer le sien. Rempli par scripts/compte.ts. */
+import Layout from '../layouts/Layout.astro';
+import { AVATARS, NOMS_AVATARS, charme } from '../lib/decors';
+---
+<Layout titre="Mon compte" teinte="progres">
+  <div slot="contenu" class="comptes">
+    <h1>Mon compte</h1>
+    <p class="attente" role="status">Un instant…</p>
+
+    <div class="visiteur" hidden>
+      <p class="intro">Avec un compte, tes réponses sont gardées : tu vois ce que tu sais faire, ce qui te résiste, et quoi travailler ensuite. Tout reste sur l’ordinateur qui fait tourner le site.</p>
+      <div class="formulaires">
+        <form class="carte fiche-compte" id="connexion" method="post" novalidate>
+          <h2>Se connecter</h2>
+          <label>Pseudo <input class="champ" name="pseudo" autocomplete="username" autocapitalize="off" spellcheck="false" required /></label>
+          <label>Mot de passe <input class="champ" name="motDePasse" type="password" autocomplete="current-password" required /></label>
+          <p class="alerte" role="alert"></p>
+          <button class="bouton principal" type="submit">Se connecter</button>
+          <details class="oubli">
+            <summary>Mot de passe oublié ?</summary>
+            <p>Un adulte peut t’en donner un nouveau. Dans le dossier du site, il tape : <code>npm run comptes -- mot-de-passe ton-pseudo</code></p>
+          </details>
+        </form>
+
+        <form class="carte fiche-compte" id="inscription" method="post" novalidate>
+          <h2>Créer un compte</h2>
+          <label>Pseudo <input class="champ" name="pseudo" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20" required aria-describedby="aide-pseudo" /></label>
+          <p class="aide-champ" id="aide-pseudo">Un surnom suffit, pas besoin de ton vrai nom.</p>
+          <label>Mot de passe <input class="champ" name="motDePasse" type="password" autocomplete="new-password" minlength="8" required aria-describedby="aide-mdp" /></label>
+          <p class="aide-champ" id="aide-mdp">Au moins 8 caractères. Trois mots collés, c’est facile à retenir.</p>
+          <fieldset class="avatars">
+            <legend>Ton porte-bonheur</legend>
+            {AVATARS.map((a, i) => (
+              <label class="avatar"><input class="lecteur" type="radio" name="avatar" value={a} checked={i === 0} /><span class="pastille" set:html={charme(a)} /><span class="lecteur">{NOMS_AVATARS[a]}</span></label>
+            ))}
+          </fieldset>
+          <p class="alerte" role="alert"></p>
+          <button class="bouton principal" type="submit">Créer mon compte</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="connecte-ici" hidden>
+      <div class="identite">
+        <span class="pastille avatar-eleve"></span>
+        <p class="pseudo"></p>
+        <div class="aides">
+          <a class="bouton principal" href="/progres">Ma progression</a>
+          <button class="bouton" type="button" id="deconnexion">Se déconnecter</button>
+        </div>
+      </div>
+      <p class="alerte" role="alert"></p>
+
+      <form class="carte fiche-compte" id="porte-bonheur">
+        <h2>Changer de porte-bonheur</h2>
+        <fieldset class="avatars">
+          <legend class="lecteur">Ton porte-bonheur</legend>
+          {AVATARS.map((a) => (
+            <label class="avatar"><input class="lecteur" type="radio" name="avatar" value={a} /><span class="pastille" set:html={charme(a)} /><span class="lecteur">{NOMS_AVATARS[a]}</span></label>
+          ))}
+        </fieldset>
+        <p class="alerte" role="alert"></p>
+      </form>
+
+      <form class="carte fiche-compte" id="mot-de-passe" method="post" novalidate>
+        <h2>Changer de mot de passe</h2>
+        <label>Mot de passe actuel <input class="champ" name="ancien" type="password" autocomplete="current-password" required /></label>
+        <label>Nouveau mot de passe <input class="champ" name="nouveau" type="password" autocomplete="new-password" minlength="8" required aria-describedby="aide-nouveau" /></label>
+        <p class="aide-champ" id="aide-nouveau">Au moins 8 caractères. Tes autres appareils seront déconnectés.</p>
+        <p class="alerte" role="alert"></p>
+        <p class="reussite" role="status"></p>
+        <button class="bouton" type="submit">Changer</button>
+      </form>
+
+      <details class="carte fiche-compte zone-danger">
+        <summary>Récupérer ou supprimer mes données</summary>
+        <p><a href="/api/export" download>Télécharger toute ma progression</a> (un fichier JSON).</p>
+        <form id="suppression" method="post" novalidate>
+          <p>Supprimer ton compte efface toutes tes réponses, pour toujours.</p>
+          <label>Ton mot de passe <input class="champ" name="motDePasse" type="password" autocomplete="current-password" required /></label>
+          <p class="alerte" role="alert"></p>
+          <button class="bouton" type="submit">Supprimer mon compte</button>
+        </form>
+      </details>
+    </div>
+  </div>
+  <script src="../scripts/compte.ts"></script>
+</Layout>

@@ -1,6 +1,8 @@
 /** Domaine « Données, probabilités, proportionnalité ». */
 import { enregistrer } from '../registre';
 import { ajouterFiches } from '../cours/base';
+import { ajouterLecons } from '../lecons/base';
+import { LECONS_DONNEES } from '../lecons/donnees';
 import { proportionnalite } from '../generators/proportionnalite';
 import { pourcentages } from '../generators/pourcentages';
 import { ratio } from '../generators/ratio';
@@ -15,3 +17,4 @@ import { FICHES_DONNEES } from '../cours/donnees';
 
 enregistrer({ proportionnalite, pourcentages, ratio, effectifs, moyenne, diagrammes, 'probabilites-vocabulaire': probabilitesVocabulaire, probabilites, 'tableaux-valeurs': tableauxValeurs, courbes });
 ajouterFiches(FICHES_DONNEES);
+ajouterLecons(LECONS_DONNEES);

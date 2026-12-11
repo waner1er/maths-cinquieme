@@ -1,6 +1,6 @@
 # Historique du projet : ce qui a été fait
 
-État au 2 décembre 2026 (lot 2, phase 0, cinq paliers, fractions et « démontrer / réfuter », fiches méthode et indices, bilan de cours ; depuis le 2 décembre, aucune progression enregistrée, voir « Plus aucune progression enregistrée » ; phase 4, automatismes et défi du jour ; phase 3, données, proportionnalité, probabilités et fonctions ; phase 5, espace et géométrie, et découpage en trois pages ; phase 6, pensée informatique, quatrième page). Le 11 décembre 2026 : un renard animé accompagne l'élève sur les quatre pages. Toutes les phases prévues sont faites ; les pistes pour une évolution future sont dans docs/PLAN-EVOLUTION.md, section 8. Site en ligne : <https://waner1er.github.io/maths-cinquieme/>
+État au 2 décembre 2026 (lot 2, phase 0, cinq paliers, fractions et « démontrer / réfuter », fiches méthode et indices, bilan de cours ; depuis le 2 décembre, aucune progression enregistrée, voir « Plus aucune progression enregistrée » ; phase 4, automatismes et défi du jour ; phase 3, données, proportionnalité, probabilités et fonctions ; phase 5, espace et géométrie, et découpage en trois pages ; phase 6, pensée informatique, quatrième page). Le 11 décembre 2026 : un renard animé accompagne l'élève sur les quatre pages ; nouvel habillage, décors, cours et version locale avec comptes. Toutes les phases prévues sont faites ; les pistes pour une évolution future sont dans docs/PLAN-EVOLUTION.md, section 8. Site en ligne : <https://waner1er.github.io/maths-cinquieme/>
 Dépôt : <https://github.com/waner1er/maths-cinquieme>
 
 ## Objectif de départ
@@ -1285,6 +1285,43 @@ même règle partout (`src/lib/navigation.ts`, seul endroit où une adresse est 
 - **Sous-dossier** : toujours sans configuration, `scripts/relatif.mjs` rend les liens
   relatifs.
 
+## Décors, cours et version locale (11 décembre 2026)
+
+**Les décors.** Étoiles, fleurs de cerisier, cerf-volant, carpe, grue, nuages dans les
+marges, un paysage en bas de page, des porte-bonheur sur les fiches et les paliers. Le
+hanamaru (la fleur des copies réussies au Japon) récompense une bonne réponse.
+
+**Les cours.** Un par thème (45), à l'adresse du thème suivie de `/cours` ; `/cours` les
+liste. Le titre, la règle et l'exemple viennent de la fiche méthode, la leçon
+(`src/lib/lecons/`) ajoute le pourquoi, la méthode et le piège. On y accède depuis
+l'écran du thème, une fiche méthode ou le bilan, et on en repart vers les exercices.
+
+**La version locale** (décision 9). `npm run local`, ou `npm run dev` pendant le
+développement. Aucune dépendance de plus : Node sait lire SQLite (`node:sqlite`).
+
+| Fichier | Rôle |
+|---|---|
+| `serveur/bdd.mjs` | la base et son schéma (`donnees/maths5e.sqlite`) |
+| `serveur/comptes-eleves.mjs` | mots de passe (scrypt) et sessions |
+| `serveur/api.mjs` | `/api/…`, branchée sur le serveur ou sur `astro dev` |
+| `serveur/serveur.mjs`, `index.mjs` | le site construit, sur `localhost:4322` |
+| `serveur/gerer.mjs` | `npm run comptes` |
+| `src/lib/suivi.ts` | ce que les réponses disent de l'élève (module pur) |
+| `src/local/` | pages « Mon compte » et « Mon jardin de maths » |
+
+- **L'état d'une notion** vient des 20 dernières réponses, les plus récentes comptant
+  davantage. Il faut trois réponses pour juger, et une réussite au palier Moyen pour
+  qu'elle soit acquise.
+- **La note de difficulté**, de 1 à 5, vient de la réussite ; elle monte d'un cran si
+  l'élève a trouvé sa série difficile (question posée en fin de série).
+- **Les conseils**, quatre au plus, un par thème : d'abord ce qui résiste (avec le cours
+  s'il n'a pas été relu depuis la dernière erreur), puis le palier suivant, ce qui n'a
+  pas été vu depuis deux semaines, et un thème nouveau.
+- **Sécurité** : mots de passe et jetons jamais en clair, cookie illisible par les
+  scripts, écritures acceptées du site seulement, pause après cinq mots de passe faux.
+- **Le site en ligne** ne contient rien de tout cela : `LOCAL` (`src/lib/local.ts`) y vaut
+  faux et le code est retiré au build.
+
 ## Écarts assumés par rapport à la demande initiale
 
 - **Une page au lieu de plusieurs** : nécessaire pour avoir un fichier unique, sans
@@ -1308,6 +1345,8 @@ même règle partout (`src/lib/navigation.ts`, seul endroit où une adresse est 
 - La difficulté qui ordonne une série est une estimation automatique, pas un
   classement fait à la main question par question.
 - `./index.html` à la racine n'est à jour qu'après `npm run build`.
+- Version locale : pas de chiffrement (http), donc à réserver à la maison ; pas de compte
+  parent ; mot de passe oublié, il faut passer par le terminal (`npm run comptes`).
 - Défi du jour : la date est celle de l'appareil ; deux élèves dans des fuseaux
   horaires différents peuvent avoir des séries différentes au même instant. Une mise à
   jour des générateurs change la série du jour.

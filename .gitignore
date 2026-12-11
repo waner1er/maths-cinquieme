@@ -3,3 +3,6 @@ dist/
 .astro/
 .DS_Store
 .impeccable/
+dist-local/
+# Comptes et progression des élèves (version locale) : jamais dans le dépôt.
+/donnees/

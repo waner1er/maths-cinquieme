@@ -46,7 +46,7 @@ const chapitres = domaine.chapitres.map((nom) => ({ nom, cle: cleChapitre(nom), 
         </h2>
         <div class:list={['sujets', [2, 4].includes(c.themes.length) && 'paires', c.themes.length === 1 && 'seule']}>
           {c.themes.map((t) => (
-            <SubjectCard title={t.titre} subject={c.nom} description={t.resume} color={cleDomaine(page)} icon={c.cle} vignette={VIGNETTES[t.id]} href={`/${chemin(lieuTheme(t))}`} points={c.themes.length <= 2 ? t.attendus : enListe(t.resume)} />
+            <SubjectCard theme={t.id} rang={INFOS_THEMES.indexOf(t)} title={t.titre} subject={c.nom} description={t.resume} color={cleDomaine(page)} icon={c.cle} vignette={VIGNETTES[t.id]} href={`/${chemin(lieuTheme(t))}`} points={c.themes.length <= 2 ? t.attendus : enListe(t.resume)} />
           ))}
         </div>
       </section>

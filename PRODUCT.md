@@ -22,11 +22,13 @@ Le site couvre le programme de 5e 2026-2027 en 45 thèmes, sur cinq paliers, ave
 
 - Quatre domaines : Nombres et calculs (5 chapitres), Données, probabilités, proportionnalité (4), Espace et géométrie (5), Pensée informatique (4). À côté, un mode Automatismes et un défi du jour.
 - Parcours : domaine, chapitre, thème, palier, série de 10 questions, bilan de fin de série.
-- Aucune progression n'est enregistrée (décision 8 du plan d'évolution) : ni compte, ni score gardé.
+- Chaque thème a son cours, à lire avant ou après les exercices ; `/cours` les liste tous.
+- En ligne, aucune progression n'est enregistrée (décision 8 du plan d'évolution) : ni compte, ni score gardé.
+- En local (décision 9), l'élève peut avoir un compte : un pseudo et un mot de passe, sans nom ni adresse mail. Le site garde ses réponses, note la difficulté de chaque notion pour elle et lui conseille un cours ou une série. Sans compte, tout marche comme en ligne.
 
 ## Capabilities and Constraints
 
-- Site statique Astro et TypeScript, une page par écran. Il marche en FTP, dans n'importe quel sous-dossier, et sur GitHub Pages, sans rien charger d'un autre site : polices comprises.
+- En ligne : site statique Astro et TypeScript, une page par écran. La version locale y ajoute un serveur Node sans dépendance (`serveur/`) et une base SQLite. Il marche en FTP, dans n'importe quel sous-dossier, et sur GitHub Pages, sans rien charger d'un autre site : polices comprises.
 - Adresses classiques, sans `#` ni `.html` : `/domaine/chapitre/theme/niveau`, chaque morceau étant le nom affiché à l'écran. Changer un titre change donc son adresse. Les identifiants de thèmes font marcher les adresses d'avant (`#reduire/rouge`) : ne jamais les renommer.
 - Demander un indice fait passer la question à un demi-point : l'élève doit toujours le savoir avant de cliquer.
 - En cas de choix à faire, la logique du code présent fait foi.

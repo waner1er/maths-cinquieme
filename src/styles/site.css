@@ -2,7 +2,7 @@
 
 main { max-width: var(--largeur); margin: 0 auto; padding: 1.25rem 1rem 3rem; }
 /* Séries (body[data-niveau]) : colonne étroite. */
-body[data-niveau] { --largeur: var(--largeur-serie); }
+body:is([data-niveau], [data-ecran='cours']) { --largeur: var(--largeur-serie); }
 /* Série sur téléphone : le bandeau laisse la place à l'exercice. */
 @media (max-width: 639px) { body[data-niveau] .domaines { display: none !important; } }
 
@@ -403,7 +403,8 @@ body:has(dialog.fiches[open]) .renard-corps, body:has(dialog.fiches[open]) .rena
   .avec-renard .renard > * { pointer-events: auto; }
   .avec-renard .renard-paroles { order: 1; width: 100%; margin-bottom: 0.4rem; }
   .avec-renard .renard-corps { order: 2; width: 12rem; height: 12rem; }
-  .avec-renard .renard-bouton { order: 3; min-height: 1.75rem; }
+  /* En bas de page, il passe sur le paysage : un fond le garde lisible. */
+  .avec-renard .renard-bouton { order: 3; min-height: 1.75rem; background: var(--fond); }
   .renard-bulle { text-align: center; }
   .renard-bulle.longue { text-align: left; }
   .renard-bulle::after, .renard-menu::after { bottom: calc(-0.4rem - 2px); left: calc(50% - 0.4rem); rotate: 45deg; }

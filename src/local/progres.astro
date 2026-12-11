@@ -1,0 +1,11 @@
+---
+/** Version locale : « Mon jardin de maths », la progression de l'élève. Rempli par scripts/progres.ts. */
+import Layout from '../layouts/Layout.astro';
+---
+<Layout titre="Mon jardin de maths" teinte="progres">
+  <div slot="contenu" class="jardin-page">
+    <h1>Mon jardin de maths</h1>
+    <div id="progres"><p class="attente" role="status">Un instant…</p></div>
+  </div>
+  <script src="../scripts/progres.ts"></script>
+</Layout>

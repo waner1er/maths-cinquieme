@@ -1,0 +1,44 @@
+---
+/** Tous les cours : le sommaire du cahier, par domaine et par chapitre. */
+import Dessins from '../components/Dessins.astro';
+import Icone from '../components/Icone.astro';
+import Layout from '../layouts/Layout.astro';
+import { INFOS_THEMES } from '../lib/catalogue';
+import { NOMS_BANDEAU, chemin, cleChapitre, cleDomaine, lieuCours, slug } from '../lib/navigation';
+import { DOMAINES } from '../lib/types';
+
+const domaines = DOMAINES.map((d) => ({
+  nom: NOMS_BANDEAU[d.page].nom,
+  teinte: cleDomaine(d.page),
+  chapitres: d.chapitres.map((nom) => ({ nom, cle: cleChapitre(nom), themes: INFOS_THEMES.filter((t) => t.chapitre === nom) })),
+}));
+---
+<Layout titre="Les cours" teinte="cours">
+  <div slot="contenu" class="sommaire">
+    <Dessins noms={domaines.flatMap((d) => d.chapitres.map((c) => c.cle))} />
+    <h1>Les cours</h1>
+    <p class="intro">Choisis ce que tu veux revoir. Chaque cours explique la règle, donne la méthode et un exemple, puis te propose de t’entraîner.</p>
+    {
+      domaines.map((d) => (
+        <section class="cours-domaine" data-teinte={d.teinte} aria-labelledby={`cours-${d.teinte}`}>
+          <h2 id={`cours-${d.teinte}`}>{d.nom}</h2>
+          {d.chapitres.map((c) => (
+            <div class="cours-chapitre">
+              <span class="pastille"><Icone nom={c.cle} /></span>
+              <h3 id={`cours-${slug(c.nom)}`}>{c.nom}</h3>
+              <ul aria-labelledby={`cours-${slug(c.nom)}`}>
+                {c.themes.map((t) => (
+                  <li>
+                    <a href={`/${chemin(lieuCours(t))}`} data-cours={t.id}>{t.titre}</a>
+                    <span class="resume">{t.resume}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+      ))
+    }
+  </div>
+  <script src="../scripts/page-cours.ts"></script>
+</Layout>

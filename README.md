@@ -15,9 +15,15 @@ lutin), au doigt ou au clavier. Mode
 « Automatismes » : questions courtes (tables, carrés, décimaux, fractions,
 pourcentages, divisibilité, droites graduées, probabilités, symétries),
 chronomètre facultatif et défi du jour. Un renard animé, que l'on peut masquer,
-accompagne et encourage l'élève. Rien n'est enregistré : pas de compte,
-pas de score gardé, chaque série est indépendante. Site 100 % statique : Astro +
-TypeScript + Tailwind CSS, sans backend.
+accompagne et encourage l'élève. Chaque thème a aussi son cours (explication, règle,
+méthode, exemple, piège), et `/cours` les rassemble tous.
+
+Le site existe en deux versions :
+
+- **en ligne**, 100 % statique (Astro + TypeScript + Tailwind CSS) : rien n'est
+  enregistré, pas de compte ;
+- **locale**, la même plus un petit serveur : comptes, progression, note de difficulté
+  de chaque notion, conseils de cours et d'exercices.
 
 ## Installation
 
@@ -25,15 +31,39 @@ TypeScript + Tailwind CSS, sans backend.
 npm install
 ```
 
-Node 22.12 ou plus récent est nécessaire.
+Node 22.13 ou plus récent est nécessaire (la version locale utilise `node:sqlite`,
+qui affiche un avertissement « experimental » sans conséquence).
 
 ## Développement
 
 ```sh
-npm run dev        # http://localhost:4321
+npm run dev        # http://localhost:4321, avec les comptes et la progression
 npm test           # tests Vitest (parseur, formes, générateurs)
 npm run typecheck  # vérification TypeScript
 ```
+
+## Version locale : comptes et progression
+
+```sh
+npm run local               # construit le site et l'ouvre sur http://localhost:4322
+npm run local -- --reseau   # aussi pour les autres appareils de la maison (tablette…)
+```
+
+L'élève crée son compte depuis « Se connecter » : un pseudo, un mot de passe, un
+porte-bonheur. Sans compte, le site marche comme en ligne. Tout est dans un seul fichier,
+`donnees/maths5e.sqlite` : pour le sauvegarder, arrêter le site et copier le dossier
+`donnees/`. Il n'est jamais envoyé sur GitHub.
+
+Gérer les comptes (mot de passe oublié…) :
+
+```sh
+npm run comptes                                  # liste
+npm run comptes -- mot-de-passe <pseudo>         # en donne un nouveau
+npm run comptes -- supprimer <pseudo> --oui      # efface le compte et sa progression
+```
+
+Avec `--reseau`, les mots de passe circulent sans chiffrement (http) : à réserver au
+réseau de la maison. Ne pas exposer ce serveur sur Internet.
 
 ## Build
 
@@ -41,7 +71,7 @@ npm run typecheck  # vérification TypeScript
 npm run build
 ```
 
-Le build produit dans `dist/` **une page par écran** (354), chacune avec son adresse :
+Le build produit dans `dist/` **une page par écran** (400), chacune avec son adresse :
 `/domaine/chapitre/theme/niveau`, par exemple
 `/informatique/boucles/repeter-n-fois/facile`. Elles partagent une feuille de style et
 quelques scripts (`dist/_astro/`). Il faut un serveur : ouvrir un fichier de `dist/`
@@ -69,4 +99,7 @@ construit).
 - `src/scripts/app.ts` : interface (thème, niveau, exercices)
 - `src/lib/blocs.ts` : programmes par blocs (exécution, texte pour les lecteurs d'écran, dessin des blocs et de la grille du lutin)
 - `src/lib/catalogue.ts` : tous les thèmes (titres, chapitres, notions) ; `src/lib/domaines/` : générateurs et fiches de chaque domaine
+- `src/lib/lecons/` : les cours, une leçon par thème ; `src/pages/cours.astro` : leur sommaire
+- `src/lib/decors.ts`, `src/components/Decor.astro`, `src/styles/decor.css` : décors (étoiles, cerf-volant, paysage…)
+- `serveur/` : version locale, base SQLite, comptes et API ; `src/local/` : ses pages « Mon compte » et « Mon jardin de maths » ; `src/lib/suivi.ts` : état des notions, difficultés, conseils
 - `scripts/relatif.mjs` : rend les liens relatifs après le build

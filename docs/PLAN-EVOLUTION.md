@@ -38,6 +38,8 @@ docs/HISTORIQUE.md.
   pages (fait le 11 décembre 2026).
 - [x] **Nouvel habillage** (hors plan) : accueil par domaine et par chapitre, thème kawaii
   pastel, menu du renard (fait le 11 décembre 2026).
+- [x] **Décors, cours, version locale** (hors plan) : décors japonisants, un cours par
+  thème, comptes et progression en local (décision 9) (fait le 11 décembre 2026).
 - **Toutes les phases prévues sont faites** (2 décembre 2026). Pas d'étape en
   cours : l'application est considérée comme complète. Les points non couverts
   sont gardés dans la section 8, « Pistes pour une évolution future », au cas où.
@@ -306,6 +308,7 @@ jusqu'à », conditions composées (et, ou, non), écrire ou compléter un progr
 | 5 | Comptes en ligne (option D, service externe) | **Écartés** : pas d'authentification, tout reste sur l'appareil. |
 | 6 | Cours en fin de série | **Oui** : bilan de cours adapté aux erreurs de la série (phase 1). |
 | 8 | Garder une progression (scores, historique, « Mes erreurs », profils) ? | **Non** (2 décembre 2026) : GitHub Pages ne peut pas enregistrer de données pour les visiteurs, le stockage du navigateur est jugé insuffisant, les comptes en ligne restent écartés. Application « à la carte » : rien n'est enregistré ; la suggestion de palier ne regarde que la série jouée. |
+| 9 | Comptes et progression en version locale | **Oui** (11 décembre 2026) : un serveur sur l'ordinateur (`npm run local`), une base SQLite, un compte par élève. La décision 8 reste vraie en ligne, où rien n'est enregistré. Revient sur les décisions 1 et 5, en local seulement. |
 | 7 | Niveaux plus marqués et plus nombreux | **Oui** : exemple de question sur l'écran de choix, cinq paliers (Découverte, Facile, Moyen, Difficile, Défi), séries ordonnées du plus simple au plus difficile, suggestion de montée ou de descente. |
 
 ### Décision 7 : des niveaux plus progressifs (validée, faite le 1er décembre 2026)
@@ -427,10 +430,10 @@ officiel (bilan, section 7, point 10).
 | Qualité | Pièges pour les quatre notions qui n'en ont pas | voir « Phase 1, second lot » |
 | | Indices adaptés à l'erreur commise | aujourd'hui, seule la correction s'adapte |
 
-Écartés par la décision 8 (ne pas reprendre sans revoir cette décision) : garder une
-progression (scores, historique, « Mes erreurs », profils), export / import, PWA.
+Écartés par la décision 8 pour le site en ligne (la version locale a ses comptes, décision
+9) : garder une progression (scores, historique, « Mes erreurs », profils), import, PWA.
 
 Contraintes à garder : `generate(niveau)` et les champs de `Question`, identifiants
-jamais renommés, rien d'enregistré dans le navigateur, une adresse classique par
+jamais renommés (la base des élèves s'en sert), rien d'enregistré dans le navigateur, une adresse classique par
 écran (`/domaine/chapitre/theme/niveau`, voir `src/lib/navigation.ts`), tests Vitest avec réponses
 recalculées autrement.
