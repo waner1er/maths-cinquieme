@@ -233,8 +233,13 @@ describe('décision 8 : rien n’est enregistré dans le navigateur', () => {
   // Tout le code source de l'application, lu comme du texte par Vite.
   const sources = import.meta.glob('../src/**/*.{ts,astro}', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
   // Décision 10 : seule la progression de l'élève, s'il a créé son jardin (version d'essai).
-  it('un seul accès au stockage du navigateur : la progression (scripts/suivi.ts)', () => {
+  it('deux choses seulement gardées dans le navigateur : la progression et l’univers choisi', () => {
     expect(Object.keys(sources).length).toBeGreaterThan(40);
-    for (const [f, code] of Object.entries(sources)) if (!f.endsWith('/scripts/suivi.ts')) expect(code, f).not.toMatch(/localStorage|sessionStorage|indexedDB|document\.cookie/);
+    for (const [f, code] of Object.entries(sources)) {
+      if (f.endsWith('/scripts/suivi.ts')) continue;
+      // L'univers (décision 11) : sa clé, et rien d'autre.
+      const permis = /\/(scripts\/univers\.ts|layouts\/Layout\.astro)$/.test(f) ? code.replace(/localStorage\.(getItem\(cle\)|setItem\(cle, demande\)|setItem\(CLE_UNIVERS, u\))/g, '') : code;
+      expect(permis, f).not.toMatch(/localStorage|sessionStorage|indexedDB|document\.cookie/);
+    }
   });
 });

@@ -1,6 +1,6 @@
 /**
- * Affichage du renard qui accompagne l'élève (voir lib/compagnon.ts pour ses
- * réactions, lib/renard.ts pour son dessin).
+ * Affichage du compagnon de l'élève : le renard, ou celui de l'univers choisi (univers/avatars.ts
+ * pour son dessin et ses phrases, lib/compagnon.ts pour ses réactions).
  *
  * Sa place et le clic qui ouvre son menu sont dans components/Mascot.astro, sa mise
  * en page dans site.css. Il a toujours une place réservée, en bas à droite : il ne
@@ -10,16 +10,19 @@
  * Masqué ou non : choix de la visite, jamais enregistré. Les pages étant
  * séparées, il passe de l'une à l'autre dans l'adresse (?renard=masque).
  */
-import { EMOTIONS, VUE_RENARD, dessinerRenard, type NomEmotion } from '../lib/renard';
+import { type NomEmotion } from '../lib/renard';
+import { AVATARS } from '../univers/avatars';
 import { Compagnon, type Evenement } from '../lib/compagnon';
+import { adresse } from './suivi';
+import { installerUnivers, mot, suivreUnivers, univers } from './univers';
 
-/** Images par seconde de l'animation. */
-const CADENCE = 20;
 /** Écrans où la bulle a la place d'un point de cours (colonne de droite, voir site.css). */
 const large = window.matchMedia('(min-width: 1100px)');
 
 const reduit = window.matchMedia('(prefers-reduced-motion: reduce)');
 const compagnon = new Compagnon(performance.now());
+/** Le compagnon de l'univers en cours. */
+let avatar = AVATARS.kawaii;
 let masque = new URLSearchParams(location.search).get('renard') === 'masque';
 let minuterie = 0;
 let image = 0;
@@ -33,12 +36,33 @@ const libelle = racine.querySelector<HTMLElement>('.libelle')!;
 
 /** Second dessin, dans la fenêtre des fiches : elle recouvre le reste de la page. */
 export const renardFiche = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-renardFiche.setAttribute('viewBox', VUE_RENARD);
 renardFiche.setAttribute('class', 'renard-fiche');
 renardFiche.setAttribute('aria-hidden', 'true');
 renardFiche.setAttribute('focusable', 'false');
 
 // ---------- Dessin ----------
+
+/** Dessine le compagnon. Une planche d'images n'est posée qu'une fois : ensuite, on déplace son cadrage. */
+function peindre(svg: SVGSVGElement, emotion: NomEmotion, secondes: number) {
+  const { planche } = avatar;
+  if (!planche) {
+    svg.innerHTML = avatar.dessiner(emotion, secondes);
+    return;
+  }
+  const { fichier, cote, colonnes, taille } = planche;
+  if (svg.dataset.planche !== fichier) {
+    svg.dataset.planche = fichier;
+    svg.innerHTML = `<svg width="${cote}" height="${cote}"><image href="${adresse(fichier)}" width="${taille[0]}" height="${taille[1]}"/></svg>`;
+  }
+  const { rang, haut } = planche.image(emotion, secondes);
+  const cadre = svg.firstElementChild!;
+  cadre.setAttribute('viewBox', `${(rang % colonnes) * cote} ${Math.floor(rang / colonnes) * cote} ${cote} ${cote}`);
+  cadre.setAttribute('y', String(-haut));
+}
+function effacer(svg: SVGSVGElement) {
+  svg.replaceChildren();
+  delete svg.dataset.planche;
+}
 
 let affichee: NomEmotion | null = null;
 function dessiner() {
@@ -48,10 +72,11 @@ function dessiner() {
   const { emotion, debut, bulle: texte } = compagnon.humeur(h);
   const fixe = reduit.matches;
   if (!fixe || emotion !== affichee) {
-    const contenu = dessinerRenard(emotion, fixe ? 0 : (h - debut) / 1000 / EMOTIONS[emotion].duree);
-    dessin.innerHTML = contenu;
+    const secondes = fixe ? 0 : Math.max(0, h - debut) / 1000;
+    peindre(dessin, emotion, secondes);
     // Vide quand la fenêtre des fiches est fermée : on ne dessine pas pour rien.
-    renardFiche.innerHTML = emotion === 'lecture' ? contenu : '';
+    if (emotion === 'lecture') peindre(renardFiche, emotion, secondes);
+    else effacer(renardFiche);
     if (!fixe && affichee && emotion !== affichee) dessin.animate([{ transform: 'scale(.9)' }, { transform: 'none' }], { duration: 220, easing: 'ease-out' });
     affichee = emotion;
   }
@@ -62,7 +87,7 @@ function dessiner() {
     bulle.textContent = texte;
     bulle.classList.toggle('longue', texte.length > 45);
   }
-  if (!fixe) minuterie = window.setTimeout(() => (image = requestAnimationFrame(dessiner)), 1000 / CADENCE);
+  if (!fixe) minuterie = window.setTimeout(() => (image = requestAnimationFrame(dessiner)), 1000 / avatar.cadence);
   else {
     const delai = compagnon.prochain(h);
     if (Number.isFinite(delai)) minuterie = window.setTimeout(dessiner, delai + 20);
@@ -81,7 +106,7 @@ function relancer() {
 function appliquer() {
   document.body.classList.toggle('avec-renard', !masque);
   racine.classList.toggle('masque', masque);
-  libelle.textContent = masque ? 'Afficher le renard' : 'Masquer le renard';
+  libelle.textContent = `${masque ? 'Afficher' : 'Masquer'} ${mot('compagnon')}`;
   affichee = null;
   relancer();
 }
@@ -131,8 +156,30 @@ function remplirMenu() {
   menu.replaceChildren(question, ...choix);
 }
 
-/** Met le renard en route. */
+/** Le compagnon prend la forme de l'univers. */
+function changerUnivers() {
+  avatar = AVATARS[univers()];
+  compagnon.phrases = avatar.phrases;
+  for (const svg of [dessin, renardFiche]) {
+    effacer(svg);
+    svg.setAttribute('viewBox', avatar.planche ? `0 0 ${avatar.planche.cote} ${avatar.planche.cote}` : avatar.vue);
+  }
+  const nom = mot('compagnon');
+  racine.setAttribute('aria-label', nom[0].toUpperCase() + nom.slice(1));
+  racine.querySelector('.lecteur')!.textContent = `Demander de l’aide ${mot('auCompagnon')}`;
+}
+
+/** Met le compagnon en route. */
 export function installerRenard() {
+  changerUnivers();
+  installerUnivers();
+  suivreUnivers(() => {
+    changerUnivers();
+    // Le nouveau venu se présente, même s'il était masqué.
+    masque = false;
+    compagnon.reagir('arrivee', performance.now());
+    appliquer();
+  });
   document.addEventListener('renard:menu', remplirMenu);
   bouton.addEventListener('click', () => {
     masque = !masque;

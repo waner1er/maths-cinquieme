@@ -9,4 +9,4 @@ interface Props {
 }
 const { nom, class: classe } = Astro.props;
 ---
-<svg class:list={['icone', classe]} aria-hidden="true" focusable="false"><use href={`#dessin-${nom}`}></use></svg>
+<svg class:list={['icone', `icone-${nom}`, classe]} aria-hidden="true" focusable="false"><use href={`#dessin-${nom}`}></use></svg>

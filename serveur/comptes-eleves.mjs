@@ -49,7 +49,7 @@ export function ouvrirSession(bdd, eleve, maintenant = Date.now()) {
 }
 export function eleveDeSession(bdd, jeton, maintenant = Date.now()) {
   if (!jeton) return undefined;
-  return bdd.prepare('SELECT e.id, e.pseudo, e.avatar, e.empreinte FROM sessions s JOIN eleves e ON e.id = s.eleve WHERE s.jeton = ? AND s.expire_le > ?').get(empreinteJeton(jeton), maintenant);
+  return bdd.prepare('SELECT e.id, e.pseudo, e.avatar, e.univers, e.empreinte FROM sessions s JOIN eleves e ON e.id = s.eleve WHERE s.jeton = ? AND s.expire_le > ?').get(empreinteJeton(jeton), maintenant);
 }
 export const fermerSession = (bdd, jeton) => jeton && bdd.prepare('DELETE FROM sessions WHERE jeton = ?').run(empreinteJeton(jeton));
 export const fermerSessions = (bdd, eleve) => bdd.prepare('DELETE FROM sessions WHERE eleve = ?').run(eleve);

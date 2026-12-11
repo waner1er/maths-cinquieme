@@ -10,6 +10,7 @@ import '../styles/global.css';
 import Decor from '../components/Decor.astro';
 import Mascot from '../components/Mascot.astro';
 import Navbar from '../components/Navbar.astro';
+import { CLE_UNIVERS, UNIVERS } from '../lib/univers';
 import { cleDomaine, titrePage, type Lieu, type Teinte } from '../lib/navigation';
 
 interface Props {
@@ -24,7 +25,7 @@ const { lieu, titre, teinte } = Astro.props;
 const domaine: Teinte = teinte ?? (lieu?.chapitre === 'Automatismes' ? 'automatismes' : cleDomaine(lieu?.page ?? 'index'));
 ---
 <!doctype html>
-<html lang="fr" data-racine="/">
+<html lang="fr" data-racine="/" data-univers={UNIVERS[0].id}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -32,6 +33,16 @@ const domaine: Teinte = teinte ?? (lieu?.chapitre === 'Automatismes' ? 'automati
     <meta name="theme-color" content="#FDFBF7" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#2a2330" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23FFB7B2' stroke='%235f3520' stroke-width='2'/%3E%3Cg fill='%235f3520'%3E%3Cpath d='M16 16c4 0 7.500 3.500 7.500 6.500S20 26 16 26s-7.500-.5-7.500-3.500S12 16 16 16z'/%3E%3Cellipse cx='8' cy='15.500' rx='2.500' ry='3.300'/%3E%3Cellipse cx='13' cy='9.500' rx='2.500' ry='3.800'/%3E%3Cellipse cx='19' cy='9.500' rx='2.500' ry='3.800'/%3E%3Cellipse cx='24' cy='15.500' rx='2.500' ry='3.300'/%3E%3C/g%3E%3C/svg%3E" />
+    {UNIVERS.slice(1).map((u) => <link rel="stylesheet" href={`/univers/${u.id}.css`} />)}
+    {/* L'univers choisi (lib/univers.ts), avant le premier affichage. ?univers=retro : pour le montrer à quelqu'un. */}
+    <script is:inline define:vars={{ cle: CLE_UNIVERS, noms: UNIVERS.map((u) => u.id) }}>
+      try {
+        const demande = new URLSearchParams(location.search).get('univers');
+        if (noms.includes(demande)) localStorage.setItem(cle, demande);
+        const u = demande || localStorage.getItem(cle);
+        if (noms.includes(u)) document.documentElement.dataset.univers = u;
+      } catch {}
+    </script>
     <title>{lieu ? titrePage(lieu) : `${titre} – Maths 5e`}</title>
   </head>
   <body data-page={lieu?.page} data-domaine={domaine} data-ecran={lieu?.cours && 'cours'}>

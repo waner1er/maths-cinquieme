@@ -8,10 +8,14 @@ import { RefusEssai, lireCarnet, repondre } from '../lib/essai';
 import { LOCAL } from '../lib/local';
 import type { Niveau } from '../lib/types';
 import type { Mode, Ressenti, Suivi } from '../lib/suivi';
+import type { Univers } from '../lib/univers';
+import { choisirUnivers, suivreUnivers, univers } from './univers';
 
 export interface Eleve {
   pseudo: string;
   avatar: string;
+  /** Version locale : l'univers du compte (null : pas encore choisi). */
+  univers?: Univers | null;
 }
 
 /** Racine du site, lue une fois : elle est relative à la première adresse. */
@@ -59,8 +63,25 @@ let demande: Promise<Eleve | null> | null = null;
 /** L'élève connecté (null : personne). Demandé une seule fois par page. */
 export const eleveConnecte = (): Promise<Eleve | null> =>
   (demande ??= api<{ eleve: Eleve | null }>('moi')
-    .then((r) => r.eleve)
+    .then((r) => {
+      accorderUnivers(r.eleve);
+      return r.eleve;
+    })
     .catch(() => null));
+
+/** Version locale : l'univers est celui du compte. Un compte qui n'en a pas prend celui de la page. */
+export function accorderUnivers(e: Eleve | null) {
+  if (!LOCAL || !e) return;
+  if (e.univers) choisirUnivers(e.univers);
+  else void garderUnivers(e);
+}
+async function garderUnivers(e: Eleve | null) {
+  if (!LOCAL || !e || e.univers === univers()) return;
+  e.univers = univers();
+  await api('compte/univers', { univers: e.univers }).catch(() => {});
+}
+// L'élève change d'univers : le compte le retient. Sa progression est la même dans tous.
+if (LOCAL) suivreUnivers(async () => garderUnivers(await eleveConnecte()));
 
 export async function chargerSuivi(): Promise<Suivi | null> {
   if (!(await eleveConnecte())) return null;

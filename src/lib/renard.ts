@@ -16,7 +16,7 @@
 
 export const VUE_RENARD = '-230 -230 1580 1580';
 
-const C = {
+export const C = {
   trait: '#5f3520',
   roux: '#ee8a5f',
   creme: '#fff1dc',
@@ -39,25 +39,25 @@ const C = {
 
 const TOUR = Math.PI * 2;
 /** Va-et-vient doux entre -1 et 1. */
-const onde = (t: number, fois = 1, decalage = 0) => Math.sin(TOUR * (t * fois + decalage));
+export const onde = (t: number, fois = 1, decalage = 0) => Math.sin(TOUR * (t * fois + decalage));
 /** Bosse douce de 0 à 1 centrée sur `centre`, nulle au-delà de `largeur`. */
-const bosse = (t: number, centre: number, largeur: number) => {
+export const bosse = (t: number, centre: number, largeur: number) => {
   const d = Math.abs(t - centre) / largeur;
   return d >= 1 ? 0 : 0.5 + 0.5 * Math.cos(Math.PI * d);
 };
-const n = (x: number) => String(Math.round(x * 100) / 100);
-const g = (transformation: string, contenu: string) => `<g transform="${transformation}">${contenu}</g>`;
-const tourner = (angle: number, x: number, y: number) => `rotate(${n(angle)} ${n(x)} ${n(y)})`;
-const glisser = (x: number, y: number) => `translate(${n(x)} ${n(y)})`;
+export const n = (x: number) => String(Math.round(x * 100) / 100);
+export const g = (transformation: string, contenu: string) => `<g transform="${transformation}">${contenu}</g>`;
+export const tourner = (angle: number, x: number, y: number) => `rotate(${n(angle)} ${n(x)} ${n(y)})`;
+export const glisser = (x: number, y: number) => `translate(${n(x)} ${n(y)})`;
 /** Symétrie par rapport à l'axe du renard (x = 548). */
-const miroir = (contenu: string) => g('matrix(-1 0 0 1 1096 0)', contenu);
+export const miroir = (contenu: string) => g('matrix(-1 0 0 1 1096 0)', contenu);
 
-const plein = (d: string, couleur: string) => `<path d="${d}" fill="${couleur}"/>`;
-const ligne = (d: string, epaisseur = 11, couleur = C.trait) =>
+export const plein = (d: string, couleur: string) => `<path d="${d}" fill="${couleur}"/>`;
+export const ligne = (d: string, epaisseur = 11, couleur = C.trait) =>
   `<path d="${d}" fill="none" stroke="${couleur}" stroke-width="${epaisseur}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const forme = (d: string, couleur: string, epaisseur = 11, trait = C.trait) =>
+export const forme = (d: string, couleur: string, epaisseur = 11, trait = C.trait) =>
   `<path d="${d}" fill="${couleur}" stroke="${trait}" stroke-width="${epaisseur}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const ovale = (x: number, y: number, rx: number, ry: number, couleur: string, suite = '') =>
+export const ovale = (x: number, y: number, rx: number, ry: number, couleur: string, suite = '') =>
   `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(rx)}" ry="${n(ry)}" fill="${couleur}"${suite}/>`;
 const texte = (x: number, y: number, taille: number, mot: string, couleur: string, opacite = 1) =>
   `<text x="${n(x)}" y="${n(y)}" font-family="Nunito, Verdana, sans-serif" font-size="${n(taille)}" font-weight="900" text-anchor="middle" fill="${couleur}" stroke="${C.blanc}" stroke-width="16" paint-order="stroke" stroke-linejoin="round" opacity="${n(opacite)}">${mot}</text>`;
@@ -67,7 +67,7 @@ const texte = (x: number, y: number, taille: number, mot: string, couleur: strin
 type Yeux = 'ouverts' | 'joie' | 'serres' | 'dort' | 'coeurs' | 'etoiles' | 'grands' | 'tristes' | 'colere' | 'spirales' | 'clin' | 'miclos';
 type Bouche = 'w' | 'sourire' | 'rire' | 'o' | 'triste' | 'ondule' | 'dents' | 'plate' | 'langue' | 'baille';
 
-interface Bras {
+export interface Bras {
   /** 0 : le long du corps ; 90 : à l'horizontale vers l'extérieur ; 180 : vers le haut ; négatif : vers le ventre. */
   angle: number;
   /** Devant la tête (patte levée, au menton…) plutôt que dessous. */
@@ -78,7 +78,7 @@ interface Bras {
   long?: number;
 }
 
-interface Pose {
+export interface Pose {
   /** Tout le renard. */
   x?: number;
   y?: number;
@@ -176,7 +176,7 @@ function bras(b: Bras): string {
 
 // ------------------------------------------------------------------------ visage
 
-const etoile = (x: number, y: number, r: number, couleur: string, trait = C.trait, angle = 0) => {
+export const etoile = (x: number, y: number, r: number, couleur: string, trait = C.trait, angle = 0) => {
   let d = '';
   for (let i = 0; i < 10; i++) {
     const a = (TOUR * i) / 10 - Math.PI / 2 + (angle * Math.PI) / 180;
@@ -185,11 +185,11 @@ const etoile = (x: number, y: number, r: number, couleur: string, trait = C.trai
   }
   return forme(`${d}Z`, couleur, 9, trait);
 };
-const coeur = (x: number, y: number, r: number, couleur = C.rouge, opacite = 1) =>
+export const coeur = (x: number, y: number, r: number, couleur = C.rouge, opacite = 1) =>
   `<g opacity="${n(opacite)}" transform="${glisser(x, y)} scale(${n(r / 50)})">${forme('M0 48C-70 0 -58 -44 -28 -44C-12 -44 -2 -32 0 -22C2 -32 12 -44 28 -44C58 -44 70 0 0 48Z', couleur, 11)}</g>`;
 
 /** Un œil. Les yeux sont de hauts ovales, rapprochés, dans le masque. */
-function oeil(type: Yeux, cote: -1 | 1, regard: [number, number], paupieres: number): string {
+export function oeil(type: Yeux, cote: -1 | 1, regard: [number, number], paupieres: number): string {
   const X = 386;
   const x = cote < 0 ? X : 1096 - X;
   const y = 650;
@@ -248,7 +248,7 @@ function sourcils([angle, haut]: [number, number]): string {
   return un + miroir(un);
 }
 
-function bouche(type: Bouche): string {
+export function bouche(type: Bouche): string {
   const sourire = 'M506 762C520 792 576 792 590 762';
   const ouverte = (d: string, langue: string) => forme(d, '#8a2430', 10, C.oeil) + plein(langue, '#f2808a');
   switch (type) {
@@ -341,14 +341,14 @@ const n4 = (x: number) => String(Math.round(x * 10000) / 10000);
 
 // ------------------------------------------------------------------- accessoires
 
-const goutte = (x: number, y: number, r: number, opacite = 1) =>
+export const goutte = (x: number, y: number, r: number, opacite = 1) =>
   `<g opacity="${n(opacite)}" transform="${glisser(x, y)} scale(${n(r / 40)})">${forme('M0 -56C26 -20 38 0 38 18C38 40 20 54 0 54C-20 54 -38 40 -38 18C-38 0 -26 -20 0 -56Z', C.bleu, 9, '#2c6fa8')}${ovale(-12, 20, 8, 13, '#d8effd')}</g>`;
 
 /** Étincelle à quatre branches. */
-const eclat = (x: number, y: number, r: number, couleur = C.jaune) =>
+export const eclat = (x: number, y: number, r: number, couleur = C.jaune) =>
   r < 4 ? '' : forme(`M${n(x)} ${n(y - r)}Q${n(x + r * 0.15)} ${n(y - r * 0.15)} ${n(x + r)} ${n(y)}Q${n(x + r * 0.15)} ${n(y + r * 0.15)} ${n(x)} ${n(y + r)}Q${n(x - r * 0.15)} ${n(y + r * 0.15)} ${n(x - r)} ${n(y)}Q${n(x - r * 0.15)} ${n(y - r * 0.15)} ${n(x)} ${n(y - r)}Z`, couleur, 8);
 
-function confettis(t: number): string {
+export function confettis(t: number): string {
   const couleurs = [C.rouge, C.jaune, C.encre, C.vert, C.violet];
   let s = '';
   for (let i = 0; i < 30; i++) {
@@ -361,7 +361,7 @@ function confettis(t: number): string {
   return s;
 }
 
-const coupe = (x: number, y: number, angle = 0) =>
+export const coupe = (x: number, y: number, angle = 0) =>
   g(
     `${glisser(x, y)} rotate(${n(angle)})`,
     ligne('M-70 -120C-130 -125 -125 -50 -55 -45M70 -120C130 -125 125 -50 55 -45', 18, C.trait) +
@@ -371,7 +371,7 @@ const coupe = (x: number, y: number, angle = 0) =>
       etoile(0, -88, 34, C.blanc, '#e0a21b'),
   );
 
-const ampoule = (x: number, y: number, eclairage: number) =>
+export const ampoule = (x: number, y: number, eclairage: number) =>
   g(
     glisser(x, y),
     [0, 45, 90, 135, 180, 225, 270, 315]
@@ -406,7 +406,7 @@ const BANDEAU = (f: number) =>
   forme('M226 460C300 392 424 360 548 360C672 360 796 392 870 460L846 408C776 336 668 298 548 298C428 298 320 336 250 408Z', C.rouge) +
   texte(548, 350, 54, '5e', C.blanc).replace(/stroke="[^"]*" stroke-width="16"/, '');
 
-const chronometre = (x: number, y: number, t: number) => {
+export const chronometre = (x: number, y: number, t: number) => {
   const a = TOUR * t - Math.PI / 2;
   return g(
     `${glisser(x, y)} rotate(${n(onde(t, 4) * 5)})`,

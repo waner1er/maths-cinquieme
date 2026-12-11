@@ -75,14 +75,7 @@ body[data-niveau] .ciel > :is(.petale, .n3) { display: none; }
 .marque { display: inline-flex; align-items: center; gap: 0.5rem; }
 .marque .charme { width: 2.1rem; transition: rotate 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
 .marque:hover .charme { rotate: 72deg; }
-/* Le bandeau se termine en festons, comme un rideau de boutique (noren). */
-.entete { position: relative; border-bottom-width: 0; padding-bottom: 0.5rem; margin-bottom: 1.1rem; }
-.entete::after { content: ''; position: absolute; inset: 100% 0 auto; height: 1.1rem; pointer-events: none; background: radial-gradient(circle at 50% 0, var(--surface) 0.82rem, var(--teinte) 0.86rem 0.96rem, transparent 1rem) 50% 0 / 1.88rem 1.1rem repeat-x; }
-
 .grigri { position: absolute; left: var(--x); top: calc(var(--y) * 0.5 + var(--y) * 0.5); width: 1.9rem; margin-left: -0.95rem; padding-top: var(--l); transform-origin: top center; animation: balance 7s ease-in-out infinite; }
-.grigri::before { content: ''; position: absolute; top: 0; left: calc(50% - 1px); width: 2px; height: var(--l); background: var(--trait); }
-.grigri .charme { stroke-width: 4; }
-@media (max-width: 639px) { .grigri { top: calc(var(--y) * 0.8); width: 1.15rem; margin-left: -0.575rem; padding-top: calc(var(--l) * 0.35); } .grigri::before { height: calc(var(--l) * 0.35); } .grigri .charme { stroke-width: 5; } }
 
 /* L'autocollant de chaque fiche. */
 .autocollant { position: absolute; top: 5.1rem; left: 0.7rem; width: 3.1rem; rotate: -9deg; transition: rotate 0.3s cubic-bezier(0.16, 1, 0.3, 1), scale 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
@@ -91,10 +84,6 @@ body[data-niveau] .ciel > :is(.petale, .n3) { display: none; }
 .nom-palier { display: flex; align-items: center; gap: 0.6rem; }
 .nom-palier .charme { width: 2.9rem; flex: none; transition: translate 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
 .niveau:hover .charme { translate: 0 -4px; }
-
-/* Le ruban de papier (washi) qui tient la carte d'exercice. */
-.question.carte { position: relative; padding-top: 1.75rem; }
-.question.carte::before { content: ''; position: absolute; top: -0.65rem; left: calc(50% - 3.5rem); width: 7rem; height: 1.3rem; rotate: -1.5deg; background: repeating-linear-gradient(115deg, color-mix(in srgb, var(--pastel), #fff 45%) 0 0.4rem, var(--pastel) 0.4rem 0.8rem); clip-path: polygon(0 0, 2% 25%, 0 50%, 2% 75%, 0 100%, 100% 100%, 98% 75%, 100% 50%, 98% 25%, 100% 0); }
 
 /* Le hanamaru : il se dessine d'un trait. */
 .hanamaru .fond { fill: var(--miel); opacity: 0.85; animation: eclot 0.5s 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards; transform-origin: center; }

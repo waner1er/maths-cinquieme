@@ -1,6 +1,6 @@
 ---
 name: Maths 5e
-description: Un cahier pastel, un fil et un renard pour s'entraîner aux maths de 5e.
+description: Trois univers au choix (kawaii, rétro gaming, scientifique) pour s'entraîner aux maths de 5e. Ici, d'abord kawaii : un cahier pastel, un fil et un renard.
 colors:
   rose: "#ffb7b2"
   menthe: "#b5ead7"
@@ -155,6 +155,28 @@ components:
 ---
 
 # Design System: Maths 5e
+
+## Les trois univers
+
+Le site a trois habillages, au choix dans le bandeau. **Ce document décrit d'abord le premier, kawaii** ; cette section dit ce qui change dans les deux autres. Les écrans, l'ordre des blocs, les tailles de texte et les règles d'usage (place du compagnon, correction calme, deux signes pour chaque couleur) sont communs.
+
+| | Kawaii | Rétro gaming | Scientifique |
+|---|---|---|---|
+| **Fond** | blanc cassé à pois | nuit bleue `#070b30`, étoilée, de jour comme de nuit | carrelage clair ; la nuit, labo lumières baissées |
+| **Matière** | papier | pierre, bois cloué, métal | tableau blanc, écran, verre |
+| **Formes** | très rondes | carrées, en pixels, relief | arrondis de 0,6 rem, contour ardoise |
+| **Titres** | Fredoka | Craie Pixel, faite pour le site | Nunito 800 |
+| **Compagnon** | le renard | le héros | le professeur |
+| **Chapitres** | breloques sur un fil | panneaux sur un pont | écrans sous un tuyau |
+| **Série** | perles | barre de vie | éprouvettes |
+| **Paliers** | porte-bonheur | cinq adversaires, du blob au dragon | cinq appareils, de la fiole au bras robot |
+| **Progression** | graine, pousse, bouton, fleur | brique mystère, pièce, coffre, étoile | éprouvette de plus en plus pleine |
+
+**La règle de l'étanchéité.** Rien d'un univers ne paraît dans un autre. Un style propre à un univers s'écrit dans `src/univers/<id>/style.css`, sous `[data-univers='<id>']` ; `src/styles/` ne garde que la structure. Un nouveau dessin kawaii doit avoir son équivalent dans les deux autres (`charmes.ts`) : un test le vérifie.
+
+**La règle des mots.** Un mot qui change avec l'univers est dans `MOTS` (`src/lib/univers.ts`), dans ses trois versions.
+
+**La règle du compagnon calme.** Héros et professeur ont les 23 émotions du renard, et jamais l'air fâché. Le jeu vidéo se montre par le mouvement et les objets, pas par la guerre : ni arme à feu, ni emblème.
 
 ## Overview
 

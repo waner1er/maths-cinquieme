@@ -4,5 +4,9 @@ dist/
 .DS_Store
 .impeccable/
 dist-local/
+# Planches d'origine des univers : certaines pièces, laissées de côté, portent une marque ou un
+# emblème protégé. Seules les pièces découpées (public/univers/) sont publiées. Voir CREDITS.md.
+/images/retrogaming/
+/images/labo_sciences/
 # Comptes et progression des élèves (version locale) : jamais dans le dépôt.
 /donnees/

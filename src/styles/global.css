@@ -3,12 +3,14 @@
    - site.css : habillage des écrans construits par scripts/app.ts ;
    - decor.css : décors (nuages, cerf-volant, paysage, autocollants) ;
    - cours.css : les cours ; suivi.css : compte et progression ;
-   - figures.css : figures mathématiques.
+   - figures.css : figures mathématiques ;
+   - univers/kawaii/style.css : ce qui est propre à l'univers kawaii (lib/univers.ts).
    Les composants Astro (src/components/) utilisent les classes de Tailwind. Le reste
    passe dans la couche « components » : une classe de Tailwind l'emporte toujours. */
 @import 'tailwindcss' source('../');
 @import './site.css' layer(components);
 @import './decor.css' layer(components);
+@import '../univers/kawaii/style.css' layer(components);
 @import './cours.css' layer(components);
 @import './suivi.css' layer(components);
 @import './figures.css' layer(components);
@@ -182,6 +184,11 @@
   dialog { margin: auto; }
   :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 }
+
+/* Un bloc par univers (lib/univers.ts) : on ne voit que celui de l'univers choisi. */
+[data-univers='kawaii'] :is(.u-retro, .u-science),
+[data-univers='retro'] :is(.u-kawaii, .u-science),
+[data-univers='science'] :is(.u-kawaii, .u-retro) { display: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }

@@ -1,0 +1,68 @@
+---
+/**
+ * Dans le bandeau : le choix de l'univers graphique. Le bouton montre l'univers en cours ;
+ * il ouvre les trois choix. Le changement lui-même est dans scripts/univers.ts.
+ */
+import { UNIVERS } from '../lib/univers';
+---
+<div class="choix-univers">
+  <button class="univers-bouton" type="button" aria-expanded="false" aria-controls="menu-univers">
+    <span class="lecteur">Choisir ton univers. En ce moment : </span>
+    {
+      UNIVERS.map((u) => (
+        <span class={`u-${u.id} univers-en-cours`}>
+          <img src={`/univers/${u.portrait}`} alt="" width="36" height="36" loading="lazy" />
+          <span class="nom">{u.nom}</span>
+        </span>
+      ))
+    }
+    <svg class="fleche" viewBox="0 0 12 8" aria-hidden="true" focusable="false"><path d="M1.500 1.500L6 6l4.500-4.500" fill="none" stroke="currentColor" stroke-width="2.500"></path></svg>
+  </button>
+  <div class="univers-menu" id="menu-univers" role="group" aria-label="Ton univers" hidden>
+    {
+      UNIVERS.map((u) => (
+        <button class={`univers-choix choix-${u.id}`} type="button" data-choix-univers={u.id} aria-pressed="false">
+          <img src={`/univers/${u.portrait}`} alt="" width="44" height="44" loading="lazy" />
+          <span>{u.nom}</span>
+        </button>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  const bouton = document.querySelector<HTMLButtonElement>('.univers-bouton')!;
+  const menu = document.getElementById('menu-univers')!;
+
+  function ouvrir(oui: boolean) {
+    menu.hidden = !oui;
+    bouton.setAttribute('aria-expanded', String(oui));
+    if (oui) (menu.querySelector<HTMLElement>('[aria-pressed="true"]') ?? menu.querySelector<HTMLElement>('button'))?.focus();
+  }
+
+  bouton.addEventListener('click', () => ouvrir(menu.hidden));
+  document.addEventListener('click', (e) => {
+    const cible = e.target as Element;
+    if (menu.hidden || bouton.contains(cible)) return;
+    const choix = menu.contains(cible) && cible.closest('button');
+    if (choix || !menu.contains(cible)) ouvrir(false);
+    if (choix) bouton.focus();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (menu.hidden) return;
+    const choix = [...menu.querySelectorAll('button')];
+    const rang = choix.indexOf(document.activeElement as HTMLButtonElement);
+    if (e.key === 'Escape') {
+      ouvrir(false);
+      bouton.focus();
+    } else if (rang >= 0 && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      e.preventDefault();
+      choix[(rang + (e.key === 'ArrowDown' ? 1 : choix.length - 1)) % choix.length].focus();
+    }
+  });
+  // La tabulation sort du menu : il se referme.
+  menu.addEventListener('focusout', (e) => {
+    const vers = e.relatedTarget as Node | null;
+    if (vers && !menu.contains(vers) && vers !== bouton) ouvrir(false);
+  });
+</script>

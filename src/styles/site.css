@@ -25,30 +25,28 @@ h2 { font-size: 1.5rem; line-height: 1.2; }
 /* Disque de papier qui porte un dessin. */
 .pastille { display: grid; place-items: center; flex: none; border-radius: 50%; background: var(--papier); color: var(--trait); }
 
+/* ---------- Le menu des univers (components/MenuUnivers.astro) ---------- */
+.choix-univers { position: relative; z-index: 20; }
+.univers-bouton { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.2rem 0.8rem 0.2rem 0.4rem; border: 2px solid var(--teinte); border-radius: 999px; background: var(--surface); color: var(--texte); font-family: var(--font-titre); font-size: 1rem; line-height: 1; white-space: nowrap; }
+.univers-en-cours { display: flex; align-items: center; gap: 0.5rem; }
+.univers-en-cours img { width: 2.1rem; height: 2.1rem; object-fit: contain; }
+.univers-bouton .fleche { width: 0.75rem; transition: rotate 0.2s; }
+.univers-bouton[aria-expanded='true'] .fleche { rotate: 180deg; }
+.univers-menu { position: absolute; top: calc(100% + 0.5rem); right: 0; display: grid; gap: 0.35rem; min-width: 100%; width: max-content; padding: 0.5rem; border: 2px solid var(--teinte); border-radius: 1.25rem; background: var(--surface); box-shadow: 0 10px 24px -8px rgb(20 15 30 / 0.4); }
+.univers-menu[hidden] { display: none; }
+.univers-choix { display: flex; align-items: center; gap: 0.75rem; padding: 0.4rem 1.1rem 0.4rem 0.5rem; border: 2px solid transparent; border-radius: 1rem; background: none; color: var(--texte); font-weight: 700; font-size: 1.05rem; text-align: left; }
+.univers-choix img { width: 2.75rem; height: 2.75rem; object-fit: contain; }
+.univers-choix:hover { background: var(--accent-clair); }
+.univers-choix[aria-pressed='true'] { border-color: var(--accent); }
+.univers-choix[aria-pressed='true']::after { content: ''; width: 0.95rem; height: 0.95rem; margin-left: auto; background: var(--accent); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 13l6 6L21 5' fill='none' stroke='black' stroke-width='4'/%3E%3C/svg%3E") center / contain no-repeat; }
+@media (max-width: 1023px) { .choix-univers { margin-left: auto; } }
+@media (max-width: 479px) { .univers-en-cours .nom { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .univers-menu { right: auto; left: 50%; translate: -50% 0; } }
+
 /* ---------- Accueil ---------- */
 .ouverture { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 2rem; }
 .ouverture h1 { margin: 0.25rem 0; font-size: clamp(1.75rem, 1.3rem + 2vw, 2.5rem); }
-.postit {
-  display: grid;
-  gap: 0.25rem;
-  max-width: 15rem;
-  padding: 0.9rem 1.1rem;
-  background: var(--miel);
-  color: var(--sur-pastel);
-  text-decoration: none;
-  border-radius: 4px 4px 1.5rem 4px;
-  rotate: 1.5deg;
-  box-shadow: 0 6px 12px -4px rgb(95 53 32 / 0.28);
-  transition: rotate 0.25s cubic-bezier(0.16, 1, 0.3, 1), translate 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.postit:hover { rotate: 0deg; translate: 0 -2px; }
-/* Le bout de ruban adhésif. */
-.postit { position: relative; }
-.postit::before { content: ''; position: absolute; top: -0.6rem; left: calc(50% - 2rem); width: 4rem; height: 1.2rem; background: var(--rose); opacity: 0.85; rotate: -3deg; }
 
 .guirlande { position: relative; margin: 1rem 0 1.5rem; }
-.fil { position: absolute; inset: 0 0 auto; width: 100%; height: 44px; overflow: visible; }
-.fil path { fill: none; stroke: var(--trait); stroke-width: 3; }
 .guirlande ul { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); min-height: 14.75rem; }
 .guirlande li { padding-top: var(--y); display: flex; justify-content: center; align-items: flex-start; }
 .breloque {
@@ -61,13 +59,10 @@ h2 { font-size: 1.5rem; line-height: 1.2; }
   text-decoration: none;
   text-align: center;
   border-radius: 1rem;
-  transform-origin: top center;
 }
-.breloque::before { content: ''; flex: none; width: 3px; height: var(--corde); background: var(--trait); transition: height 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
 .pendentif { width: 6rem; height: 6rem; border: 3px solid currentColor; transition: background-color 0.2s; }
 .pendentif .icone { width: 62%; height: 62%; }
 .breloque .nom { margin-top: 0.45rem; padding: 0.1rem 0.6rem; border-radius: 999px; font-family: var(--font-titre); font-size: 1.1rem; line-height: 1.2; }
-.breloque:hover { animation: balance 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
 .breloque:hover .pendentif { background: color-mix(in srgb, var(--p) 30%, var(--papier)); }
 .breloque[aria-current] { --corde: 3rem; }
 .breloque[aria-current] .pendentif { background: var(--p); color: var(--encre-renard); }
@@ -84,7 +79,6 @@ h2 { font-size: 1.5rem; line-height: 1.2; }
   .guirlande { margin: 0.75rem -0.6rem 1rem; }
   .guirlande ul { min-height: 11.5rem; }
   .guirlande li { padding-top: calc(var(--y) * 0.8); }
-  .fil { height: 35px; }
   .breloque { --corde: 0.9rem; }
   .breloque[aria-current] { --corde: 1.6rem; }
   .pendentif { width: 3.9rem; height: 3.9rem; border-width: 2.5px; }
@@ -96,10 +90,6 @@ h2 { font-size: 1.5rem; line-height: 1.2; }
 .sujets { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
 .sujets.paires { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
 .sujet { --pli: 2rem; position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; padding: 0 1.25rem 2rem; overflow: hidden; color: var(--texte); text-decoration: none; }
-/* Le coin est vraiment coupé, en biais ; le reste déborde pour laisser passer l'ombre. */
-.sujet { clip-path: polygon(-1.5rem -1.5rem, calc(100% + 1.5rem) -1.5rem, calc(100% + 1.5rem) calc(100% - var(--pli) - 1.5rem), calc(100% - var(--pli) - 1.5rem) calc(100% + 1.5rem), -1.5rem calc(100% + 1.5rem)); transition-property: translate, transform, box-shadow, clip-path; }
-.sujet:hover { --pli: 2.6rem; }
-.corne { position: absolute; right: 0; bottom: 0; width: calc(var(--pli) - 4px); height: calc(var(--pli) - 4px); border-radius: 0.7rem 0 0; background: var(--p); box-shadow: -1px -1px 3px rgb(95 53 32 / 0.18); transition: width 0.15s, height 0.15s; }
 /* La matière : une étiquette collée sur la page de cahier. */
 .sujet .matiere { display: inline-flex; align-items: center; gap: 0.4rem; position: absolute; top: 0.6rem; right: 0.6rem; padding: 0.1rem 0.7rem 0.1rem 0.45rem; border-radius: 999px; background: var(--p); color: var(--sur-pastel); font-size: 0.9rem; line-height: 1.5; font-weight: 700; rotate: 2deg; }
 .matiere .icone { width: 1.15rem; height: 1.15rem; stroke-width: 4.5; color: var(--encre-renard); }
@@ -107,7 +97,6 @@ h2 { font-size: 1.5rem; line-height: 1.2; }
 .sujet .resume, .sujet .coeurs { font-size: 1.05rem; line-height: 1.35; }
 /* La page de cahier, à grands carreaux : trois lignes fines, une ligne forte, la marge. */
 .carreaux {
-  --ligne: color-mix(in srgb, var(--p) var(--reglure), transparent);
   display: grid;
   place-items: center;
   align-self: stretch;
@@ -118,16 +107,9 @@ h2 { font-size: 1.5rem; line-height: 1.2; }
   font-size: 2.1rem;
   line-height: 1;
   color: var(--trait);
-  background:
-    linear-gradient(90deg, transparent 2.4rem, var(--p) 2.4rem calc(2.4rem + 2px), transparent 0),
-    repeating-linear-gradient(0deg, transparent 0 0.47rem, var(--ligne) 0.47rem calc(0.47rem + 1px)),
-    repeating-linear-gradient(90deg, transparent 0 1.9rem, var(--ligne) 1.9rem calc(1.9rem + 1px)),
-    var(--papier);
   border-bottom: 2px solid var(--p);
 }
 .carreaux .icone { width: 4.2rem; height: 4.2rem; }
-/* L'écriture se détache des carreaux. */
-.carreaux { text-shadow: 0 0 3px var(--papier), 0 0 3px var(--papier), 0 0 5px var(--papier), 0 0 5px var(--papier); }
 .sujets.seule { grid-template-columns: minmax(0, 30rem); }
 /* ---------- Listes : cœurs et étoiles ---------- */
 .coeurs, .indices { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
@@ -339,7 +321,7 @@ details.fiche > summary { cursor: pointer; font-family: var(--font-titre); }
 details.fiche[open] > summary { margin-bottom: 0.4rem; }
 .fiche > .bouton { justify-self: start; }
 
-/* ---------- Le renard (components/Mascot.astro, scripts/avatar.ts) ----------
+/* ---------- Le compagnon (components/Mascot.astro, scripts/avatar.ts) ----------
    En bas à droite, avec sa place réservée : il ne passe jamais par-dessus la question
    ni les boutons. Grand écran : une colonne à droite. Téléphone et tablette : une
    bande en bas de l'écran, avec la bulle à côté de lui. */
@@ -419,3 +401,5 @@ body:has(dialog.fiches[open]) .renard-corps, body:has(dialog.fiches[open]) .rena
   .avec-renard .renard-corps { width: 9.5rem; height: 9.5rem; }
 }
 @media print { .renard { display: none; } }
+/* Le visage des icônes : un <use> ne voit pas l'univers de la page, seulement les variables. */
+.visage { display: var(--visage, inline); }

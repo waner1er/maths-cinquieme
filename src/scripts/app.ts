@@ -29,6 +29,7 @@ import { lecon } from '../lib/lecons/base';
 import { INFOS_THEMES } from '../lib/catalogue';
 import { RESSENTIS, type Ressenti } from '../lib/suivi';
 import { Journal, afficherCompte, coursLu, eleveConnecte, type InfosSerie } from './suivi';
+import { mot } from './univers';
 import { installerSuiviAccueil } from './accueil-suivi';
 import { reconnaitrePiege } from '../lib/pieges';
 import { ScoreSerie, ecrireScore, POINT } from '../lib/score';
@@ -704,7 +705,7 @@ function blocsScore(points: ScoreSerie, taille: number, duree?: number): Node[] 
     ...(fleur ? [el('div', { class: 'medaille', html: hanamaru() })] : []),
     el('p', { class: 'score' }, `${ecrireScore(score)} / ${taille}`),
     el('p', { class: 'message' }, messageScore(score / taille)),
-    ...(score === taille ? [el('p', { class: 'detail-score' }, 'Tu as un hanamaru : la fleur que les profs dessinent au Japon sur les copies parfaites.')] : []),
+    ...(score === taille ? [el('p', { class: 'detail-score' }, mot('sansFaute'))] : []),
     ...(duree !== undefined ? [el('p', { class: 'temps' }, `Temps de réponse : ${formatLong(duree)} (${parQuestion(duree, taille)} par question)`)] : []),
     ...(aides.length ? [el('p', { class: 'detail-score' }, aides.length > 1 ? `Dont ${aides.length} réponses justes après un indice (un demi-point chacune).` : 'Dont une réponse juste après un indice (un demi-point).')] : []),
   ];

@@ -16,7 +16,7 @@ Faire travailler tout le programme de maths de 5e 2026-2027 avec des exercices t
 
 ## Positioning
 
-Le site couvre le programme de 5e 2026-2027 en 45 thèmes, sur cinq paliers, avec une correction pas à pas qui reconnaît les erreurs typiques. Un renard dessiné pour ce site accompagne l'élève et réagit à ce qu'elle fait.
+Le site couvre le programme de 5e 2026-2027 en 45 thèmes, sur cinq paliers, avec une correction pas à pas qui reconnaît les erreurs typiques. Un compagnon accompagne l'élève et réagit à ce qu'elle fait. Elle choisit l'univers du site : kawaii, rétro gaming ou scientifique.
 
 ## Operating Context
 
@@ -36,18 +36,20 @@ Le site couvre le programme de 5e 2026-2027 en 45 thèmes, sur cinq paliers, ave
 ## Brand Commitments
 
 - Nom : « Maths 5e ».
+- Trois univers, au choix dans le bandeau, bien séparés (décision 11) : kawaii (le renard), rétro gaming (un héros de vieux jeu vidéo), scientifique (un vieux professeur à lunettes). Chacun a son décor, ses couleurs et son compagnon ; rien de kawaii dans les deux autres. Kawaii est celui du départ : la suite de cette liste le décrit.
 - Ambiance demandée : kawaii, pastel, minimaliste ; lisible pour un usage scolaire. Le site doit avoir ses propres attributs et ne pas avoir l'air généré.
 - Fond blanc cassé `#FDFBF7` à petits pois, cartes blanches très arrondies à bordure pastel fine et ombre douce.
 - Accents : rose poudré `#FFB7B2`, vert menthe `#B5EAD7`, lavande `#C7CEEA`, jaune vanille `#FFDAC1`. Texte gris anthracite doux (slate-700).
 - Polices : Fredoka pour les titres, Nunito pour le texte.
 - Navigation en pilules avec un léger rebond ; cartes façon fiche de révision ; puces en étoiles ou en cœurs.
-- Le renard, en bas à droite, encourage régulièrement et donne aides, corrections et points de cours dans sa bulle. Au clic, il propose un petit menu. Il ne se fâche jamais et ne gêne jamais la réponse.
+- Le renard, en bas à droite, encourage régulièrement et donne aides, corrections et points de cours dans sa bulle. Au clic, il propose un petit menu. Il ne se fâche jamais et ne gêne jamais la réponse. Les deux autres compagnons suivent les mêmes règles et ont les mêmes 23 émotions.
 - Une version de nuit, douce, dans le même thème.
 
 ## Evidence on Hand
 
 - `src/lib/catalogue.ts` : les 45 thèmes, leurs résumés et les attendus du programme.
 - `src/lib/renard.ts` : le renard animé et ses 23 émotions, dessin original (CREDITS.md).
+- `public/univers/` : les images des univers rétro et scientifique ; origine et droits dans CREDITS.md. Ne pas nommer de jeu existant.
 - Aucun témoignage, aucun chiffre d'usage : ne pas en inventer.
 
 ## Product Principles

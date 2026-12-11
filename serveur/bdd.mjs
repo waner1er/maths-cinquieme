@@ -54,6 +54,8 @@ const ETAPES = [
      le INTEGER NOT NULL,
      PRIMARY KEY (eleve, theme)
    ) STRICT;`,
+  // L'univers de l'élève (src/lib/univers.ts). NULL : compte d'avant les univers, pas encore choisi.
+  'ALTER TABLE eleves ADD COLUMN univers TEXT;',
 ];
 
 /** Ouvre la base (la crée au besoin) et met son schéma à jour. */

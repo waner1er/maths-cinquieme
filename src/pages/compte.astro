@@ -4,6 +4,7 @@
  * jardin, gardé dans le navigateur. Rempli par scripts/compte.ts.
  */
 import Layout from '../layouts/Layout.astro';
+import { MOTS, UNIVERS, trois } from '../lib/univers';
 import { LOCAL } from '../lib/local';
 import { AVATARS, NOMS_AVATARS, charme } from '../lib/decors';
 
@@ -11,13 +12,13 @@ const titre = LOCAL ? 'Mon compte' : 'Mon jardin';
 ---
 <Layout titre={titre} teinte="progres">
   <div slot="contenu" class="comptes">
-    <h1>{titre}</h1>
+    <h1 set:html={LOCAL ? titre : trois(MOTS.jardin)} />
     <p class="attente" role="status">Un instant…</p>
 
     <div class="visiteur" hidden>
       <p class="intro">
-        {LOCAL ? 'Avec un compte, tes réponses sont gardées' : 'Crée ton jardin et tes réponses sont gardées'} : tu vois ce que tu sais faire, ce qui te résiste, et quoi travailler ensuite.{' '}
-        {LOCAL ? 'Tout reste sur l’ordinateur qui fait tourner le site.' : 'Tout reste dans ce navigateur : personne d’autre ne le voit, et il n’y a pas de mot de passe. Sur un autre appareil, ou si tu effaces les données du navigateur, le jardin repart de zéro.'}
+        <Fragment set:html={LOCAL ? 'Avec un compte, tes réponses sont gardées' : trois(MOTS.creeEtGarde)} /> : tu vois ce que tu sais faire, ce qui te résiste, et quoi travailler ensuite.{' '}
+        <Fragment set:html={LOCAL ? 'Tout reste sur l’ordinateur qui fait tourner le site.' : `Tout reste dans ce navigateur : personne d’autre ne le voit, et il n’y a pas de mot de passe. Sur un autre appareil, ou si tu effaces les données du navigateur, ${trois(MOTS.repartDeZero)}.`} />
       </p>
       <div class="formulaires">
         {LOCAL && (
@@ -35,19 +36,24 @@ const titre = LOCAL ? 'Mon compte' : 'Mon jardin';
         )}
 
         <form class="carte fiche-compte" id="inscription" method="post" novalidate>
-          <h2>{LOCAL ? 'Créer un compte' : 'Créer mon jardin'}</h2>
+          <h2 set:html={LOCAL ? 'Créer un compte' : trois(MOTS.creer)} />
           <label>Pseudo <input class="champ" name="pseudo" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20" required aria-describedby="aide-pseudo" /></label>
           <p class="aide-champ" id="aide-pseudo">Un surnom suffit, pas besoin de ton vrai nom.</p>
           {LOCAL && <label>Mot de passe <input class="champ" name="motDePasse" type="password" autocomplete="new-password" minlength="8" required aria-describedby="aide-mdp" /></label>}
           {LOCAL && <p class="aide-champ" id="aide-mdp">Au moins 8 caractères. Trois mots collés, c’est facile à retenir.</p>}
           <fieldset class="avatars">
-            <legend>Ton porte-bonheur</legend>
+            <legend set:html={trois(MOTS.embleme)} />
             {AVATARS.map((a, i) => (
-              <label class="avatar"><input class="lecteur" type="radio" name="avatar" value={a} checked={i === 0} /><span class="pastille" set:html={charme(a)} /><span class="lecteur">{NOMS_AVATARS[a]}</span></label>
+              <label class="avatar"><input class="lecteur" type="radio" name="avatar" value={a} checked={i === 0} /><span class="pastille" set:html={charme(a)} /><span class="lecteur"><Fragment set:html={trois(NOMS_AVATARS[a])} /></span></label>
             ))}
           </fieldset>
+          {LOCAL && (
+            <p class="aide-champ">
+              Ton univers : <strong set:html={trois({ kawaii: UNIVERS[0].nom, retro: UNIVERS[1].nom, science: UNIVERS[2].nom })} />. Ton compte s’en souviendra, et tu peux en changer quand tu veux, dans le menu du haut : tu gardes toute ta progression.
+            </p>
+          )}
           <p class="alerte" role="alert"></p>
-          <button class="bouton principal" type="submit">{LOCAL ? 'Créer mon compte' : 'Créer mon jardin'}</button>
+          <button class="bouton principal" type="submit" set:html={LOCAL ? 'Créer mon compte' : trois(MOTS.creer)} />
         </form>
       </div>
     </div>
@@ -64,11 +70,11 @@ const titre = LOCAL ? 'Mon compte' : 'Mon jardin';
       <p class="alerte" role="alert"></p>
 
       <form class="carte fiche-compte" id="porte-bonheur">
-        <h2>Changer de porte-bonheur</h2>
+        <h2 set:html={trois(MOTS.changerEmbleme)} />
         <fieldset class="avatars">
-          <legend class="lecteur">Ton porte-bonheur</legend>
+          <legend class="lecteur" set:html={trois(MOTS.embleme)} />
           {AVATARS.map((a) => (
-            <label class="avatar"><input class="lecteur" type="radio" name="avatar" value={a} /><span class="pastille" set:html={charme(a)} /><span class="lecteur">{NOMS_AVATARS[a]}</span></label>
+            <label class="avatar"><input class="lecteur" type="radio" name="avatar" value={a} /><span class="pastille" set:html={charme(a)} /><span class="lecteur"><Fragment set:html={trois(NOMS_AVATARS[a])} /></span></label>
           ))}
         </fieldset>
         <p class="alerte" role="alert"></p>
@@ -90,10 +96,10 @@ const titre = LOCAL ? 'Mon compte' : 'Mon jardin';
         <summary>Récupérer ou effacer mes données</summary>
         <p><a href={LOCAL ? '/api/export' : '#'} id="export" download="maths5e-progression.json">Télécharger toute ma progression</a> (un fichier JSON).</p>
         <form id="suppression" method="post" novalidate>
-          <p>{LOCAL ? 'Supprimer ton compte efface toutes tes réponses' : 'Effacer ton jardin efface toutes tes réponses'}, pour toujours.</p>
+          <p><Fragment set:html={LOCAL ? 'Supprimer ton compte' : trois(MOTS.effacerTon)} /> efface toutes tes réponses, pour toujours.</p>
           {LOCAL && <label>Ton mot de passe <input class="champ" name="motDePasse" type="password" autocomplete="current-password" required /></label>}
           <p class="alerte" role="alert"></p>
-          <button class="bouton" type="submit">{LOCAL ? 'Supprimer mon compte' : 'Effacer mon jardin'}</button>
+          <button class="bouton" type="submit" set:html={LOCAL ? 'Supprimer mon compte' : trois(MOTS.effacer)} />
         </form>
       </details>
     </div>

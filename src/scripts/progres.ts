@@ -16,6 +16,7 @@ import { DOMAINES, NIVEAUX } from '../lib/types';
 import { actionsConseil, titreConseil } from './accueil-suivi';
 import { el, empilerFractions } from './dom';
 import { demarrerEcran } from './ecran';
+import { mot, suivreUnivers } from './univers';
 import { adresse, api, avatarEleve, eleveConnecte, type Eleve } from './suivi';
 
 demarrerEcran();
@@ -30,8 +31,8 @@ function accueil(e: Eleve, suivi: Suivi, bilans: Map<string, BilanNotion>): HTML
   const questions = suivi.series.reduce((n, s) => n + s.faites, 0);
   const acquises = [...bilans.values()].filter((b) => b.etat === 'acquis').length;
   const texte = !questions
-    ? 'Ton jardin est prêt. Chaque question que tu fais y plante quelque chose.'
-    : `Tu as répondu à ${pluriel(questions, 'question')}${acquises ? `, et ${acquises > 1 ? `${acquises} notions sont` : 'une notion est'} déjà en fleur` : ''}.`;
+    ? mot('pret')
+    : `Tu as répondu à ${pluriel(questions, 'question')}${acquises ? `, et ${acquises > 1 ? `${acquises} ${mot('acquises')}` : mot('uneAcquise')}` : ''}.`;
   return el('div', { class: 'identite' }, el('span', { class: 'pastille avatar-eleve', html: avatarEleve(e) }), el('p', {}, el('strong', {}, `Bonjour ${e.pseudo} !`), ` ${texte}`), el('a', { class: 'bouton petit', href: adresse('compte') }, LOCAL ? 'Mon compte' : 'Réglages'));
 }
 
@@ -69,7 +70,7 @@ function mesDifficultes(bilans: Map<string, BilanNotion>): HTMLElement {
   return section(
     'difficultes',
     'Mes difficultés',
-    el('p', { class: 'intro-bloc' }, 'De la plus difficile à la moins difficile. Plus il y a de perles, plus c’est dur pour toi en ce moment.'),
+    el('p', { class: 'intro-bloc' }, `De la plus difficile à la moins difficile. ${mot('perles')}`),
     el(
       'ul',
       { class: 'difficultes' },
@@ -95,7 +96,7 @@ function jardin(bilans: Map<string, BilanNotion>): HTMLElement {
   const legende = (['nouveau', 'fragile', 'en-route', 'acquis'] as Etat[]).map((e) => el('li', {}, el('span', { html: charme(ETATS[e].charme) }), e === 'fragile' ? 'À revoir ou fragile' : ETATS[e].nom));
   return section(
     'jardin',
-    'Mes plantations',
+    mot('plantations'),
     el('ul', { class: 'legende' }, ...legende),
     ...DOMAINES.map((d) =>
       el(
@@ -137,7 +138,7 @@ function dernieresSeries(suivi: Suivi): HTMLElement | null {
 async function afficher() {
   const e = await eleveConnecte();
   if (!e) {
-    zone.replaceChildren(el('p', { class: 'intro' }, `${LOCAL ? 'Connecte-toi' : 'Crée ton jardin'} pour voir tes progrès, ce qui te résiste et quoi travailler ensuite.`), el('a', { class: 'bouton principal', href: adresse('compte') }, LOCAL ? 'Se connecter ou créer un compte' : 'Créer mon jardin'));
+    zone.replaceChildren(el('p', { class: 'intro' }, `${LOCAL ? 'Connecte-toi' : mot('creePour')} pour voir tes progrès, ce qui te résiste et quoi travailler ensuite.`), el('a', { class: 'bouton principal', href: adresse('compte') }, LOCAL ? 'Se connecter ou créer un compte' : mot('creer')));
     return;
   }
   try {
@@ -153,3 +154,5 @@ async function afficher() {
   }
 }
 void afficher();
+// Les mots du jardin changent avec l'univers.
+suivreUnivers(() => void afficher());

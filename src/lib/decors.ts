@@ -6,6 +6,8 @@
  * Contenu d'un <svg viewBox="0 0 64 64"> de classe « charme », qui donne le trait
  * (site.css). Les aplats sont des classes (d-rose, d-miel…) : ils baissent la nuit.
  */
+import type { Mots } from './univers';
+
 const ENCRE = 'fill="currentColor" stroke="none"';
 const visage = (x: number, y: number, e = 5) =>
   `<circle cx="${x - e}" cy="${y}" r="2" ${ENCRE}/><circle cx="${x + e}" cy="${y}" r="2" ${ENCRE}/><path d="M${x - 2.5} ${y + 3.5}q2.5 2.600 5 0" stroke-width="2.400"/>`;
@@ -41,7 +43,7 @@ export type Charme = keyof typeof CHARMES;
 
 const svg = (vue: string, classe: string, contenu: string) => `<svg class="${classe}" viewBox="${vue}" aria-hidden="true" focusable="false">${contenu}</svg>`;
 /** Un charme, prêt à poser dans la page. */
-export const charme = (nom: Charme, classe = '') => svg('0 0 64 64', `charme ${classe}`.trim(), CHARMES[nom]);
+export const charme = (nom: Charme, classe = '') => svg('0 0 64 64', `charme ch-${nom.replace('thé', 'the')} ${classe}`.trim(), CHARMES[nom]);
 export const cerfVolant = (classe = '') => svg('0 0 64 110', `charme ${classe}`.trim(), LOSANGE);
 export const carpe = (classe = '') => svg('0 0 120 64', `charme ${classe}`.trim(), CARPE);
 /** Un pétale de cerisier. */
@@ -53,15 +55,15 @@ export const CHARME_PALIER = { decouverte: 'mochi', vert: 'onigiri', orange: 'da
 export const AUTOCOLLANTS: Charme[] = ['etoile', 'sakura', 'grue', 'onigiri', 'lanterne', 'nuage', 'momiji', 'dango', 'thé', 'daruma', 'mochi', 'maneki'];
 /** Ceux qu'un élève peut choisir comme image, à côté de son pseudo. */
 export const AVATARS = ['maneki', 'onigiri', 'daruma', 'etoile', 'sakura', 'mochi', 'dango', 'lanterne'] as const satisfies Charme[];
-export const NOMS_AVATARS: Record<(typeof AVATARS)[number], string> = {
-  maneki: 'Chat porte-bonheur',
-  onigiri: 'Boule de riz',
-  daruma: 'Daruma',
-  etoile: 'Étoile',
-  sakura: 'Fleur de cerisier',
-  mochi: 'Mochi',
-  dango: 'Brochette de dangos',
-  lanterne: 'Lanterne',
+export const NOMS_AVATARS: Record<(typeof AVATARS)[number], Mots> = {
+  maneki: { kawaii: 'Chat porte-bonheur', retro: 'Dragon', science: 'Bras robot' },
+  onigiri: { kawaii: 'Boule de riz', retro: 'Chauve-souris', science: 'Microscope' },
+  daruma: { kawaii: 'Daruma', retro: 'Golem', science: 'Cuve d’ADN' },
+  etoile: { kawaii: 'Étoile', retro: 'Étoile', science: 'Petit robot' },
+  sakura: { kawaii: 'Fleur de cerisier', retro: 'Pièce d’or', science: 'Plante' },
+  mochi: { kawaii: 'Mochi', retro: 'Blob', science: 'Fiole' },
+  dango: { kawaii: 'Brochette de dangos', retro: 'Robot', science: 'Ordinateur' },
+  lanterne: { kawaii: 'Lanterne', retro: 'Potion', science: 'Lampe' },
 };
 
 /**

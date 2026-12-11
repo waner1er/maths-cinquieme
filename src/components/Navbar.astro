@@ -2,9 +2,12 @@
 /**
  * Bandeau du haut : une pilule par domaine, dans son pastel, puis les cours et les
  * automatismes. La pilule en cours est marquée par app.ts (aria-current), qui connaît
- * l'adresse. À droite, le jardin de l'élève, rempli par scripts/suivi.ts.
+ * l'adresse. À droite, le jardin de l'élève, rempli par scripts/suivi.ts,
+ * et le menu des univers.
  */
+import MenuUnivers from './MenuUnivers.astro';
 import { charme } from '../lib/decors';
+import { MOTS, trois } from '../lib/univers';
 import { LOCAL } from '../lib/local';
 import { DOMAINES } from '../lib/types';
 import { COURS, NOMS_BANDEAU, chemin, cleDomaine, lieuAutomatismes, type Teinte } from '../lib/navigation';
@@ -27,11 +30,12 @@ const pages: { href: string; teinte: Teinte; nom: string; court: string }[] = [
     {
       pages.map((p) => (
         <a class:list={[pilule, p.teinte === 'cours' && 'lg:ml-auto']} href={`/${p.href}`} data-teinte={p.teinte} data-lien-domaine={p.teinte} aria-current={p.teinte === courant ? 'true' : undefined}>
-          <span class="min-[1440px]:hidden">{p.court}</span>
-          <span class="max-[1439px]:hidden">{p.nom}</span>
+          <span class="min-[1680px]:hidden">{p.court}</span>
+          <span class="max-[1679px]:hidden">{p.nom}</span>
         </a>
       ))
     }
   </nav>
-  <a class={`compte ${pilule} max-lg:ml-auto`} href="/compte" data-teinte="progres" aria-current={courant === 'progres' ? 'true' : undefined}>{LOCAL ? 'Se connecter' : 'Mon jardin'}</a>
+  <MenuUnivers />
+  <a class={`compte ${pilule}`} href="/compte" data-teinte="progres" aria-current={courant === 'progres' ? 'true' : undefined}><Fragment set:html={LOCAL ? 'Se connecter' : trois(MOTS.jardin)} /></a>
 </header>

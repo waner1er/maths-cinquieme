@@ -1,5 +1,5 @@
 /**
- * Le renard accompagne l'élève : ce qu'il ressent (une émotion de renard.ts) et
+ * Le compagnon de l'élève (le renard, ou celui de l'univers choisi, univers/avatars.ts) : ce qu'il ressent (une émotion de renard.ts) et
  * ce qu'il dit (une petite bulle) à chaque moment de l'exercice.
  *
  * Module pur : pas de DOM, pas de minuterie. L'heure est donnée à chaque appel,
@@ -101,6 +101,8 @@ export class Compagnon {
   constructor(
     maintenant = 0,
     private readonly hasard: () => number = Math.random,
+    /** Phrases de l'univers en cours (univers/avatars.ts), à la place de celles du renard. */
+    public phrases: Partial<Record<Evenement, readonly string[]>> = {},
   ) {
     this.geste = maintenant;
     this.parole = maintenant;
@@ -115,7 +117,8 @@ export class Compagnon {
     const actuelle = this.humeur(maintenant).emotion;
     // La fenêtre se ferme aussi quand on change de vue : le renard est alors déjà passé à autre chose.
     if (evenement === 'ficheFermee' && actuelle !== 'lecture') return;
-    const { etapes, bulles, apresSalut } = REACTIONS[evenement];
+    const { etapes, apresSalut } = REACTIONS[evenement];
+    const bulles = this.phrases[evenement] ?? REACTIONS[evenement].bulles;
     const salut = apresSalut && actuelle === 'salut' ? this.plan.filter((p) => p.emotion === 'salut') : [];
     let debut = salut.at(-1)?.fin ?? maintenant;
     this.geste = maintenant;

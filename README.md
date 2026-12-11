@@ -15,7 +15,8 @@ lutin), au doigt ou au clavier. Mode
 « Automatismes » : questions courtes (tables, carrés, décimaux, fractions,
 pourcentages, divisibilité, droites graduées, probabilités, symétries),
 chronomètre facultatif et défi du jour. Un renard animé, que l'on peut masquer,
-accompagne et encourage l'élève. Chaque thème a aussi son cours (explication, règle,
+accompagne et encourage l'élève. Trois univers, au choix dans le bandeau : kawaii (le
+renard), rétro gaming (un héros) et scientifique (un vieux professeur). Chaque thème a aussi son cours (explication, règle,
 méthode, exemple, piège), et `/cours` les rassemble tous.
 
 Le site existe en deux versions :
@@ -54,7 +55,8 @@ npm run local -- --reseau   # aussi pour les autres appareils de la maison (tabl
 ```
 
 L'élève crée son compte depuis « Se connecter » : un pseudo, un mot de passe, un
-porte-bonheur. Sans compte, le site marche, mais rien n'est enregistré. Tout est dans un seul fichier,
+porte-bonheur. Le compte retient aussi son univers : il le retrouve en se connectant, et peut
+en changer quand il veut sans rien perdre. Sans compte, le site marche, mais rien n'est enregistré. Tout est dans un seul fichier,
 `donnees/maths5e.sqlite` : pour le sauvegarder, arrêter le site et copier le dossier
 `donnees/`. Il n'est jamais envoyé sur GitHub.
 
@@ -105,6 +107,7 @@ construit).
 - `src/lib/catalogue.ts` : tous les thèmes (titres, chapitres, notions) ; `src/lib/domaines/` : générateurs et fiches de chaque domaine
 - `src/lib/lecons/` : les cours, une leçon par thème ; `src/pages/cours.astro` : leur sommaire
 - `src/lib/decors.ts`, `src/components/Decor.astro`, `src/styles/decor.css` : décors (étoiles, cerf-volant, paysage…)
+- `src/univers/` : les trois univers, un dossier chacun (style, dessins, compagnon) ; `src/lib/univers.ts` : leur liste et leurs mots ; `public/univers/` : leurs images, découpées par `scripts/univers.py`
 - `serveur/` : version locale, base SQLite, comptes et API ; `src/lib/essai.ts` : la même chose dans le navigateur, pour la version d'essai ; `src/lib/suivi.ts` : état des notions, difficultés, conseils
 - `CREDITS.md` : origine et droits des dessins et des polices
 - `scripts/relatif.mjs` : rend les liens relatifs après le build

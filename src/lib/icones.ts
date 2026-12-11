@@ -8,7 +8,7 @@ const P = 'fill="var(--aplat)"';
 const B = 'fill="var(--blanc)"';
 const ENCRE = 'fill="currentColor" stroke="none"';
 /** Deux yeux et un sourire. */
-const visage = (x: number, y: number) => `<circle cx="${x - 5}" cy="${y}" r="2" ${ENCRE}/><circle cx="${x + 5}" cy="${y}" r="2" ${ENCRE}/><path d="M${x - 2.5} ${y + 3.5}q2.5 2.6 5 0" stroke-width="2.4"/>`;
+const visage = (x: number, y: number) => `<g class="visage"><circle cx="${x - 5}" cy="${y}" r="2" ${ENCRE}/><circle cx="${x + 5}" cy="${y}" r="2" ${ENCRE}/><path d="M${x - 2.5} ${y + 3.5}q2.5 2.6 5 0" stroke-width="2.4"/></g>`;
 const pale = (angle: number, fond: string) => `<path d="M32 28V8c8 0 14 6 14 12 0 5-6 8-14 8z" ${fond} transform="rotate(${angle} 32 28)"/>`;
 
 /** Une icône par chapitre (clés de `cleChapitre`), plus les automatismes. */

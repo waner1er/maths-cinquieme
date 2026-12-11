@@ -7,6 +7,8 @@ import { DUREE_SESSION, cleDuPseudo, eleveDeSession, erreurMotDePasse, erreurPse
 const COOKIE = 'maths5e';
 const NIVEAUX = ['decouverte', 'vert', 'orange', 'rouge', 'defi'];
 const MODES = ['theme', 'ciblee', 'melange', 'jour'];
+/** Les univers du site (src/lib/univers.ts). */
+const UNIVERS = ['kawaii', 'retro', 'science'];
 /** Réponses renvoyées pour la progression : largement assez pour juger. */
 const MAX_REPONSES = 3000;
 /** Cinq mots de passe faux de suite : une minute de pause. */
@@ -118,26 +120,27 @@ export function creerApi(bdd = ouvrirBdd()) {
 
   // ---------- Sans être connecté ----------
   const libres = {
-    'GET moi': ({ eleve }) => ({ eleve: eleve ? { pseudo: eleve.pseudo, avatar: eleve.avatar } : null }),
+    'GET moi': ({ eleve }) => ({ eleve: eleve ? { pseudo: eleve.pseudo, avatar: eleve.avatar, univers: eleve.univers } : null }),
 
     async 'POST inscription'({ corps, poserCookie }) {
       const erreur = erreurPseudo(corps.pseudo) ?? erreurMotDePasse(corps.motDePasse, corps.pseudo);
       if (erreur) throw new Refus(400, erreur);
       const pseudo = corps.pseudo.normalize('NFKC').trim();
       const choix = avatar(corps.avatar);
+      const univers = ouNull(corps.univers, (u) => parmi(u, UNIVERS));
       const cle = cleDuPseudo(pseudo);
       const empreinte = await hacher(corps.motDePasse);
-      const { changes, lastInsertRowid } = bdd.prepare('INSERT INTO eleves (pseudo, cle, empreinte, avatar, cree_le) VALUES (?, ?, ?, ?, ?) ON CONFLICT (cle) DO NOTHING').run(pseudo, cle, empreinte, choix, Date.now());
+      const { changes, lastInsertRowid } = bdd.prepare('INSERT INTO eleves (pseudo, cle, empreinte, avatar, univers, cree_le) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (cle) DO NOTHING').run(pseudo, cle, empreinte, choix, univers, Date.now());
       if (!changes) throw new Refus(409, 'Ce pseudo est déjà pris. Choisis-en un autre.');
       poserCookie(ouvrirSession(bdd, Number(lastInsertRowid)));
-      return { eleve: { pseudo, avatar: choix } };
+      return { eleve: { pseudo, avatar: choix, univers } };
     },
 
     async 'POST connexion'({ corps, poserCookie }) {
       if (typeof corps.pseudo !== 'string' || typeof corps.motDePasse !== 'string' || corps.motDePasse.length > 200) throw invalide();
       const cle = cleDuPseudo(corps.pseudo).slice(0, 60);
       bloque(cle);
-      const e = bdd.prepare('SELECT id, pseudo, avatar, empreinte FROM eleves WHERE cle = ?').get(cle);
+      const e = bdd.prepare('SELECT id, pseudo, avatar, univers, empreinte FROM eleves WHERE cle = ?').get(cle);
       const juste = e ? await verifier(corps.motDePasse, e.empreinte) : (await verifierPourRien(corps.motDePasse), false);
       if (!juste) {
         rate(cle);
@@ -145,7 +148,7 @@ export function creerApi(bdd = ouvrirBdd()) {
       }
       echecs.delete(cle);
       poserCookie(ouvrirSession(bdd, e.id));
-      return { eleve: { pseudo: e.pseudo, avatar: e.avatar } };
+      return { eleve: { pseudo: e.pseudo, avatar: e.avatar, univers: e.univers } };
     },
 
     'POST deconnexion'({ jeton, poserCookie }) {
@@ -185,6 +188,10 @@ export function creerApi(bdd = ouvrirBdd()) {
 
     'POST compte/avatar'({ eleve, corps }) {
       bdd.prepare('UPDATE eleves SET avatar = ? WHERE id = ?').run(avatar(corps.avatar), eleve.id);
+      return {};
+    },
+    'POST compte/univers'({ eleve, corps }) {
+      bdd.prepare('UPDATE eleves SET univers = ? WHERE id = ?').run(parmi(corps.univers, UNIVERS), eleve.id);
       return {};
     },
     async 'POST compte/mot-de-passe'({ eleve, corps, poserCookie }) {

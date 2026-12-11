@@ -1,6 +1,6 @@
 # Historique du projet : ce qui a été fait
 
-État au 2 décembre 2026 (lot 2, phase 0, cinq paliers, fractions et « démontrer / réfuter », fiches méthode et indices, bilan de cours ; depuis le 2 décembre, aucune progression enregistrée, voir « Plus aucune progression enregistrée » ; phase 4, automatismes et défi du jour ; phase 3, données, proportionnalité, probabilités et fonctions ; phase 5, espace et géométrie, et découpage en trois pages ; phase 6, pensée informatique, quatrième page). Le 11 décembre 2026 : un renard animé accompagne l'élève sur les quatre pages ; nouvel habillage, décors, cours et version locale avec comptes. Toutes les phases prévues sont faites ; les pistes pour une évolution future sont dans docs/PLAN-EVOLUTION.md, section 8. Site en ligne : <https://waner1er.github.io/maths-cinquieme/>
+État au 2 décembre 2026 (lot 2, phase 0, cinq paliers, fractions et « démontrer / réfuter », fiches méthode et indices, bilan de cours ; depuis le 2 décembre, aucune progression enregistrée, voir « Plus aucune progression enregistrée » ; phase 4, automatismes et défi du jour ; phase 3, données, proportionnalité, probabilités et fonctions ; phase 5, espace et géométrie, et découpage en trois pages ; phase 6, pensée informatique, quatrième page). Le 11 décembre 2026 : un renard animé accompagne l'élève sur les quatre pages ; nouvel habillage, décors, cours et version locale avec comptes ; trois univers au choix. Toutes les phases prévues sont faites ; les pistes pour une évolution future sont dans docs/PLAN-EVOLUTION.md, section 8. Site en ligne : <https://waner1er.github.io/maths-cinquieme/>
 Dépôt : <https://github.com/waner1er/maths-cinquieme>
 
 ## Objectif de départ
@@ -1335,6 +1335,33 @@ données.
 connue : il a été remplacé par un personnage original, et l'image retirée. Ses émotions et
 ses réactions ne changent pas. Origine de chaque dessin et police : `CREDITS.md`, page
 `/credits`.
+
+## Trois univers au choix (11 décembre 2026)
+
+Un menu, dans le bandeau de toutes les pages, change l'univers du site. Les exercices, les
+cours, les adresses et la progression sont les mêmes ; le décor, les couleurs, les dessins, le
+compagnon et quelques mots changent.
+
+| | Kawaii | Rétro gaming | Scientifique |
+|---|---|---|---|
+| Compagnon | le renard | un héros aux cheveux verts | un vieux professeur à lunettes |
+| Décor | collines, mont Fuji, cerisiers | ville en ruine au coucher du soleil, poutres | laboratoire, tuyaux, lampes |
+| Série | un fil de perles | une barre de vie, face à un adversaire | des éprouvettes |
+| Progression | le jardin | la partie | le carnet de labo |
+
+- **Séparation** : `<html data-univers>` est toujours posé, avant le premier affichage. Un dossier
+  par univers (`src/univers/`). Le style de kawaii fait partie de la feuille du site ; les deux
+  autres sont servis à part (`/univers/retro.css`, `/univers/science.css`). Les images d'un
+  univers ne sont téléchargées que s'il est choisi.
+- **Compagnons** : les 23 émotions du renard existent dans les trois univers. Le renard est un
+  dessin ; les deux autres, une planche dont on déplace le cadrage.
+- **Comptes (version locale)** : l'univers est dans le compte (colonne `eleves.univers`, seconde
+  étape du schéma de la base). L'inscription garde celui affiché, la connexion y ramène aussitôt,
+  un changement dans le menu met le compte à jour (`POST /api/compte/univers`). La progression et
+  l'emblème sont les mêmes dans les trois : changer d'univers ne fait rien perdre (décision 12).
+- **Images** : découpées par `scripts/univers.py`. Origine et droits : `CREDITS.md`.
+- **Tests** : `tests/univers.test.ts` (mots, portraits, une image par émotion, un dessin par
+  dessin kawaii, styles qui ne débordent pas et sans adresse absolue).
 
 ## Écarts assumés par rapport à la demande initiale
 

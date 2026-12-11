@@ -1,7 +1,8 @@
 // La page du compte, ou du jardin dans la version d'essai (src/pages/compte.astro).
 import { LOCAL } from '../lib/local';
 import { demarrerEcran } from './ecran';
-import { ErreurApi, adresse, afficherCompte, api, avatarEleve, eleveConnecte, type Eleve } from './suivi';
+import { ErreurApi, accorderUnivers, adresse, afficherCompte, api, avatarEleve, eleveConnecte, type Eleve } from './suivi';
+import { univers } from './univers';
 
 demarrerEcran();
 
@@ -101,11 +102,13 @@ else {
   $('.visiteur').hidden = false;
   if (LOCAL)
     envoyer($<HTMLFormElement>('#connexion'), async ({ pseudo, motDePasse }) => {
-    await api('connexion', { pseudo, motDePasse });
-    versProgression();
-  });
+      const { eleve } = await api<{ eleve: Eleve }>('connexion', { pseudo, motDePasse });
+      // Dans son univers, dès la page suivante.
+      accorderUnivers(eleve);
+      versProgression();
+    });
   envoyer($<HTMLFormElement>('#inscription'), async ({ pseudo, motDePasse, avatar }) => {
-    await api('inscription', { pseudo, motDePasse, avatar });
+    await api('inscription', { pseudo, motDePasse, avatar, univers: univers() });
     versProgression();
   });
 }

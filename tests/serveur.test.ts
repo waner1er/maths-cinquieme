@@ -5,6 +5,7 @@ import { creerServeur } from '../serveur/serveur.mjs';
 import { INFOS_AUTOMATISMES, INFOS_THEMES } from '../src/lib/catalogue';
 import { AVATARS } from '../src/lib/decors';
 import { PIEGES } from '../src/lib/pieges';
+import { UNIVERS } from '../src/lib/univers';
 
 const MDP = 'mot-de-passe-essai';
 let base: string;
@@ -43,11 +44,34 @@ const reponse = (plus: object = {}) => ({ serie: { id: 'abc123', theme: 'priorit
 describe('comptes', () => {
   it('inscription, déconnexion, connexion', async () => {
     const n = await inscrire('Léa');
-    expect((await n.demander('moi')).corps.eleve).toEqual({ pseudo: 'Léa', avatar: 'maneki' });
+    expect((await n.demander('moi')).corps.eleve).toEqual({ pseudo: 'Léa', avatar: 'maneki', univers: null });
     await n.demander('deconnexion', {});
     expect((await n.demander('moi')).corps.eleve).toBeNull();
     expect((await n.demander('connexion', { pseudo: ' LÉA ', motDePasse: MDP })).code).toBe(200);
     expect((await n.demander('moi')).corps.eleve.pseudo).toBe('Léa');
+  });
+  it('l’univers suit l’élève, et peut changer sans toucher à sa progression', async () => {
+    for (const { id } of UNIVERS) {
+      const n = navigateur();
+      const r = await n.demander('inscription', { pseudo: `Tom ${id}`, motDePasse: MDP, avatar: 'maneki', univers: id });
+      expect(r.corps.eleve.univers).toBe(id);
+      await n.demander('reponses', reponse());
+      const avant = (await n.demander('suivi')).corps;
+      for (const autre of UNIVERS) expect((await n.demander('compte/univers', { univers: autre.id })).code).toBe(200);
+      expect((await n.demander('suivi')).corps).toEqual(avant);
+      await n.demander('compte/univers', { univers: id });
+      await n.demander('deconnexion', {});
+      // Depuis un autre navigateur : le même univers.
+      const ailleurs = navigateur();
+      expect((await ailleurs.demander('connexion', { pseudo: `Tom ${id}`, motDePasse: MDP })).corps.eleve.univers).toBe(id);
+      expect((await ailleurs.demander('moi')).corps.eleve.univers).toBe(id);
+    }
+  });
+  it('un univers inconnu est refusé, et il faut être connecté pour en changer', async () => {
+    const n = await inscrire('Tom');
+    expect((await n.demander('compte/univers', { univers: 'pirate' })).code).toBe(400);
+    expect((await navigateur().demander('compte/univers', { univers: 'retro' })).code).toBe(401);
+    expect((await navigateur().demander('inscription', { pseudo: 'Léa', motDePasse: MDP, avatar: 'maneki', univers: 'pirate' })).code).toBe(400);
   });
   it('le cookie n’est lisible ni par les scripts ni par d’autres sites', async () => {
     const r = await navigateur().demander('inscription', { pseudo: 'Tom', motDePasse: MDP, avatar: 'etoile' });
