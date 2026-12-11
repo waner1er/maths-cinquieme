@@ -34,6 +34,8 @@ docs/HISTORIQUE.md.
 - [x] **Phase 6** : pensée informatique (7 thèmes, programmes par blocs affichés,
   lutin sur une grille avec réponse au clic), quatrième page `informatique.html`
   (fait le 2 décembre 2026).
+- [x] **Le renard** (hors plan) : avatar animé qui accompagne l'élève sur les quatre
+  pages (fait le 11 décembre 2026).
 - **Toutes les phases prévues sont faites** (2 décembre 2026). Pas d'étape en
   cours : l'application est considérée comme complète. Les points non couverts
   sont gardés dans la section 8, « Pistes pour une évolution future », au cas où.

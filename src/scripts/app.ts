@@ -26,6 +26,8 @@ import { fiche, exempleFiche, bilanSerie } from '../lib/cours/base';
 import { reconnaitrePiege } from '../lib/pieges';
 import { ScoreSerie, ecrireScore, POINT } from '../lib/score';
 import { typo } from '../lib/format';
+import { evenementFin } from '../lib/compagnon';
+import { installerRenard, reagir, renardFiche, suffixeVisite } from './avatar';
 
 const app = document.getElementById('app')!;
 
@@ -112,6 +114,8 @@ function typographier(racine: Node) {
 }
 new MutationObserver((mutations) => {
   for (const m of mutations) {
+    // Rien à corriger dans un dessin (celui du renard change vingt fois par seconde).
+    if (m.target instanceof SVGElement) continue;
     if (m.type === 'characterData') corrigerTexte(m.target as Text);
     else m.addedNodes.forEach(typographier);
   }
@@ -126,6 +130,7 @@ document.body.append(dialogue);
 dialogue.addEventListener('click', (e) => {
   if (e.target === dialogue) dialogue.close();
 });
+dialogue.addEventListener('close', () => reagir('ficheFermee'));
 
 /**
  * Ouvre les fiches méthode des notions données. Une seule fiche : affichée en
@@ -155,13 +160,14 @@ function ouvrirFiches(ids: string[], options: { eviter?: Question; intro?: strin
   const corps = el(
     'div',
     { class: 'fiches-corps' },
-    el('div', { class: 'fiches-entete' }, el('h2', { id: 'titre-fiches' }, 'Revoir la méthode'), fermer),
+    el('div', { class: 'fiches-entete' }, renardFiche, el('h2', { id: 'titre-fiches' }, 'Revoir la méthode'), fermer),
     ...(options.intro ? [el('p', { class: 'intro' }, options.intro)] : []),
     ...contenu,
   );
   dialogue.replaceChildren(corps);
   empilerFractions(corps);
   dialogue.showModal();
+  reagir('fiche');
   corps.scrollTop = 0;
 }
 
@@ -366,6 +372,10 @@ function jouerSerie(cfg: ConfigSerie) {
     const avecAides = niveau !== 'defi' && !cfg.sansAide;
     majProgression();
     chrono?.demarrer();
+    // Le renard : déterminé au début d'un Défi, stressé par le chronomètre, sinon il
+    // réfléchit. Il ne parle pas à chaque question.
+    const defi = index === 0 && document.body.dataset.niveau === 'defi';
+    reagir(defi ? 'defi' : chrono ? 'chrono' : 'question', index % 3 === 0);
     const retour = el('div', { class: 'retour-reponse', role: 'status' });
     const blocs: Node[] = [];
     if (q.exemple) blocs.push(blocExemple(q.exemple), el('p', { class: 'a-toi' }, 'À toi !'));
@@ -400,6 +410,7 @@ function jouerSerie(cfg: ConfigSerie) {
       if (termine || montres >= indices.length) return;
       demandes++;
       montrerIndice();
+      reagir('indice');
     });
     majIndice();
     if (niveau === 'decouverte' && indices.length) montrerIndice();
@@ -442,6 +453,7 @@ function jouerSerie(cfg: ConfigSerie) {
         );
         empilerFractions(retour);
       }
+      reagir(!juste ? 'faux' : gagnes < POINT ? 'justeIndice' : 'juste');
       majProgression();
       suivant.hidden = false;
       suivant.focus();
@@ -467,6 +479,7 @@ function jouerSerie(cfg: ConfigSerie) {
         if (v.statut === 'presque' || v.statut === 'invalide') {
           retour.className = `retour-reponse ${v.statut}`;
           retour.replaceChildren(el('strong', {}, v.message ?? 'Réessaie.'));
+          reagir(v.statut === 'presque' ? 'presque' : 'illisible');
           return;
         }
         conclure(saisie, v.statut === 'juste', () => {
@@ -529,6 +542,7 @@ function jouerSerie(cfg: ConfigSerie) {
       if (v.statut === 'presque' || v.statut === 'invalide') {
         retour.className = `retour-reponse ${v.statut}`;
         retour.replaceChildren(el('strong', {}, v.message ?? 'Réessaie.'));
+        reagir(v.statut === 'presque' ? 'presque' : 'illisible');
         champ.focus();
         return;
       }
@@ -592,6 +606,7 @@ function jouerSerie(cfg: ConfigSerie) {
     compteur.textContent = 'Série terminée';
     chrono?.arreter();
     cfg.terminer(points, zone, chrono?.ecoule());
+    reagir(evenementFin(points.score, taille));
     empilerFractions(zone);
     window.scrollTo(0, 0);
   }
@@ -875,6 +890,7 @@ function vueAutomatismes() {
   caseChrono.checked = reglages.chronometre;
   caseChrono.addEventListener('change', () => {
     reglages.chronometre = caseChrono.checked;
+    reagir(caseChrono.checked ? 'chrono' : 'repos');
   });
   const reglage = el(
     'div',
@@ -978,11 +994,12 @@ function router() {
   const t = idTheme ? trouverTheme(idTheme) : undefined;
   window.scrollTo(0, 0);
   if (dialogue.open) dialogue.close();
+  reagir('repos');
   // Thème d'une autre page (adresse d'avant le découpage, lien tapé à la main) : on y va.
   const ailleurs = idTheme && !t ? pageDuTheme(idTheme) : undefined;
-  if (ailleurs && ailleurs !== PAGE) return location.replace(FICHIER_PAGE[ailleurs] + location.hash);
+  if (ailleurs && ailleurs !== PAGE) return location.replace(FICHIER_PAGE[ailleurs] + suffixeVisite() + location.hash);
   // Les pages de domaine n'ont ni accueil ni automatismes : ils sont sur index.html.
-  if (PAGE !== 'index' && !t) return location.replace(idTheme ? FICHIER_PAGE.index + location.hash : ACCUEIL);
+  if (PAGE !== 'index' && !t) return location.replace(FICHIER_PAGE.index + suffixeVisite() + (idTheme ? location.hash : `#${PAGE}`));
   if (idTheme === 'automatismes') {
     if (niveau === 'jour') return vueDefiDuJour();
     if (estNiveau(niveau)) return vueSerieAutomatismes(niveau);
@@ -1001,6 +1018,7 @@ function router() {
  * modules partagés entre pages n'est pas garanti au build.
  */
 export function demarrer() {
+  installerRenard();
   window.addEventListener('hashchange', router);
   router();
 }

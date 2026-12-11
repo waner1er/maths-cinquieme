@@ -1,6 +1,6 @@
 # Historique du projet : ce qui a été fait
 
-État au 2 décembre 2026 (lot 2, phase 0, cinq paliers, fractions et « démontrer / réfuter », fiches méthode et indices, bilan de cours ; depuis le 2 décembre, aucune progression enregistrée, voir « Plus aucune progression enregistrée » ; phase 4, automatismes et défi du jour ; phase 3, données, proportionnalité, probabilités et fonctions ; phase 5, espace et géométrie, et découpage en trois pages ; phase 6, pensée informatique, quatrième page). Toutes les phases prévues sont faites ; les pistes pour une évolution future sont dans docs/PLAN-EVOLUTION.md, section 8. Site en ligne : <https://waner1er.github.io/maths-cinquieme/>
+État au 2 décembre 2026 (lot 2, phase 0, cinq paliers, fractions et « démontrer / réfuter », fiches méthode et indices, bilan de cours ; depuis le 2 décembre, aucune progression enregistrée, voir « Plus aucune progression enregistrée » ; phase 4, automatismes et défi du jour ; phase 3, données, proportionnalité, probabilités et fonctions ; phase 5, espace et géométrie, et découpage en trois pages ; phase 6, pensée informatique, quatrième page). Le 11 décembre 2026 : un renard animé accompagne l'élève sur les quatre pages. Toutes les phases prévues sont faites ; les pistes pour une évolution future sont dans docs/PLAN-EVOLUTION.md, section 8. Site en ligne : <https://waner1er.github.io/maths-cinquieme/>
 Dépôt : <https://github.com/waner1er/maths-cinquieme>
 
 ## Objectif de départ
@@ -31,6 +31,7 @@ src/
   pages/informatique.astro   Pensée informatique (informatique.html)
   layouts/Page.astro         mise en page commune aux quatre pages
   scripts/app.ts             interface : thèmes, niveaux, exercices, score, figures interactives
+  scripts/avatar.ts          le renard à l'écran : dessin animé, bulle, bouton pour le masquer
   scripts/page-*.ts          point d'entrée de chaque page : enregistre son domaine, puis demarrer()
   styles/global.css          styles (mobile d'abord, couleur du niveau en accent)
   lib/
@@ -54,6 +55,8 @@ src/
     mesures.ts               réponses avec π (exacte ou arrondi annoncé), unités
     automatismes.ts          série mélangée des automatismes, défi du jour (graine = date)
     chrono.ts                chronomètre des automatismes (réglage de la visite, désactivé par défaut)
+    renard.ts                dessin du renard (23 émotions, pantin SVG animé)
+    compagnon.ts             réactions du renard : quelle émotion, quelle phrase, pendant combien de temps
     score.ts                 points d'une série : 1 point, ou un demi-point après un indice
     cours/                   fiches méthode, une par notion, rangées par chapitre (donnees.ts : phase 3, geometrie.ts : phase 5) ; base.ts : registre des fiches
     generators/              un fichier par thème (auto-*.ts : automatismes)
@@ -69,6 +72,7 @@ tests/
   geometrie.test.ts        phase 5 : registre, clic, π, réponses recalculées, patrons, symétries
   informatique.test.ts     phase 6 : registre, réponses recalculées par un interpréteur écrit dans le test, accessibilité, pièges
   pages.test.ts            une page ne connaît que les thèmes et fiches de son domaine (pages-informatique.test.ts : informatique.html)
+  renard.test.ts, compagnon.test.ts  dessin du renard ; ses réactions, dans l'ordre et à l'heure
 scripts/inline.mjs           post-build : JS regroupé (rolldown) et intégré dans chaque page HTML
 .github/workflows/deploy.yml tests + build + publication GitHub Pages
 ```
@@ -1167,6 +1171,60 @@ avec annonce, choix d'une branche avec piège reconnu, fiches. Deux retouches
 après relecture des captures (annonce « point placé ici » remplacée par « case
 choisie » ; « 90 » et « ° » séparés par une espace). Aucun débordement, aucune
 écriture dans le stockage, aucune erreur JS.
+
+## Le renard accompagne l'élève (11 décembre 2026)
+
+**Ce que voit l'élève.** Un renard animé, présent en continu sur les quatre pages,
+réagit à ce qui se passe et dit un mot d'encouragement dans une petite bulle (six
+secondes). Au repos il respire, cligne des yeux, regarde autour de lui.
+
+| Moment | Émotion | Durée |
+|---|---|---|
+| Ouverture d'une page | salut | 4 s |
+| Question affichée | réfléchit, puis repos (bulle à la 1re question, puis une fois sur trois) | 6 s |
+| Début d'un Défi, défi du jour | déterminé, puis réfléchit | 5 s + 6 s |
+| Chronomètre activé, question chronométrée | stressé | 4 s |
+| Réponse juste | content | 4 s |
+| Réponse presque juste ou illisible | encourage | 5 s |
+| Réponse fausse | oups, puis explique | 2 s + 8 s |
+| Indice demandé | idée | 4 s |
+| Fiche méthode ouverte | lecture (il passe dans la fenêtre) | jusqu'à la fermeture |
+| Fin de série, 10/10 | champion | 10 s |
+| Fin de série, 5/10 ou plus | victoire | 7 s |
+| Fin de série, moins de 5/10 | encourage : pas de confettis après une série ratée | 6 s |
+| Deux minutes sans un geste | bâille, puis dort ; se réveille au premier geste | |
+
+Jamais de colère, de bouderie ni de tristesse (vérifié par un test).
+
+**Sa place.** Réservée, jamais par-dessus la page : jusqu'à 1099 px, dans l'en-tête,
+qui reste en haut de l'écran (sauf téléphone à l'horizontale) ; à partir de
+1100 px, dans une colonne de 14rem à droite, en bas. `scroll-padding-top` évite
+qu'un élément qui prend le focus se glisse sous l'en-tête. Sous 640 px, le
+sous-titre du site disparaît pour laisser la place à la bulle.
+
+**Le masquer.** Bouton « × » (téléphone) ou « Masquer le renard », qui devient
+« Afficher le renard ». Rien n'est enregistré : le choix vit dans la mémoire de la
+page et passe d'une page à l'autre dans l'adresse (`?renard=masque`). Il se perd
+si l'on ferme l'onglet ou si l'on recharge la page où l'on a cliqué.
+
+**Comment c'est fait.**
+
+- `compagnon.ts` : module pur, sans minuterie. L'heure est donnée à chaque appel,
+  l'émotion et la bulle s'en déduisent ; tout se teste sans navigateur. Pour
+  changer une phrase, une émotion ou une durée : le tableau `REACTIONS`.
+- `avatar.ts` : 20 dessins par seconde (environ 0,5 ms chacun sur ordinateur). Animation arrêtée
+  quand l'onglet est caché ou le renard masqué. Avec `prefers-reduced-motion` :
+  image fixe (t = 0), redessinée seulement quand l'émotion change.
+- `app.ts` appelle `reagir('juste')`, `reagir('indice')`… aux moments du tableau.
+- Accessibilité : renard et bulle cachés aux lecteurs d'écran (la bulle ne dit rien
+  qui ne soit déjà à l'écran), bouton accessible au clavier.
+
+Tests : 1782, dont 32 pour les réactions (`tests/compagnon.test.ts`). Vérifié dans
+Chrome headless (`file://`), clair et sombre : chaque réaction du tableau
+reconnue à l'écran, inactivité, onglet caché, mouvement réduit, masquage d'une page
+à l'autre. De 320 à 1920 px (11 tailles, 8 vues) : aucun débordement, aucun bouton,
+champ ou lien caché par l'en-tête. Aucune écriture dans le stockage, aucune erreur
+JS. Pages : 271, 178, 171 et 150 Ko.
 
 ## Écarts assumés par rapport à la demande initiale
 

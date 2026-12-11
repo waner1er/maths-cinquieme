@@ -14,7 +14,8 @@ figure (placer un point, cocher des cases, toucher la case d'arrivée d'un
 lutin), au doigt ou au clavier. Mode
 « Automatismes » : questions courtes (tables, carrés, décimaux, fractions,
 pourcentages, divisibilité, droites graduées, probabilités, symétries),
-chronomètre facultatif et défi du jour. Rien n'est enregistré : pas de compte,
+chronomètre facultatif et défi du jour. Un renard animé, que l'on peut masquer,
+accompagne et encourage l'élève. Rien n'est enregistré : pas de compte,
 pas de score gardé, chaque série est indépendante. Site 100 % statique : Astro +
 TypeScript, sans backend.
 
