@@ -59,9 +59,8 @@ Toutes les phases prévues sont faites. Ce qui reste est trié ci-dessous.
 - [ ] **Les PDF de la Course aux nombres** : les 17 sujets de `courses/CAN_5e/` sont dans le
   dépôt, qui est public, sans que leurs droits aient été vérifiés. Le site ne s'en sert pas.
   Les questions recopiées sur le site posent la même question ; `CREDITS.md` n'en parle pas.
-- [ ] **Le workflow en double** : `.github/workflows/astro.yml` échoue à chaque push (Node 20,
-  trop ancien pour Astro 7). S'il marchait, il publierait sans les tests ni
-  `scripts/relatif.mjs`. `deploy.yml` suffit.
+- [x] **Le workflow en double** : `astro.yml`, qui échouait à chaque push, est supprimé ;
+  `deploy.yml` reste le seul déploiement (fait le 11 décembre 2026).
 - [ ] **L'espace parent** (en local seulement) : le plan est prêt, il attend un accord.
 
 **2. À finir : la Course aux nombres**
