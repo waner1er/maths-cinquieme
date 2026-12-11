@@ -1,13 +1,14 @@
 ---
 /**
- * Accueil d'un domaine : ses chapitres pendus au fil, et les fiches du
- * chapitre choisi. Écrit ici en entier, sur toutes les pages du domaine : app.ts le
- * montre ou le cache selon l'adresse.
+ * Accueil d'un domaine : ses chapitres pendus au fil, puis toutes ses fiches, chapitre par
+ * chapitre (le fil y descend). Rien n'y est jamais caché : un exercice absent de l'écran est
+ * un exercice perdu. Écrit ici en entier, sur toutes les pages du domaine : app.ts le montre
+ * ou le cache selon l'adresse.
  */
 import Dessins from './Dessins.astro';
 import Guirlande from './Guirlande.astro';
 import SubjectCard from './SubjectCard.astro';
-import { INFOS_THEMES } from '../lib/catalogue';
+import { AUTOMATISMES_DU_CHAPITRE, INFOS_AUTOMATISMES, INFOS_THEMES } from '../lib/catalogue';
 import { chemin, cleChapitre, cleDomaine, lieuAutomatismes, lieuTheme, type Lieu } from '../lib/navigation';
 import { DOMAINES } from '../lib/types';
 import { VIGNETTES } from '../lib/vignettes';
@@ -25,8 +26,7 @@ const enListe = (resume: string) => (SUITE.test(resume) || !resume.includes(', '
 
 const domaine = DOMAINES.find((d) => d.page === page)!;
 const ailleurs = lieu.theme !== undefined || lieu.chapitre === 'Automatismes';
-const choisi = !ailleurs && lieu.chapitre ? lieu.chapitre : domaine.chapitres[0];
-const chapitres = domaine.chapitres.map((nom) => ({ nom, cle: cleChapitre(nom), themes: INFOS_THEMES.filter((t) => t.chapitre === nom) }));
+const chapitres = domaine.chapitres.map((nom) => ({ nom, cle: cleChapitre(nom), themes: INFOS_THEMES.filter((t) => t.chapitre === nom), automatismes: INFOS_AUTOMATISMES.filter((t) => AUTOMATISMES_DU_CHAPITRE[nom]?.includes(t.id)) }));
 ---
 <section id="accueil" hidden={ailleurs} aria-labelledby="titre-accueil">
   <Dessins noms={chapitres.map((c) => c.cle)} />
@@ -40,7 +40,7 @@ const chapitres = domaine.chapitres.map((nom) => ({ nom, cle: cleChapitre(nom), 
   <Guirlande page={page} nom={domaine.nom} chapitres={domaine.chapitres} />
   {
     chapitres.map((c) => (
-      <section class="chapitre-accueil" data-chapitre-accueil={c.cle} hidden={c.nom !== choisi} aria-labelledby={`chapitre-${c.cle}`}>
+      <section class="chapitre-accueil" data-chapitre-accueil={c.cle} aria-labelledby={`chapitre-${c.cle}`}>
         <h2 id={`chapitre-${c.cle}`}>
           {c.nom} <span class="compte">{c.themes.length > 1 ? `${c.themes.length} fiches` : '1 fiche'}</span>
         </h2>
@@ -49,6 +49,19 @@ const chapitres = domaine.chapitres.map((nom) => ({ nom, cle: cleChapitre(nom), 
             <SubjectCard theme={t.id} rang={INFOS_THEMES.indexOf(t)} title={t.titre} subject={c.nom} description={t.resume} color={cleDomaine(page)} icon={c.cle} vignette={VIGNETTES[t.id]} href={`/${chemin(lieuTheme(t))}`} points={c.themes.length <= 2 ? t.attendus : enListe(t.resume)} />
           ))}
         </div>
+        {c.automatismes.length > 0 && (
+          <div class="de-tete">
+            <h3>De tête</h3>
+            <div class="grille">
+              {c.automatismes.map((t) => (
+                <a class="theme" href={`/${chemin(lieuTheme(t))}`}>
+                  <span class="titre">{t.titre}</span>
+                  <span class="resume">{t.resume}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
       </section>
     ))
   }

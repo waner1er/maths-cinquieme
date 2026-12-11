@@ -45,7 +45,7 @@ function piste(taille: number, course: boolean) {
     { class: 'piste', role: 'progressbar', 'aria-label': 'Questions faites', 'aria-valuemin': '0', 'aria-valuemax': String(taille), 'aria-valuenow': '0' },
     ...(course ? [el('div', { class: 'couloir' }, lievre)] : []),
     el('div', { class: 'couloir' }, eleve),
-    el('span', { class: 'arrivee' }),
+    el('span', { class: 'ligne-arrivee' }),
   );
   return {
     element,

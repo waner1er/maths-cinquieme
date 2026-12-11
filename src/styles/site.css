@@ -85,6 +85,11 @@ h2 { font-size: 1.5rem; line-height: 1.2; }
   .breloque .nom { font-size: 0.82rem; padding: 0.1rem 0.15rem; border-radius: 0.6rem; }
 }
 
+.chapitre-accueil { scroll-margin-top: 1rem; }
+.chapitre-accueil + .chapitre-accueil { margin-top: 3rem; }
+.de-tete { margin-top: 1.25rem; }
+.de-tete h3 { margin-bottom: 0.6rem; font-size: 1.15rem; color: var(--doux); }
+.de-tete .theme { border-color: var(--miel); }
 .chapitre-accueil h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; margin-bottom: 0.9rem; font-size: 1.75rem; }
 .compte { font-family: var(--font-sans); font-size: 1rem; font-weight: 600; color: var(--doux); }
 .sujets { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }

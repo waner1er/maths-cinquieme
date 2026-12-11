@@ -20,7 +20,7 @@ import { PATTE } from '../lib/icones';
 import { CHARME_PALIER, charme, hanamaru, type Charme } from '../lib/decors';
 import { creerSerieAutomatismes, dateDuJour, defiDuJour } from '../lib/automatismes';
 import { Chronometre, formatCourt, formatLong, parQuestion, reglages } from '../lib/chrono';
-import { CHAPITRES_GEOMETRIE, CHAPITRES_INFORMATIQUE, DOMAINES, NIVEAUX, ORDRE_NIVEAUX, type Chapitre, type Clic, type InfoTheme, type Niveau, type Page, type Piege, type Question, type Theme } from '../lib/types';
+import { CHAPITRES_GEOMETRIE, CHAPITRES_INFORMATIQUE, NIVEAUX, ORDRE_NIVEAUX, type Chapitre, type Clic, type InfoTheme, type Niveau, type Page, type Piege, type Question, type Theme } from '../lib/types';
 import { caseSous, noeudProche, position, texteCases, type Noeud } from '../lib/clic';
 import { apercu, creerSerie, creerSerieCiblee, exemplePalier } from '../lib/serie';
 import { suggestion } from '../lib/progression';
@@ -48,8 +48,6 @@ const app = document.getElementById('app')!;
 const PAGE = (document.body.dataset.page ?? 'index') as Page;
 /** L'accueil du domaine, écrit dans components/Accueil.astro. */
 const accueil = document.getElementById('accueil')!;
-/** Chapitres du domaine, dans l'ordre. */
-const CHAPITRES_PAGE = DOMAINES.find((d) => d.page === PAGE)!.chapitres;
 /** Racine du site (« / », « /maths-cinquieme/ »…). Lue une fois : elle est relative à la première adresse. */
 const RACINE = new URL(document.documentElement.dataset.racine!, location.href).pathname;
 /** Lien vers un écran ; vers un thème, un palier ou une notion ; vers les fiches du chapitre d'un thème. */
@@ -159,16 +157,17 @@ function marquerDomaine(d: Teinte) {
 /** Montre l'accueil du domaine, sur l'un de ses chapitres. */
 function vueAccueil(lieu: Lieu) {
   niveauCourant(null);
-  const c = cleChapitre(lieu.chapitre ?? CHAPITRES_PAGE[0]);
+  const c = lieu.chapitre && cleChapitre(lieu.chapitre);
   marquerDomaine(cleDomaine(PAGE));
   app.replaceChildren();
   app.hidden = true;
   accueil.hidden = false;
-  for (const bloc of accueil.querySelectorAll<HTMLElement>('[data-chapitre-accueil]')) bloc.hidden = bloc.dataset.chapitreAccueil !== c;
   for (const lien of accueil.querySelectorAll<HTMLElement>('[data-chapitre]')) {
     if (lien.dataset.chapitre === c) lien.setAttribute('aria-current', 'true');
     else lien.removeAttribute('aria-current');
   }
+  // Toutes les fiches du domaine sont là : l'adresse d'un chapitre descend jusqu'aux siennes.
+  if (c) accueil.querySelector(`[data-chapitre-accueil='${c}']`)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   document.title = titrePage(lieu);
 }
 empilerFractions(accueil);

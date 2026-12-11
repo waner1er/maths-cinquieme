@@ -5,7 +5,7 @@
  *
  * Les identifiants servent dans les adresses (#reduire/rouge) : ne jamais les renommer.
  */
-import { DOMAINES, type InfoTheme, type Page } from './types';
+import { DOMAINES, type Chapitre, type InfoTheme, type Page } from './types';
 
 // Domaines « Nombres et calculs » et « Données, probabilités, proportionnalité »
 export const INFOS_THEMES: InfoTheme[] = [
@@ -76,6 +76,17 @@ export const INFOS_AUTOMATISMES: InfoTheme[] = [
   { id: 'auto-probabilites', chapitre: 'Automatismes', attendus: ['Échelle de probabilités'], titre: 'Échelle de probabilités', resume: 'Impossible, peu probable… certain', notions: ['echelle-probabilites', 'echelle-lire'] },
   { id: 'auto-symetries', chapitre: 'Automatismes', attendus: ['Symétries sur quadrillage'], titre: 'Symétries sur quadrillage', resume: 'Cocher l’image d’une figure', notions: ['symetrie-axiale-cases', 'symetrie-centrale-cases'] },
 ];
+
+/** Les automatismes à proposer aussi dans un chapitre : ils en travaillent les réflexes. */
+export const AUTOMATISMES_DU_CHAPITRE: Partial<Record<Chapitre, readonly string[]>> = {
+  Opérations: ['auto-tables', 'auto-decimaux', 'auto-divisibilite'],
+  Fractions: ['auto-fractions'],
+  Puissances: ['auto-carres'],
+  Proportionnalité: ['auto-pourcentages'],
+  Probabilités: ['auto-probabilites'],
+  Repérage: ['auto-droites'],
+  'Symétrie centrale': ['auto-symetries'],
+};
 
 /** Page qui joue un thème ou un automatisme (les automatismes sont avec les nombres). */
 export function pageDuTheme(id: string): Page | undefined {
