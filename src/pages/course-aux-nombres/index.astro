@@ -1,0 +1,36 @@
+---
+/** La Course aux nombres : un dossard par épreuve. Les records sont remplis par scripts/course-accueil.ts. */
+import Layout from '../../layouts/Layout.astro';
+import { COURSE, SURPRISE } from '../../lib/course/adresses';
+import { EPREUVES } from '../../lib/course';
+import { charme } from '../../lib/decors';
+---
+<Layout titre="Course aux nombres" teinte="course">
+  <div slot="contenu" class="course-accueil">
+    <h1>Course aux nombres</h1>
+    <p class="intro">30 questions, 9 minutes, sans calculatrice : c’est le concours de l’Éducation nationale. Choisis un dossard, et entraîne-toi sur les vraies épreuves de 5<sup>e</sup>.</p>
+    <ul class="dossards">
+      <li class="large">
+        <a class="dossard surprise" href={`/${COURSE}/${SURPRISE}`} data-epreuve={SURPRISE}>
+          <Fragment set:html={charme('lievre')} />
+          <span class="texte">
+            <span class="titre">Épreuve surprise</span>
+            <span class="resume">30 questions piochées dans toutes les années</span>
+            <span class="resultat"></span>
+          </span>
+        </a>
+      </li>
+      {EPREUVES.map((e) => (
+        <li>
+          <a class="dossard" href={`/${COURSE}/${e.id}`} data-epreuve={e.id}>
+            <span class="mois">{e.mois ?? 'épreuve'}</span>
+            <span class="annee">{e.annee}</span>
+            <span class="resultat">à courir</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="source">Questions tirées des sujets de la Course aux nombres, classe de 5<sup>e</sup>, de 2016 à 2026. Les figures sont redessinées. Ce site est indépendant de l’Éducation nationale.</p>
+  </div>
+  <script src="../../scripts/course-accueil.ts"></script>
+</Layout>

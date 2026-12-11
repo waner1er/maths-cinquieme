@@ -20,14 +20,14 @@ export interface Reponse {
   duree: number;
   le: number;
 }
-export type Mode = 'theme' | 'ciblee' | 'melange' | 'jour';
+export type Mode = 'theme' | 'ciblee' | 'melange' | 'jour' | 'course';
 /** Comment l'élève a trouvé la série. */
 export type Ressenti = 1 | 2 | 3;
 export const RESSENTIS: Record<Ressenti, string> = { 1: 'Facile', 2: 'Juste bien', 3: 'Difficile' };
 
 export interface Serie {
   id: string;
-  /** Thème joué (null : automatismes mélangés, défi du jour). */
+  /** Thème joué (null : automatismes mélangés, défi du jour ; « can-… » : une Course aux nombres, lib/course/). */
   theme: string | null;
   /** Palier (null : défi du jour). */
   niveau: Niveau | null;
@@ -61,6 +61,8 @@ export const DIFFICULTES: Record<Difficulte, string> = { 1: 'très facile pour t
 
 const THEMES: InfoTheme[] = [...INFOS_THEMES, ...INFOS_AUTOMATISMES];
 const themeDe = new Map(THEMES.flatMap((t) => t.notions.map((n) => [n, t] as const)));
+/** Le thème d'une notion. */
+export const themeDeNotion = (notion: string): InfoTheme | undefined => themeDe.get(notion);
 export const themeParId = (id: string): InfoTheme | undefined => THEMES.find((t) => t.id === id);
 
 const MEMOIRE = 20;

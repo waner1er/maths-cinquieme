@@ -167,7 +167,7 @@ export function figureSolide(s: Solide, mesures?: string[], unite = 'cm'): strin
     return svg('solide', 300, 172, description, c);
   }
   const [L, P, H] = s === 'cube' ? [110, 110, 110] : [150, 90, 80];
-  const x0 = 30, y0 = 160, dx = (P / 2) * Math.SQRT1_2, dy = -(P / 2) * Math.SQRT1_2;
+  const x0 = 46, y0 = 160, dx = (P / 2) * Math.SQRT1_2, dy = -(P / 2) * Math.SQRT1_2;
   const A: [number, number] = [x0, y0], B: [number, number] = [x0 + L, y0], C: [number, number] = [x0 + L, y0 - H], D: [number, number] = [x0, y0 - H];
   const t = (p: [number, number]): [number, number] => [p[0] + dx, p[1] + dy];
   c += v('g-arete', [A, B, C, D, A]) + v('g-arete', [D, t(D), t(C), C]) + v('g-arete', [B, t(B), t(C)]);

@@ -17,7 +17,7 @@ import { INFOS_AUTOMATISMES, INFOS_THEMES } from './catalogue';
 import { DOMAINES, NIVEAUX, estNiveau, type Chapitre, type InfoTheme, type Niveau, type Page } from './types';
 
 /** Domaine, dans les adresses ; c'est aussi sa teinte (son pastel). « automatismes » : le mode à part. */
-export type Teinte = 'nombres' | 'donnees' | 'geometrie' | 'informatique' | 'automatismes' | 'cours' | 'progres';
+export type Teinte = 'nombres' | 'donnees' | 'geometrie' | 'informatique' | 'automatismes' | 'cours' | 'course' | 'progres';
 
 export const cleDomaine = (page: Page): Teinte => (page === 'index' ? 'nombres' : page);
 

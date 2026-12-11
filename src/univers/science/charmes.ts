@@ -20,6 +20,7 @@ export const OBJETS: Record<string, string> = {
   momiji: 'arbre',
   the: 'bouteille',
   rouleau: 'biblio',
+  lievre: 'robot',
 };
 
 const CONTOUR = '#2c2638';

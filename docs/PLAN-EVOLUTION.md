@@ -316,6 +316,7 @@ jusqu'à », conditions composées (et, ou, non), écrire ou compléter un progr
 | 10 | Version d'essai sur GitHub Pages, à faire tester par des proches | **Oui** (11 décembre 2026) : pas de serveur possible, la progression est gardée dans le navigateur (`src/lib/essai.ts`), si l'élève crée son jardin. Remplace la décision 8. |
 | 11 | Garder l'univers choisi d'une visite à l'autre | **Oui** (11 décembre 2026) : c'est un réglage d'affichage, gardé dans le navigateur (`maths5e.univers`, `src/scripts/univers.ts`), pour tous, même sans jardin ni compte. |
 | 12 | L'univers d'un élève inscrit (version locale) | **Il suit son compte** (11 décembre 2026) : l'univers affiché à l'inscription est enregistré, la connexion y ramène. L'élève en change quand il veut : le dernier choisi remplace l'ancien, et la progression, commune aux trois, ne bouge pas. |
+| 13 | Qui crée les comptes (version locale) | **Un adulte** (11 décembre 2026) : l'élève ne s'inscrit pas seul, pour le moment. Le formulaire et l'adresse `inscription` de l'API sont retirés ; `npm run comptes -- creer <pseudo>` crée le compte. La version d'essai ne change pas : son « jardin » n'est pas un compte. |
 | 7 | Niveaux plus marqués et plus nombreux | **Oui** : exemple de question sur l'écran de choix, cinq paliers (Découverte, Facile, Moyen, Difficile, Défi), séries ordonnées du plus simple au plus difficile, suggestion de montée ou de descente. |
 
 ### Décision 7 : des niveaux plus progressifs (validée, faite le 1er décembre 2026)

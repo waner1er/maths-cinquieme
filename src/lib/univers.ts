@@ -38,6 +38,7 @@ export const MOTS = {
   plantations: { kawaii: 'Mes plantations', retro: 'Mes mondes', science: 'Mes expériences' },
   perles: { kawaii: 'Plus il y a de perles, plus c’est dur pour toi en ce moment.', retro: 'Plus il y a de cases rouges, plus c’est dur pour toi en ce moment.', science: 'Plus il y a de gouttes, plus c’est dur pour toi en ce moment.' },
   sansFaute: { kawaii: 'Tu as un hanamaru : la fleur que les profs dessinent au Japon sur les copies parfaites.', retro: 'K.-O. parfait : tu gagnes la grande coupe, sans un seul coup reçu.', science: 'Tu as la médaille du labo : celle des expériences réussies sans une seule erreur.' },
+  lievre: { kawaii: 'le lièvre', retro: 'la chauve-souris', science: 'le robot' },
   compagnon: { kawaii: 'le renard', retro: 'le héros', science: 'le professeur' },
   auCompagnon: { kawaii: 'au renard', retro: 'au héros', science: 'au professeur' },
 } as const satisfies Record<string, Mots>;

@@ -7,6 +7,7 @@
 import '../lib/domaines/tous';
 import { INFOS_THEMES } from '../lib/catalogue';
 import { fiche } from '../lib/cours/base';
+import { nomSerieCourse } from '../lib/course/adresses';
 import { CHARME_PALIER, charme } from '../lib/decors';
 import { NOMS_BANDEAU, chemin, cleDomaine, lieuCours, lieuTheme, type Lieu } from '../lib/navigation';
 import { LOCAL } from '../lib/local';
@@ -116,7 +117,7 @@ function jardin(bilans: Map<string, BilanNotion>): HTMLElement {
   );
 }
 
-const nomSerie = (s: Serie) => (s.mode === 'jour' ? 'Défi du jour' : s.theme ? (themeParId(s.theme)?.titre ?? 'Série') : 'Automatismes mélangés') + (s.mode === 'ciblee' ? ' (entraînement ciblé)' : '');
+const nomSerie = (s: Serie) => (s.mode === 'course' && s.theme ? nomSerieCourse(s.theme) : s.mode === 'jour' ? 'Défi du jour' : s.theme ? (themeParId(s.theme)?.titre ?? 'Série') : 'Automatismes mélangés') + (s.mode === 'ciblee' ? ' (entraînement ciblé)' : '');
 function dernieresSeries(suivi: Suivi): HTMLElement | null {
   const liste = suivi.series.slice(0, 10);
   if (!liste.length) return null;
@@ -138,7 +139,7 @@ function dernieresSeries(suivi: Suivi): HTMLElement | null {
 async function afficher() {
   const e = await eleveConnecte();
   if (!e) {
-    zone.replaceChildren(el('p', { class: 'intro' }, `${LOCAL ? 'Connecte-toi' : mot('creePour')} pour voir tes progrès, ce qui te résiste et quoi travailler ensuite.`), el('a', { class: 'bouton principal', href: adresse('compte') }, LOCAL ? 'Se connecter ou créer un compte' : mot('creer')));
+    zone.replaceChildren(el('p', { class: 'intro' }, `${LOCAL ? 'Connecte-toi' : mot('creePour')} pour voir tes progrès, ce qui te résiste et quoi travailler ensuite.`), el('a', { class: 'bouton principal', href: adresse('compte') }, LOCAL ? 'Se connecter' : mot('creer')));
     return;
   }
   try {

@@ -1356,7 +1356,7 @@ compagnon et quelques mots changent.
 - **Compagnons** : les 23 émotions du renard existent dans les trois univers. Le renard est un
   dessin ; les deux autres, une planche dont on déplace le cadrage.
 - **Comptes (version locale)** : l'univers est dans le compte (colonne `eleves.univers`, seconde
-  étape du schéma de la base). L'inscription garde celui affiché, la connexion y ramène aussitôt,
+  étape du schéma de la base). La première connexion garde celui affiché, les suivantes y ramènent,
   un changement dans le menu met le compte à jour (`POST /api/compte/univers`). La progression et
   l'emblème sont les mêmes dans les trois : changer d'univers ne fait rien perdre (décision 12).
 - **Images** : découpées par `scripts/univers.py`. Origine et droits : `CREDITS.md`.

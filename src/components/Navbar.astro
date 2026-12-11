@@ -1,41 +1,91 @@
 ---
 /**
- * Bandeau du haut : une pilule par domaine, dans son pastel, puis les cours et les
- * automatismes. La pilule en cours est marquée par app.ts (aria-current), qui connaît
+ * Bandeau du haut : une pilule par domaine, dans son pastel, puis les cours, les
+ * automatismes et la Course aux nombres. La pilule en cours est marquée par app.ts (aria-current), qui connaît
  * l'adresse. À droite, le jardin de l'élève, rempli par scripts/suivi.ts,
  * et le menu des univers.
  */
-import MenuUnivers from './MenuUnivers.astro';
-import { charme } from '../lib/decors';
-import { MOTS, trois } from '../lib/univers';
-import { LOCAL } from '../lib/local';
-import { DOMAINES } from '../lib/types';
-import { COURS, NOMS_BANDEAU, chemin, cleDomaine, lieuAutomatismes, type Teinte } from '../lib/navigation';
+import MenuUnivers from "./MenuUnivers.astro";
+import { charme } from "../lib/decors";
+import { MOTS, trois } from "../lib/univers";
+import { COURSE } from "../lib/course/adresses";
+import { LOCAL } from "../lib/local";
+import { DOMAINES } from "../lib/types";
+import {
+  COURS,
+  NOMS_BANDEAU,
+  chemin,
+  cleDomaine,
+  lieuAutomatismes,
+  type Teinte,
+} from "../lib/navigation";
 
 interface Props {
   courant: Teinte;
 }
 const { courant } = Astro.props;
 const pilule =
-  'grid min-h-11 place-items-center rounded-full border-2 border-(--p) bg-surface px-2 text-center font-titre text-[0.95rem] leading-none text-texte no-underline transition-transform hover:-translate-y-0.5 active:translate-y-0 aria-[current]:bg-(--p) aria-[current]:text-sur-pastel sm:px-4 sm:text-base';
+  "grid min-h-11 place-items-center rounded-full border-2 border-(--p) bg-surface px-2 text-center font-titre text-[0.95rem] leading-none text-texte no-underline transition-transform hover:-translate-y-0.5 active:translate-y-0 aria-[current]:bg-(--p) aria-[current]:text-sur-pastel sm:px-4 sm:text-base";
 const pages: { href: string; teinte: Teinte; nom: string; court: string }[] = [
-  ...DOMAINES.map((d) => ({ href: chemin({ page: d.page }), teinte: cleDomaine(d.page), ...NOMS_BANDEAU[d.page] })),
-  { href: COURS, teinte: 'cours', nom: 'Cours', court: 'Cours' },
-  { href: chemin(lieuAutomatismes()), teinte: 'automatismes', nom: 'Automatismes', court: 'Automatismes' },
+  ...DOMAINES.map((d) => ({
+    href: chemin({ page: d.page }),
+    teinte: cleDomaine(d.page),
+    ...NOMS_BANDEAU[d.page],
+  })),
+  { href: COURS, teinte: "cours", nom: "Cours", court: "Cours" },
+  {
+    href: chemin(lieuAutomatismes()),
+    teinte: "automatismes",
+    nom: "Automatismes",
+    court: "Automatismes",
+  },
+  {
+    href: COURSE,
+    teinte: "course",
+    nom: "Course aux nombres",
+    court: "Course aux nombres",
+  },
 ];
 ---
-<header class="entete flex flex-wrap items-center gap-x-6 gap-y-3 border-teinte bg-surface px-4 py-3 lg:px-8">
-  <a class="marque font-titre text-2xl leading-none text-trait no-underline" href="/"><Fragment set:html={charme('sakura')} /><span>Maths 5<sup class="text-[0.6em]">e</sup></span></a>
-  <nav class="domaines order-last grid w-full grid-cols-3 gap-2 sm:flex sm:flex-wrap lg:order-none lg:w-auto lg:flex-1" aria-label="Menu">
-    {
-      pages.map((p) => (
-        <a class:list={[pilule, p.teinte === 'cours' && 'lg:ml-auto']} href={`/${p.href}`} data-teinte={p.teinte} data-lien-domaine={p.teinte} aria-current={p.teinte === courant ? 'true' : undefined}>
-          <span class="min-[1680px]:hidden">{p.court}</span>
-          <span class="max-[1679px]:hidden">{p.nom}</span>
-        </a>
-      ))
-    }
+
+<header class="entete flex flex-wrap gap-x-6 gap-y-3 border-teinte bg-surface px-4 py-3 lg:px-8">
+  <a
+    class="marque font-titre text-2xl leading-none text-trait no-underline"
+    href="/"
+  >
+    <Fragment set:html={charme("sakura")} />
+    <span>
+      Maths 5<sup class="text-[0.6em]">e</sup>
+    </span>
+  </a>
+  <nav
+    class="domaines order-last grid w-full grid-cols-3 gap-2 sm:flex sm:flex-wrap lg:order-none lg:w-auto lg:flex-1"
+    aria-label="Menu"
+  >
+    {pages.map((p) => (
+      <a
+        class:list={[
+          pilule,
+          p.teinte === "cours" && "lg:ml-auto",
+          p.teinte === "course" && "max-sm:col-span-3",
+        ]}
+        href={`/${p.href}`}
+        data-teinte={p.teinte}
+        data-lien-domaine={p.teinte}
+        aria-current={p.teinte === courant ? "true" : undefined}
+      >
+        <span class="min-[1680px]:hidden">{p.court}</span>
+        <span class="max-[1679px]:hidden">{p.nom}</span>
+      </a>
+    ))}
   </nav>
   <MenuUnivers />
-  <a class={`compte ${pilule}`} href="/compte" data-teinte="progres" aria-current={courant === 'progres' ? 'true' : undefined}><Fragment set:html={LOCAL ? 'Se connecter' : trois(MOTS.jardin)} /></a>
+  <a
+    class={`compte ${pilule}`}
+    href="/compte"
+    data-teinte="progres"
+    aria-current={courant === "progres" ? "true" : undefined}
+  >
+    <Fragment set:html={LOCAL ? "Se connecter" : trois(MOTS.jardin)} />
+  </a>
 </header>

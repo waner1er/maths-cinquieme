@@ -3,6 +3,7 @@
    - site.css : habillage des écrans construits par scripts/app.ts ;
    - decor.css : décors (nuages, cerf-volant, paysage, autocollants) ;
    - cours.css : les cours ; suivi.css : compte et progression ;
+   - course.css : la Course aux nombres ;
    - figures.css : figures mathématiques ;
    - univers/kawaii/style.css : ce qui est propre à l'univers kawaii (lib/univers.ts).
    Les composants Astro (src/components/) utilisent les classes de Tailwind. Le reste
@@ -13,6 +14,7 @@
 @import '../univers/kawaii/style.css' layer(components);
 @import './cours.css' layer(components);
 @import './suivi.css' layer(components);
+@import './course.css' layer(components);
 @import './figures.css' layer(components);
 
 /* Polices de Google Fonts (licence OFL, voir public/licences/), réduites aux caractères du
@@ -69,7 +71,7 @@
     --pois: 34%;
     --reglure: 45%;
 
-    /* Les pastels : un par domaine, plus le miel des automatismes. */
+    /* Les pastels : un par domaine, plus le miel des automatismes, la pistache de la Course… */
     --rose: #ffb7b2;
     --menthe: #b5ead7;
     --lavande: #c7ceea;
@@ -77,6 +79,7 @@
     --miel: #ffe6a7;
     --lilas: #dccdf5;
     --lagon: #b3e3e8;
+    --pistache: #d8e8a0;
     --sur-pastel: #334155;
 
     /* Encres : le même pastel, assez foncé pour se lire (≥ 4,5:1 sur blanc). */
@@ -87,6 +90,7 @@
     --miel-encre: #765200;
     --lilas-encre: #6440a8;
     --lagon-encre: #17666c;
+    --pistache-encre: #4f6210;
 
     /* Noms utilisés par les figures et les messages. */
     --encre: var(--lavande-encre);
@@ -118,6 +122,7 @@
       --miel-encre: var(--miel);
       --lilas-encre: var(--lilas);
       --lagon-encre: var(--lagon);
+      --pistache-encre: var(--pistache);
     }
   }
 
@@ -133,6 +138,7 @@
   [data-domaine='informatique'] { --teinte: var(--vanille); --pastel: var(--vanille); --accent: var(--vanille-encre); }
   [data-domaine='automatismes'] { --teinte: var(--miel); --pastel: var(--miel); --accent: var(--miel-encre); }
   [data-domaine='cours'] { --teinte: var(--lagon); --pastel: var(--lagon); --accent: var(--lagon-encre); }
+  [data-domaine='course'] { --teinte: var(--pistache); --pastel: var(--pistache); --accent: var(--pistache-encre); }
   [data-domaine='progres'] { --teinte: var(--lilas); --pastel: var(--lilas); --accent: var(--lilas-encre); }
   /* … et, pendant une série, la carte et les boutons prennent celle du palier. */
   body[data-niveau='decouverte'] { --pastel: var(--lagon); --accent: var(--lagon-encre); }
@@ -159,6 +165,7 @@
   [data-teinte='informatique'] { --p: var(--vanille); }
   [data-teinte='automatismes'] { --p: var(--miel); }
   [data-teinte='cours'] { --p: var(--lagon); }
+  [data-teinte='course'] { --p: var(--pistache); }
   [data-teinte='progres'] { --p: var(--lilas); }
 
   /* Surfaces du navigateur : sélection, curseur, cases natives, barre de défilement. */

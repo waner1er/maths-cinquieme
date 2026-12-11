@@ -1,10 +1,10 @@
 ---
 /**
- * Version locale : se connecter, créer un compte, gérer le sien. Version d'essai : créer son
- * jardin, gardé dans le navigateur. Rempli par scripts/compte.ts.
+ * Version locale : se connecter, gérer son compte ; un adulte le crée (décision 13). Version
+ * d'essai : créer son jardin, gardé dans le navigateur. Rempli par scripts/compte.ts.
  */
 import Layout from '../layouts/Layout.astro';
-import { MOTS, UNIVERS, trois } from '../lib/univers';
+import { MOTS, trois } from '../lib/univers';
 import { LOCAL } from '../lib/local';
 import { AVATARS, NOMS_AVATARS, charme } from '../lib/decors';
 
@@ -29,32 +29,31 @@ const titre = LOCAL ? 'Mon compte' : 'Mon jardin';
             <p class="alerte" role="alert"></p>
             <button class="bouton principal" type="submit">Se connecter</button>
             <details class="oubli">
+              <summary>Pas encore de compte ?</summary>
+              <p>Un adulte peut t’en créer un. Dans le dossier du site, il tape : <code>npm run comptes -- creer ton-pseudo</code></p>
+            </details>
+            <details class="oubli">
               <summary>Mot de passe oublié ?</summary>
               <p>Un adulte peut t’en donner un nouveau. Dans le dossier du site, il tape : <code>npm run comptes -- mot-de-passe ton-pseudo</code></p>
             </details>
           </form>
         )}
 
-        <form class="carte fiche-compte" id="inscription" method="post" novalidate>
-          <h2 set:html={LOCAL ? 'Créer un compte' : trois(MOTS.creer)} />
-          <label>Pseudo <input class="champ" name="pseudo" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20" required aria-describedby="aide-pseudo" /></label>
-          <p class="aide-champ" id="aide-pseudo">Un surnom suffit, pas besoin de ton vrai nom.</p>
-          {LOCAL && <label>Mot de passe <input class="champ" name="motDePasse" type="password" autocomplete="new-password" minlength="8" required aria-describedby="aide-mdp" /></label>}
-          {LOCAL && <p class="aide-champ" id="aide-mdp">Au moins 8 caractères. Trois mots collés, c’est facile à retenir.</p>}
-          <fieldset class="avatars">
-            <legend set:html={trois(MOTS.embleme)} />
-            {AVATARS.map((a, i) => (
-              <label class="avatar"><input class="lecteur" type="radio" name="avatar" value={a} checked={i === 0} /><span class="pastille" set:html={charme(a)} /><span class="lecteur"><Fragment set:html={trois(NOMS_AVATARS[a])} /></span></label>
-            ))}
-          </fieldset>
-          {LOCAL && (
-            <p class="aide-champ">
-              Ton univers : <strong set:html={trois({ kawaii: UNIVERS[0].nom, retro: UNIVERS[1].nom, science: UNIVERS[2].nom })} />. Ton compte s’en souviendra, et tu peux en changer quand tu veux, dans le menu du haut : tu gardes toute ta progression.
-            </p>
-          )}
-          <p class="alerte" role="alert"></p>
-          <button class="bouton principal" type="submit" set:html={LOCAL ? 'Créer mon compte' : trois(MOTS.creer)} />
-        </form>
+        {!LOCAL && (
+          <form class="carte fiche-compte" id="inscription" method="post" novalidate>
+            <h2 set:html={trois(MOTS.creer)} />
+            <label>Pseudo <input class="champ" name="pseudo" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20" required aria-describedby="aide-pseudo" /></label>
+            <p class="aide-champ" id="aide-pseudo">Un surnom suffit, pas besoin de ton vrai nom.</p>
+            <fieldset class="avatars">
+              <legend set:html={trois(MOTS.embleme)} />
+              {AVATARS.map((a, i) => (
+                <label class="avatar"><input class="lecteur" type="radio" name="avatar" value={a} checked={i === 0} /><span class="pastille" set:html={charme(a)} /><span class="lecteur"><Fragment set:html={trois(NOMS_AVATARS[a])} /></span></label>
+              ))}
+            </fieldset>
+            <p class="alerte" role="alert"></p>
+            <button class="bouton principal" type="submit" set:html={trois(MOTS.creer)} />
+          </form>
+        )}
       </div>
     </div>
 

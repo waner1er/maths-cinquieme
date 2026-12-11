@@ -2,11 +2,11 @@
 // `npm run local` (serveur/index.mjs). Réponses en JSON ; une erreur a un message à montrer
 // tel quel à l'élève : { erreur: '…' }.
 import { ouvrirBdd } from './bdd.mjs';
-import { DUREE_SESSION, cleDuPseudo, eleveDeSession, erreurMotDePasse, erreurPseudo, fermerSession, fermerSessions, hacher, ouvrirSession, verifier, verifierPourRien } from './comptes-eleves.mjs';
+import { DUREE_SESSION, cleDuPseudo, eleveDeSession, erreurMotDePasse, fermerSession, fermerSessions, hacher, ouvrirSession, verifier, verifierPourRien } from './comptes-eleves.mjs';
 
 const COOKIE = 'maths5e';
 const NIVEAUX = ['decouverte', 'vert', 'orange', 'rouge', 'defi'];
-const MODES = ['theme', 'ciblee', 'melange', 'jour'];
+const MODES = ['theme', 'ciblee', 'melange', 'jour', 'course'];
 /** Les univers du site (src/lib/univers.ts). */
 const UNIVERS = ['kawaii', 'retro', 'science'];
 /** Réponses renvoyées pour la progression : largement assez pour juger. */
@@ -119,22 +119,9 @@ export function creerApi(bdd = ouvrirBdd()) {
   });
 
   // ---------- Sans être connecté ----------
+  // Pas d'inscription : un élève ne crée pas son compte lui-même (décision 13).
   const libres = {
     'GET moi': ({ eleve }) => ({ eleve: eleve ? { pseudo: eleve.pseudo, avatar: eleve.avatar, univers: eleve.univers } : null }),
-
-    async 'POST inscription'({ corps, poserCookie }) {
-      const erreur = erreurPseudo(corps.pseudo) ?? erreurMotDePasse(corps.motDePasse, corps.pseudo);
-      if (erreur) throw new Refus(400, erreur);
-      const pseudo = corps.pseudo.normalize('NFKC').trim();
-      const choix = avatar(corps.avatar);
-      const univers = ouNull(corps.univers, (u) => parmi(u, UNIVERS));
-      const cle = cleDuPseudo(pseudo);
-      const empreinte = await hacher(corps.motDePasse);
-      const { changes, lastInsertRowid } = bdd.prepare('INSERT INTO eleves (pseudo, cle, empreinte, avatar, univers, cree_le) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (cle) DO NOTHING').run(pseudo, cle, empreinte, choix, univers, Date.now());
-      if (!changes) throw new Refus(409, 'Ce pseudo est déjà pris. Choisis-en un autre.');
-      poserCookie(ouvrirSession(bdd, Number(lastInsertRowid)));
-      return { eleve: { pseudo, avatar: choix, univers } };
-    },
 
     async 'POST connexion'({ corps, poserCookie }) {
       if (typeof corps.pseudo !== 'string' || typeof corps.motDePasse !== 'string' || corps.motDePasse.length > 200) throw invalide();

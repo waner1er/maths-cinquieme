@@ -38,6 +38,18 @@ export function erreurMotDePasse(mdp, pseudo = '') {
   return null;
 }
 
+/**
+ * Crée le compte d'un élève : { pseudo } ou { erreur }. Réservé à un adulte, aucune adresse de
+ * l'API n'y mène (décision 13). L'univers reste à NULL : le compte prend celui de la première page.
+ */
+export async function creerCompte(bdd, pseudo, motDePasse) {
+  const erreur = erreurPseudo(pseudo) ?? erreurMotDePasse(motDePasse, pseudo);
+  if (erreur) return { erreur };
+  const propre = pseudo.normalize('NFKC').trim();
+  const { changes } = bdd.prepare('INSERT INTO eleves (pseudo, cle, empreinte, avatar, cree_le) VALUES (?, ?, ?, ?, ?) ON CONFLICT (cle) DO NOTHING').run(propre, cleDuPseudo(propre), await hacher(motDePasse), 'maneki', Date.now());
+  return changes ? { pseudo: propre } : { erreur: 'Ce pseudo est déjà pris. Choisis-en un autre.' };
+}
+
 const empreinteJeton = (jeton) => createHash('sha256').update(jeton).digest('base64url');
 
 /** Ouvre une session et renvoie le jeton à mettre dans le cookie. */

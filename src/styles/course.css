@@ -1,0 +1,75 @@
+/* La Course aux nombres (pages/course-aux-nombres/, scripts/course.ts) : les dossards, la
+   piste, la copie corrigée. Chaque univers y ajoute son décor (univers/<id>/style.css). */
+
+/* ---------- Les dossards ---------- */
+.dossards { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 1.25rem; margin-top: 1.5rem; }
+.dossards .large { grid-column: span 2; display: grid; }
+.dossard { position: relative; display: grid; justify-items: center; align-content: space-between; min-height: 9.5rem; overflow: hidden; border: 2.5px solid var(--trait); border-radius: 0.9rem; background: var(--surface); color: var(--texte); text-decoration: none; transition: rotate 0.25s cubic-bezier(0.16, 1, 0.3, 1), translate 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+.dossard .mois { width: 100%; padding: 0.3rem; background: var(--pastel); color: var(--sur-pastel); font-weight: 800; text-align: center; }
+.dossard .annee { font-family: var(--font-titre); font-size: 2.7rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.dossard .resultat { padding-bottom: 0.6rem; color: var(--doux); font-weight: 600; }
+.dossard.couru .resultat { color: var(--accent); font-weight: 800; }
+.dossard.surprise { grid-template-columns: auto 1fr; align-items: center; align-content: center; justify-items: start; gap: 1rem; padding: 1rem 1.4rem; background: var(--pastel); color: var(--sur-pastel); }
+.dossard.surprise .charme { width: 5.5rem; color: var(--encre-renard); --blanc: #fff; --force: 100%; }
+.dossard.surprise .texte { display: grid; gap: 0.15rem; }
+.dossard.surprise .titre { font-family: var(--font-titre); font-size: 1.5rem; line-height: 1.2; }
+.dossard.surprise .resultat { padding: 0; color: inherit; font-weight: 800; }
+.dossard.surprise .resultat:empty { display: none; }
+.course-accueil .source { margin-top: 2rem; max-width: 44rem; color: var(--doux); font-size: 0.95rem; }
+@media (max-width: 479px) { .dossards { grid-template-columns: 1fr 1fr; gap: 0.8rem; } .dossard { min-height: 8rem; } .dossard.surprise .charme { width: 4.5rem; } }
+
+/* ---------- La ligne de départ ---------- */
+.course-epreuve h1.petit { margin-top: 0; }
+#course > .piste { margin-bottom: 1.25rem; }
+#course > .haut { margin-bottom: 0.6rem; }
+.departs { display: grid; gap: 1rem; }
+@media (min-width: 640px) { .departs { grid-template-columns: 1fr 1fr; } }
+.departs .niveau, .departs .niveau:nth-child(-n + 2) { grid-column: auto; font: inherit; text-align: left; cursor: pointer; }
+.departs .niveau .desc { min-height: 0; }
+.record { margin-top: 1rem; text-align: center; font-weight: 700; }
+.record:empty { display: none; }
+
+/* ---------- La piste ---------- */
+.piste { --pion: 2.9rem; position: relative; overflow: hidden; border: 2.5px solid var(--trait); border-radius: 1rem; background: var(--accent-clair); }
+.couloir { position: relative; height: calc(var(--pion) + 0.5rem); margin-right: 1.3rem; }
+.couloir + .couloir { border-top: 2.5px dashed var(--trait); }
+.coureur { --x: 0; position: absolute; bottom: 0.2rem; left: calc(0.4rem + var(--x) * (100% - var(--pion) - 0.5rem)); width: var(--pion); height: var(--pion); transition: left 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+.coureur img, .coureur .charme { width: 100%; height: 100%; object-fit: contain; }
+.coureur.lievre { transition: left 0.3s linear; color: var(--trait); }
+.arrivee { position: absolute; inset: 0 0 0 auto; width: 1.2rem; background: repeating-conic-gradient(#22313d 0 25%, #fff 0 50%) 0 0 / 1.2rem 1.2rem; }
+.chrono.presse { color: var(--texte); padding: 0.1rem 0.8rem; border-radius: 999px; background: var(--vanille); color: var(--sur-pastel); }
+
+/* ---------- La réponse ---------- */
+.carte.question:focus { outline: none; }
+.unite { font-size: 1.35rem; font-weight: 700; white-space: nowrap; }
+.formulaire.duree .saisie { flex: 0 1 5rem; text-align: center; padding-inline: 0.3rem; }
+.formulaire.duree .bouton { margin-left: auto; }
+@media (max-width: 479px) { .course-epreuve .formulaire { flex-wrap: wrap; } .course-epreuve .formulaire .bouton { flex: 1 1 100%; } }
+
+/* ---------- L'arrivée ---------- */
+.retravailler ul, .copies ol { display: grid; gap: 0.75rem; margin: 0.75rem 0 0; padding: 0; list-style: none; }
+.retravailler li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 1rem; }
+.retravailler .nom-theme { font-weight: 700; }
+.copies summary { cursor: pointer; font-family: var(--font-titre); font-size: 1.2rem; }
+.copie { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.9rem; padding-top: 1rem; border-top: 2px dotted var(--pastel); }
+.copie > div { display: grid; gap: 0.4rem; }
+.copie .numero { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border: 2px solid var(--trait); border-radius: 50%; font-family: var(--font-titre); line-height: 1; }
+.copie .enonce { font-size: 1.1rem; }
+.copie .expression { justify-self: start; padding: 0.3rem 0.9rem; font-size: 1.25rem; }
+.copie .figure { max-width: 19rem; }
+.copie .ta-reponse { color: var(--doux); }
+.copie .attendu { font-size: 1.1rem; }
+
+/* Pièces des figures de la course (lib/course/figures.ts). */
+.geo .g-forme.g-grise { fill: var(--doux); fill-opacity: 0.6; }
+.geo .g-face.g-vide { fill: var(--surface); }
+.geo .g-face.g-vide.g-contour { fill: none; }
+.geo .g-forme.g-blanche { fill: var(--surface); }
+.geo .g-baton { stroke: var(--texte); stroke-width: 5; stroke-linecap: round; }
+.geo .g-cube { fill: var(--accent-clair); stroke: var(--texte); stroke-width: 1.2; stroke-linejoin: round; }
+.geo .g-cube.g-dessus { fill: var(--surface); }
+.geo .g-cube.g-cote { fill: var(--pastel); fill-opacity: 0.8; }
+.geo .g-quad.g-fort { stroke: var(--doux); }
+@media (prefers-reduced-motion: reduce) { .dossard, .coureur, .coureur.lievre { transition: none; } }
+/* En course, la figure laisse voir le champ sans défiler. */
+.course-epreuve .question > .figure svg { max-height: 11rem; }

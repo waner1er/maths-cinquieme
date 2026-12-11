@@ -54,16 +54,17 @@ npm run local               # construit le site et l'ouvre sur http://localhost:
 npm run local -- --reseau   # aussi pour les autres appareils de la maison (tablette…)
 ```
 
-L'élève crée son compte depuis « Se connecter » : un pseudo, un mot de passe, un
-porte-bonheur. Le compte retient aussi son univers : il le retrouve en se connectant, et peut
+Un élève ne peut pas s'inscrire seul : un adulte crée son compte depuis le terminal (voir plus
+bas), puis l'élève se connecte avec son pseudo et son mot de passe. Le compte retient aussi son univers : il le retrouve en se connectant, et peut
 en changer quand il veut sans rien perdre. Sans compte, le site marche, mais rien n'est enregistré. Tout est dans un seul fichier,
 `donnees/maths5e.sqlite` : pour le sauvegarder, arrêter le site et copier le dossier
 `donnees/`. Il n'est jamais envoyé sur GitHub.
 
-Gérer les comptes (mot de passe oublié…) :
+Gérer les comptes (nouvel élève, mot de passe oublié…) :
 
 ```sh
 npm run comptes                                  # liste
+npm run comptes -- creer <pseudo>                # nouveau compte, donne son mot de passe
 npm run comptes -- mot-de-passe <pseudo>         # en donne un nouveau
 npm run comptes -- supprimer <pseudo> --oui      # efface le compte et sa progression
 ```

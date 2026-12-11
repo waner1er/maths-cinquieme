@@ -1,6 +1,7 @@
 /** Version locale : les comptes et l'API (serveur/), sur une base en mémoire. */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirBdd } from '../serveur/bdd.mjs';
+import { creerCompte } from '../serveur/comptes-eleves.mjs';
 import { creerServeur } from '../serveur/serveur.mjs';
 import { INFOS_AUTOMATISMES, INFOS_THEMES } from '../src/lib/catalogue';
 import { AVATARS } from '../src/lib/decors';
@@ -34,15 +35,21 @@ function navigateur() {
   };
   return { demander, cookie: () => cookie };
 }
+/** Le compte, créé par un adulte, puis l'élève qui se connecte. */
 const inscrire = async (pseudo: string) => {
+  expect(await creerCompte(bdd, pseudo, MDP)).toEqual({ pseudo });
   const n = navigateur();
-  expect((await n.demander('inscription', { pseudo, motDePasse: MDP, avatar: 'maneki' })).code).toBe(200);
+  expect((await n.demander('connexion', { pseudo, motDePasse: MDP })).code).toBe(200);
   return n;
 };
 const reponse = (plus: object = {}) => ({ serie: { id: 'abc123', theme: 'priorites', niveau: 'vert', mode: 'theme', taille: 10 }, rang: 0, notion: 'priorites-produit', niveau: 'vert', points: 1, indices: 0, piege: null, duree: 4000, ...plus });
 
 describe('comptes', () => {
-  it('inscription, déconnexion, connexion', async () => {
+  it('un élève ne peut pas s’inscrire lui-même', async () => {
+    for (const n of [navigateur(), await inscrire('Léa')]) expect((await n.demander('inscription', { pseudo: 'Tom', motDePasse: MDP, avatar: 'maneki' })).code).toBe(404);
+    expect(bdd.prepare('SELECT pseudo FROM eleves').all().map((e: any) => e.pseudo)).toEqual(['Léa']);
+  });
+  it('connexion, déconnexion, reconnexion', async () => {
     const n = await inscrire('Léa');
     expect((await n.demander('moi')).corps.eleve).toEqual({ pseudo: 'Léa', avatar: 'maneki', univers: null });
     await n.demander('deconnexion', {});
@@ -52,9 +59,7 @@ describe('comptes', () => {
   });
   it('l’univers suit l’élève, et peut changer sans toucher à sa progression', async () => {
     for (const { id } of UNIVERS) {
-      const n = navigateur();
-      const r = await n.demander('inscription', { pseudo: `Tom ${id}`, motDePasse: MDP, avatar: 'maneki', univers: id });
-      expect(r.corps.eleve.univers).toBe(id);
+      const n = await inscrire(`Tom ${id}`);
       await n.demander('reponses', reponse());
       const avant = (await n.demander('suivi')).corps;
       for (const autre of UNIVERS) expect((await n.demander('compte/univers', { univers: autre.id })).code).toBe(200);
@@ -71,10 +76,10 @@ describe('comptes', () => {
     const n = await inscrire('Tom');
     expect((await n.demander('compte/univers', { univers: 'pirate' })).code).toBe(400);
     expect((await navigateur().demander('compte/univers', { univers: 'retro' })).code).toBe(401);
-    expect((await navigateur().demander('inscription', { pseudo: 'Léa', motDePasse: MDP, avatar: 'maneki', univers: 'pirate' })).code).toBe(400);
   });
   it('le cookie n’est lisible ni par les scripts ni par d’autres sites', async () => {
-    const r = await navigateur().demander('inscription', { pseudo: 'Tom', motDePasse: MDP, avatar: 'etoile' });
+    await inscrire('Tom');
+    const r = await navigateur().demander('connexion', { pseudo: 'Tom', motDePasse: MDP });
     expect(r.pose).toMatch(/HttpOnly/);
     expect(r.pose).toMatch(/SameSite=Strict/);
   });
@@ -97,14 +102,16 @@ describe('comptes', () => {
   });
   it('pseudo déjà pris, pseudo ou mot de passe refusés', async () => {
     await inscrire('Léa');
-    const essai = async (pseudo: unknown, motDePasse: unknown, avatar: unknown = 'maneki') => (await navigateur().demander('inscription', { pseudo, motDePasse, avatar })).code;
-    expect(await essai('léa', MDP)).toBe(409);
-    expect(await essai('x', MDP)).toBe(400);
-    expect(await essai('<b>tom</b>', MDP)).toBe(400);
-    expect(await essai('Tom', 'court')).toBe(400);
-    expect(await essai('Tom', 'tom-tom-tom')).toBe(400);
-    expect(await essai('Tom', 12345678)).toBe(400);
-    expect(await essai('Tom', MDP, '../x')).toBe(400);
+    const essai = async (pseudo: unknown, motDePasse: unknown) => (await creerCompte(bdd, pseudo as string, motDePasse as string)).erreur;
+    expect(await essai('léa', MDP)).toMatch(/déjà pris/);
+    for (const pseudo of ['x', '<b>tom</b>', '', undefined]) expect(await essai(pseudo, MDP)).toMatch(/pseudo de 2 à 20/);
+    expect(await essai('Tom', 'court')).toMatch(/8 caractères/);
+    expect(await essai('Tom', 12345678)).toMatch(/8 caractères/);
+    expect(await essai('Tom', 'tom-tom-tom')).toMatch(/ne doit pas contenir/);
+    expect(bdd.prepare('SELECT COUNT(*) AS n FROM eleves').get().n).toBe(1);
+    const n = navigateur();
+    await n.demander('connexion', { pseudo: 'Léa', motDePasse: MDP });
+    expect((await n.demander('compte/avatar', { avatar: '../x' })).code).toBe(400);
   });
   it('même message pour un pseudo inconnu et un mauvais mot de passe', async () => {
     await inscrire('Léa');

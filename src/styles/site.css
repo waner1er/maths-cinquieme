@@ -2,9 +2,9 @@
 
 main { max-width: var(--largeur); margin: 0 auto; padding: 1.25rem 1rem 3rem; }
 /* Séries (body[data-niveau]) : colonne étroite. */
-body:is([data-niveau], [data-ecran='cours']) { --largeur: var(--largeur-serie); }
+body:is([data-niveau], [data-ecran]) { --largeur: var(--largeur-serie); }
 /* Série sur téléphone : le bandeau laisse la place à l'exercice. */
-@media (max-width: 639px) { body[data-niveau] .domaines { display: none !important; } }
+@media (max-width: 639px) { body:is([data-niveau], [data-ecran='course']) .domaines { display: none !important; } }
 
 h1 { font-size: 2rem; line-height: 1.15; margin: 0.25rem 0 1rem; }
 h1.petit { font-size: 1.5rem; margin: 0.25rem 0 0.75rem; }

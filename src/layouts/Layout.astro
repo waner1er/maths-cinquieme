@@ -19,8 +19,10 @@ interface Props {
   /** Page à part (cours, progression, compte) : son titre et sa teinte ; son contenu est dans le slot « contenu ». */
   titre?: string;
   teinte?: Teinte;
+  /** Écran à mettre en page à sa façon (colonne étroite) : « course ». */
+  ecran?: string;
 }
-const { lieu, titre, teinte } = Astro.props;
+const { lieu, titre, teinte, ecran = lieu?.cours && 'cours' } = Astro.props;
 // data-racine, plus bas : la racine du site, rendue relative par scripts/relatif.mjs.
 const domaine: Teinte = teinte ?? (lieu?.chapitre === 'Automatismes' ? 'automatismes' : cleDomaine(lieu?.page ?? 'index'));
 ---
@@ -45,7 +47,7 @@ const domaine: Teinte = teinte ?? (lieu?.chapitre === 'Automatismes' ? 'automati
     </script>
     <title>{lieu ? titrePage(lieu) : `${titre} – Maths 5e`}</title>
   </head>
-  <body data-page={lieu?.page} data-domaine={domaine} data-ecran={lieu?.cours && 'cours'}>
+  <body data-page={lieu?.page} data-domaine={domaine} data-ecran={ecran}>
     <Decor partie="ciel" />
     <Navbar courant={domaine} />
     <main>

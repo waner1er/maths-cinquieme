@@ -53,4 +53,12 @@
   /* Le ruban de papier (washi) qui tient la carte. */
   .question.carte { position: relative; padding-top: 1.75rem; }
   .question.carte::before { content: ''; position: absolute; top: -0.65rem; left: calc(50% - 3.5rem); width: 7rem; height: 1.3rem; rotate: -1.5deg; background: repeating-linear-gradient(115deg, color-mix(in srgb, var(--pastel), #fff 45%) 0 0.4rem, var(--pastel) 0.4rem 0.8rem); clip-path: polygon(0 0, 2% 25%, 0 50%, 2% 75%, 0 100%, 100% 100%, 98% 75%, 100% 50%, 98% 25%, 100% 0); }
+
+  /* La Course aux nombres : des dossards de papier, percés aux quatre coins ; une piste d'herbe. */
+  .dossard:not(.surprise) { background: radial-gradient(circle, var(--fond) 4px, var(--trait) 4.5px 6px, transparent 6.5px) 0.45rem calc(100% - 0.4rem) / 1rem 1rem no-repeat, radial-gradient(circle, var(--fond) 4px, var(--trait) 4.5px 6px, transparent 6.5px) calc(100% - 0.45rem) calc(100% - 0.4rem) / 1rem 1rem no-repeat, var(--papier); box-shadow: 0 4px 8px -3px rgb(95 53 32 / 0.25); }
+  .dossard .mois { background: radial-gradient(circle, var(--fond) 4px, var(--trait) 4.5px 6px, transparent 6.5px) 0.45rem 50% / 1rem 1rem no-repeat, radial-gradient(circle, var(--fond) 4px, var(--trait) 4.5px 6px, transparent 6.5px) calc(100% - 0.45rem) 50% / 1rem 1rem no-repeat, var(--pastel); }
+  .dossards li:nth-child(3n) .dossard { rotate: -1.2deg; }
+  .dossards li:nth-child(3n + 1) .dossard { rotate: 1deg; }
+  .dossards li .dossard:hover { rotate: 0deg; translate: 0 -3px; }
+  .couloir { background: linear-gradient(transparent calc(100% - 0.6rem), color-mix(in srgb, var(--menthe) 80%, transparent) 0); }
 }

@@ -16,7 +16,7 @@
  */
 import { AUTOMATISMES, theme as trouverTheme, themeDeNotion, voisins } from '../lib/registre';
 import { COURS, chemin, cleChapitre, cleDomaine, lieuAutomatismes, lieuCours, lieuTheme, lireAncienneAncre, lireChemin, titrePage, type Lieu, type Teinte } from '../lib/navigation';
-import { EFFACER, PATTE } from '../lib/icones';
+import { PATTE } from '../lib/icones';
 import { CHARME_PALIER, charme, hanamaru, type Charme } from '../lib/decors';
 import { creerSerieAutomatismes, dateDuJour, defiDuJour } from '../lib/automatismes';
 import { Chronometre, formatCourt, formatLong, parQuestion, reglages } from '../lib/chrono';
@@ -33,6 +33,7 @@ import { mot } from './univers';
 import { installerSuiviAccueil } from './accueil-suivi';
 import { reconnaitrePiege } from '../lib/pieges';
 import { ScoreSerie, ecrireScore, POINT } from '../lib/score';
+import { miniClavier } from './clavier';
 import { el, empilerFractions, suivreTypographie } from './dom';
 import { evenementFin } from '../lib/compagnon';
 import { aRetenir, garderChoix, installerRenard, proposer, reagir, renardFiche, type Aide } from './avatar';
@@ -628,28 +629,7 @@ function jouerSerie(cfg: ConfigSerie) {
     if (idTheme === 'carres' || idTheme === 'arithmetique') touches.push(['³', '³']);
     touches.push(['(', '('], [')', ')'], ['×', '×'], ['−', '-']);
     if (!q.variable) touches.push([',', ',']);
-    const clavier = el('div', { class: 'clavier', 'aria-label': 'Clavier' });
-    for (const [label, valeur] of touches) {
-      const b = el('button', { class: 'touche', type: 'button', 'aria-label': `Insérer ${label}` }, label);
-      b.addEventListener('pointerdown', (e) => e.preventDefault()); // garde le focus dans le champ
-      b.addEventListener('click', () => {
-        const debut = champ.selectionStart ?? champ.value.length;
-        const fin = champ.selectionEnd ?? debut;
-        champ.setRangeText(valeur, debut, fin, 'end');
-        champ.focus();
-      });
-      clavier.append(b);
-    }
-    const effacer = el('button', { class: 'touche effacer', type: 'button', 'aria-label': 'Effacer', html: EFFACER });
-    effacer.addEventListener('pointerdown', (e) => e.preventDefault());
-    effacer.addEventListener('click', () => {
-      const debut = champ.selectionStart ?? champ.value.length;
-      const fin = champ.selectionEnd ?? debut;
-      if (debut === fin && debut > 0) champ.setRangeText('', debut - 1, fin, 'end');
-      else champ.setRangeText('', debut, fin, 'end');
-      champ.focus();
-    });
-    clavier.append(effacer);
+    const clavier = miniClavier(champ, touches);
 
     zone.replaceChildren(...blocs, form, clavier, retour, suivant);
     empilerFractions(zone);

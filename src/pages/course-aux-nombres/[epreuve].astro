@@ -1,0 +1,20 @@
+---
+/** Une épreuve de la Course aux nombres, jouée par scripts/course.ts. */
+import Layout from '../../layouts/Layout.astro';
+import { COURSE, SURPRISE, nomEpreuve } from '../../lib/course/adresses';
+import { EPREUVES } from '../../lib/course';
+
+export const getStaticPaths = () => [...EPREUVES.map((e) => e.id), SURPRISE].map((epreuve) => ({ params: { epreuve } }));
+const { epreuve } = Astro.params;
+const nom = nomEpreuve(epreuve);
+---
+<Layout titre={`Course aux nombres, ${nom}`} teinte="course" ecran="course">
+  <div slot="contenu" class="course-epreuve">
+    <a class="retour" href={`/${COURSE}`}>Toutes les épreuves</a>
+    <h1 class="petit">{nom.charAt(0).toUpperCase() + nom.slice(1)}</h1>
+    <div id="course" data-epreuve={epreuve}>
+      <noscript><p class="carte">Cette page a besoin de JavaScript.</p></noscript>
+    </div>
+  </div>
+  <script src="../../scripts/course.ts"></script>
+</Layout>

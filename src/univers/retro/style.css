@@ -31,6 +31,7 @@
     --miel: #ffd23f;
     --lilas: #d08bff;
     --lagon: #45e0ea;
+    --pistache: #b8e04a;
     --sur-pastel: #120c22;
     --rose-encre: #ff938a;
     --menthe-encre: #7fe884;
@@ -39,6 +40,7 @@
     --miel-encre: #ffd95e;
     --lilas-encre: #dda6ff;
     --lagon-encre: #6ceaf2;
+    --pistache-encre: #c9ea74;
     --dose: 17%;
     --bois: #7a4a26;
     --bois-clair: #a86d3a;
@@ -187,6 +189,18 @@
   .perles-note i { border: 2px solid var(--trait); border-radius: 0; }
   .avatar input:checked + .pastille { border-color: #ffd23f; background: #454b96; }
   .score { font-size: 5rem; }
+
+  /* ---------- La Course aux nombres ---------- */
+  .dossard { border: 11px solid transparent; border-image: url(retro/cadre.webp) 11 / 11px round; background: #0c1140 padding-box; transition: none; }
+  .dossard:hover { filter: brightness(1.2); translate: 0 -4px; }
+  .dossard .annee { font-size: 2.5rem; color: #ffd23f; text-shadow: 3px 3px 0 #05061c; }
+  .dossard.surprise { background: var(--pastel) padding-box; }
+  .dossard.surprise .charme, .coureur.lievre .charme { animation: saute 0.5s steps(3) infinite alternate; }
+  .piste { border-color: var(--trait); background: linear-gradient(#1c2a78, #0c1140); }
+  .couloir { margin-right: 0; padding-right: 1.3rem; background: repeating-linear-gradient(90deg, #8d8f9f 0 1.6rem, #4d4a5c 1.6rem calc(1.6rem + 3px)) 0 100% / 100% 0.6rem no-repeat, linear-gradient(#7bbf3a 0 0) 0 calc(100% - 0.6rem) / 100% 0.25rem no-repeat; height: calc(var(--pion) + 1.1rem); }
+  .couloir + .couloir { border: 0; }
+  .coureur { bottom: 0.85rem; left: calc(0.4rem + var(--x) * (100% - var(--pion) - 1.8rem)); }
+  .chrono.presse { border-radius: 0; }
 
   @media (prefers-reduced-motion: no-preference) { .progression::after { will-change: translate; } }
 }

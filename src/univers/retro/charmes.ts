@@ -72,6 +72,9 @@ export const CHARMES: Record<string, string> = {
   curseur: dessin((t) => t.peindre([polygone([[3, 5], [21, 5], [12, 20]], OR, 2)])),
 };
 
+// Le « lièvre » de la Course aux nombres : la chauve-souris.
+CHARMES.lievre = CHARMES.onigiri;
+
 /** Les icônes de chapitre (clés de icones.ts). */
 export const ICONES: Record<string, string> = {
   operations: dessin((t) => t.peindre([boite(1, 1, 11, 11, ROUGE)]).peindre([boite(13, 1, 23, 11, BLEU)]).peindre([boite(1, 13, 11, 23, VERT)]).peindre([boite(13, 13, 23, 23, OR)]).motif(3, 3, ['..ww..', '..ww..', 'wwwwww', 'wwwwww', '..ww..', '..ww..'], P).motif(15, 5, ['wwwwww', 'wwwwww'], P).motif(3, 15, ['ww..ww', 'wwwwww', '.wwww.', '.wwww.', 'wwwwww', 'ww..ww'], P).motif(15, 15, ['..ww..', '......', 'wwwwww', 'wwwwww', '......', '..ww..'], P)),

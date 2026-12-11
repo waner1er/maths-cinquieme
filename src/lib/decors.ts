@@ -37,6 +37,8 @@ export const CHARMES = {
   bouton: `<path d="M8 56c8-6 40-6 48 0"/><path d="M32 52V32"/><path d="M32 48c-9 0-14-4-15-11 9 0 14 4 15 11zM32 44c7 0 12-3 13-9-8 0-12 3-13 9z" class="d-menthe"/><path d="M32 5c9 6 13 14 9 22-4 7-14 7-18 0-4-8 0-16 9-22z" class="d-rose"/>${visage(32, 22, 4)}`,
   fleur: `<path d="M8 59c8-5 40-5 48 0"/><path d="M32 55V38"/><path d="M32 54c-8 0-12-3-13-9 8 0 12 3 13 9z" class="d-menthe"/><g transform="translate(6 -3) scale(.81)">${tours(5, (a) => `<path d="M32 33C21 27 20 14 26.500 7l5.500 4.500L37.500 7C44 14 43 27 32 33z" class="d-rose" transform="rotate(${a} 32 33)"/>`)}<circle cx="32" cy="33" r="8" class="d-miel"/>${visage(32, 32, 3.5)}</g>`,
   momiji: `<path d="M32 60V40"/><path d="M32 4l5 12 9-6-1 13 13-1-8 10 8 6-15 3 2 7-13-5-13 5 2-7-15-3 8-6-8-10 13 1-1-13 9 6z" class="d-vanille"/><path d="M32 40V22M32 38l11-9M32 38l-11-9" stroke-width="2"/>`,
+  /** Celui qui donne l'allure, à la Course aux nombres. */
+  lievre: `<path d="M27 30C19 22 17 8 22 4c6-2 10 10 10 22z" class="d-blanc"/><path d="M36 27c-1-10 3-21 9-21 5 2 3 14-3 23z" class="d-blanc"/><path d="M25 11c1 5 3 9 5 13M43 13c-1 5-3 8-4 12" class="d-joue" stroke-width="0"/><path d="M34 25c12 0 21 7 21 17 0 9-9 15-21 15s-21-6-21-15c0-10 9-17 21-17z" class="d-blanc"/><circle cx="13" cy="50" r="5" class="d-blanc"/>${visage(37, 40, 7)}${joues(37, 45, 13)}`,
 } as const;
 
 export type Charme = keyof typeof CHARMES;
