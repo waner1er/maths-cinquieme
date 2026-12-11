@@ -1,5 +1,4 @@
 /** Démarre une page à part (cours, progression, compte), qui ne passe pas par app.ts. */
-import { LOCAL } from '../lib/local';
 import { garderChoix, installerRenard } from './avatar';
 import { empilerFractions, suivreTypographie } from './dom';
 import { afficherCompte } from './suivi';
@@ -16,5 +15,5 @@ export function demarrerEcran() {
     garderChoix(url);
     a.href = url.href;
   });
-  if (LOCAL) void afficherCompte();
+  void afficherCompte();
 }

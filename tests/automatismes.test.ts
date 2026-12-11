@@ -232,8 +232,9 @@ describe('chronomètre', () => {
 describe('décision 8 : rien n’est enregistré dans le navigateur', () => {
   // Tout le code source de l'application, lu comme du texte par Vite.
   const sources = import.meta.glob('../src/**/*.{ts,astro}', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
-  it('aucun accès au stockage du navigateur dans le code', () => {
+  // Décision 10 : seule la progression de l'élève, s'il a créé son jardin (version d'essai).
+  it('un seul accès au stockage du navigateur : la progression (scripts/suivi.ts)', () => {
     expect(Object.keys(sources).length).toBeGreaterThan(40);
-    for (const [f, code] of Object.entries(sources)) expect(code, f).not.toMatch(/localStorage|sessionStorage|indexedDB|document\.cookie/);
+    for (const [f, code] of Object.entries(sources)) if (!f.endsWith('/scripts/suivi.ts')) expect(code, f).not.toMatch(/localStorage|sessionStorage|indexedDB|document\.cookie/);
   });
 });

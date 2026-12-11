@@ -308,10 +308,11 @@ Fond à peine teinté par le pastel du palier, bordure pleine. Le nom est accomp
 - **Clavier :** touches de 2,75 rem de haut au moins, fond blanc cassé, bordure lin.
 
 ### Navigation
-- **Bandeau :** blanc, bordé de festons à la teinte du domaine, comme un petit rideau (noren). Une pilule de 2,75 rem de haut par domaine, chacune dans son pastel ; celle du domaine ouvert est pleine. Cours (lagon) et Automatismes (miel) sont à part, à droite ; en version locale, le compte (lilas) vient après, avec le porte-bonheur de l'élève.
+- **Bandeau :** blanc, bordé de festons à la teinte du domaine, comme un petit rideau (noren). Une pilule de 2,75 rem de haut par domaine, chacune dans son pastel ; celle du domaine ouvert est pleine. Cours (lagon) et Automatismes (miel) sont à part, à droite ; le jardin de l'élève (lilas) vient après, avec le porte-bonheur de l'élève.
 - **Retour :** un chevron et le nom de l'écran précédent, en ardoise douce.
 
 ### Le renard
+- **Personnage :** un kitsune original. Feuille sur la tête, foulard indigo à pois, tête en châtaigne, masque crème en cœur, yeux en ovale, oreilles roses, queue en flamme. Ne jamais le redessiner d'après une image trouvée (CREDITS.md).
 - **Place :** en bas à droite, 12 rem sur grand écran, 4,75 rem dans la bande du bas. On peut le masquer.
 - **Bulle :** blanche, bordure à la teinte du domaine, pointe vers lui. Les indices et points de cours y vont seulement sur grand écran.
 - **Menu :** au clic, quelques choix en blocs clairs. Échap, un choix ou un clic ailleurs le referme.
@@ -327,7 +328,7 @@ De petits objets japonais (étoiles, fleurs de cerisier, carpe et cerf-volant, g
 ### Le cours
 Une colonne de 46 rem, une carte par notion. Toujours dans le même ordre : l'explication, « À retenir » sur fond teinté, la méthode numérotée, un exemple résolu que l'on peut retirer, le piège, puis le bouton pour s'entraîner.
 
-### Le jardin (version locale)
+### Le jardin
 La progression est un jardin, pas un tableau de chiffres.
 - **Plantes :** un thème, une plante posée sur la plate-bande de son domaine. Graine, pousse, bouton, fleur ; l'état est aussi écrit.
 - **Note de difficulté :** de une à cinq perles roses, avec les mots pour le dire. Jamais de rouge, jamais de classement.

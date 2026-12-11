@@ -51,7 +51,7 @@ export const petale = (classe = '') => svg('0 0 24 24', `charme ${classe}`.trim(
 export const CHARME_PALIER = { decouverte: 'mochi', vert: 'onigiri', orange: 'dango', rouge: 'daruma', defi: 'maneki' } as const satisfies Record<string, Charme>;
 /** Les autocollants des fiches de l'accueil, à tour de rôle. */
 export const AUTOCOLLANTS: Charme[] = ['etoile', 'sakura', 'grue', 'onigiri', 'lanterne', 'nuage', 'momiji', 'dango', 'thé', 'daruma', 'mochi', 'maneki'];
-/** Ceux qu'un élève peut choisir comme image de son compte (version locale). */
+/** Ceux qu'un élève peut choisir comme image, à côté de son pseudo. */
 export const AVATARS = ['maneki', 'onigiri', 'daruma', 'etoile', 'sakura', 'mochi', 'dango', 'lanterne'] as const satisfies Charme[];
 export const NOMS_AVATARS: Record<(typeof AVATARS)[number], string> = {
   maneki: 'Chat porte-bonheur',

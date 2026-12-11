@@ -1,5 +1,5 @@
 /**
- * Version locale : « Mon jardin de maths ». Ce qu'il faut faire maintenant, ce qui résiste,
+ * « Mon jardin de maths ». Ce qu'il faut faire maintenant, ce qui résiste,
  * puis chaque thème, une plante qui pousse à mesure qu'il est su. Les calculs sont dans
  * lib/suivi.ts ; ici, seulement l'affichage.
  */
@@ -9,6 +9,7 @@ import { INFOS_THEMES } from '../lib/catalogue';
 import { fiche } from '../lib/cours/base';
 import { CHARME_PALIER, charme } from '../lib/decors';
 import { NOMS_BANDEAU, chemin, cleDomaine, lieuCours, lieuTheme, type Lieu } from '../lib/navigation';
+import { LOCAL } from '../lib/local';
 import { PIEGES } from '../lib/pieges';
 import { DIFFICULTES, ETATS, RESSENTIS, bilanNotions, conseils, difficultes, etatTheme, palierConseille, themeParId, type BilanNotion, type Etat, type Serie, type Suivi } from '../lib/suivi';
 import { DOMAINES, NIVEAUX } from '../lib/types';
@@ -31,7 +32,7 @@ function accueil(e: Eleve, suivi: Suivi, bilans: Map<string, BilanNotion>): HTML
   const texte = !questions
     ? 'Ton jardin est prêt. Chaque question que tu fais y plante quelque chose.'
     : `Tu as répondu à ${pluriel(questions, 'question')}${acquises ? `, et ${acquises > 1 ? `${acquises} notions sont` : 'une notion est'} déjà en fleur` : ''}.`;
-  return el('div', { class: 'identite' }, el('span', { class: 'pastille avatar-eleve', html: avatarEleve(e) }), el('p', {}, el('strong', {}, `Bonjour ${e.pseudo} !`), ` ${texte}`), el('a', { class: 'bouton petit', href: adresse('compte') }, 'Mon compte'));
+  return el('div', { class: 'identite' }, el('span', { class: 'pastille avatar-eleve', html: avatarEleve(e) }), el('p', {}, el('strong', {}, `Bonjour ${e.pseudo} !`), ` ${texte}`), el('a', { class: 'bouton petit', href: adresse('compte') }, LOCAL ? 'Mon compte' : 'Réglages'));
 }
 
 function quoiFaire(suivi: Suivi): HTMLElement {
@@ -136,7 +137,7 @@ function dernieresSeries(suivi: Suivi): HTMLElement | null {
 async function afficher() {
   const e = await eleveConnecte();
   if (!e) {
-    zone.replaceChildren(el('p', { class: 'intro' }, 'Connecte-toi pour voir tes progrès, ce qui te résiste et quoi travailler ensuite.'), el('a', { class: 'bouton principal', href: adresse('compte') }, 'Se connecter ou créer un compte'));
+    zone.replaceChildren(el('p', { class: 'intro' }, `${LOCAL ? 'Connecte-toi' : 'Crée ton jardin'} pour voir tes progrès, ce qui te résiste et quoi travailler ensuite.`), el('a', { class: 'bouton principal', href: adresse('compte') }, LOCAL ? 'Se connecter ou créer un compte' : 'Créer mon jardin'));
     return;
   }
   try {

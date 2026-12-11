@@ -23,8 +23,8 @@ Le site couvre le programme de 5e 2026-2027 en 45 thèmes, sur cinq paliers, ave
 - Quatre domaines : Nombres et calculs (5 chapitres), Données, probabilités, proportionnalité (4), Espace et géométrie (5), Pensée informatique (4). À côté, un mode Automatismes et un défi du jour.
 - Parcours : domaine, chapitre, thème, palier, série de 10 questions, bilan de fin de série.
 - Chaque thème a son cours, à lire avant ou après les exercices ; `/cours` les liste tous.
-- En ligne, aucune progression n'est enregistrée (décision 8 du plan d'évolution) : ni compte, ni score gardé.
-- En local (décision 9), l'élève peut avoir un compte : un pseudo et un mot de passe, sans nom ni adresse mail. Le site garde ses réponses, note la difficulté de chaque notion pour elle et lui conseille un cours ou une série. Sans compte, tout marche comme en ligne.
+- Le site garde les réponses de l'élève qui le veut, note la difficulté de chaque notion pour elle et lui conseille un cours ou une série. En local (décision 9) : un compte, avec un pseudo et un mot de passe, sans nom ni adresse mail. En ligne (décision 10) : un jardin, avec un pseudo, gardé dans son navigateur. Sans l'un ni l'autre, tout marche, mais rien n'est enregistré.
+- La version en ligne, sur GitHub Pages, sert à faire tester le site par des proches.
 
 ## Capabilities and Constraints
 
@@ -47,7 +47,7 @@ Le site couvre le programme de 5e 2026-2027 en 45 thèmes, sur cinq paliers, ave
 ## Evidence on Hand
 
 - `src/lib/catalogue.ts` : les 45 thèmes, leurs résumés et les attendus du programme.
-- `src/lib/renard.ts` : le renard animé et ses 23 émotions.
+- `src/lib/renard.ts` : le renard animé et ses 23 émotions, dessin original (CREDITS.md).
 - Aucun témoignage, aucun chiffre d'usage : ne pas en inventer.
 
 ## Product Principles

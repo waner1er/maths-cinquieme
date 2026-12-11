@@ -2,7 +2,7 @@
    - global.css : Tailwind, polices, couleurs ;
    - site.css : habillage des écrans construits par scripts/app.ts ;
    - decor.css : décors (nuages, cerf-volant, paysage, autocollants) ;
-   - cours.css : les cours ; suivi.css : comptes et progression (version locale) ;
+   - cours.css : les cours ; suivi.css : compte et progression ;
    - figures.css : figures mathématiques.
    Les composants Astro (src/components/) utilisent les classes de Tailwind. Le reste
    passe dans la couche « components » : une classe de Tailwind l'emporte toujours. */
@@ -13,7 +13,7 @@
 @import './suivi.css' layer(components);
 @import './figures.css' layer(components);
 
-/* Polices de Google Fonts (licence OFL, voir src/fonts/), réduites aux caractères du
+/* Polices de Google Fonts (licence OFL, voir public/licences/), réduites aux caractères du
    français et des maths, et incluses dans la page au build (astro.config.mjs). */
 @font-face {
   font-family: 'Fredoka';

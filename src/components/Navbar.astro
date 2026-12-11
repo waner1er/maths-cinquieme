@@ -2,7 +2,7 @@
 /**
  * Bandeau du haut : une pilule par domaine, dans son pastel, puis les cours et les
  * automatismes. La pilule en cours est marquée par app.ts (aria-current), qui connaît
- * l'adresse. Version locale : le compte de l'élève, rempli par scripts/suivi.ts.
+ * l'adresse. À droite, le jardin de l'élève, rempli par scripts/suivi.ts.
  */
 import { charme } from '../lib/decors';
 import { LOCAL } from '../lib/local';
@@ -33,5 +33,5 @@ const pages: { href: string; teinte: Teinte; nom: string; court: string }[] = [
       ))
     }
   </nav>
-  {LOCAL && <a class={`compte ${pilule} max-lg:ml-auto`} href="/compte" data-teinte="progres" aria-current={courant === 'progres' ? 'true' : undefined}>Se connecter</a>}
+  <a class={`compte ${pilule} max-lg:ml-auto`} href="/compte" data-teinte="progres" aria-current={courant === 'progres' ? 'true' : undefined}>{LOCAL ? 'Se connecter' : 'Mon jardin'}</a>
 </header>

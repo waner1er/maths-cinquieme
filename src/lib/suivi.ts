@@ -1,5 +1,5 @@
 /**
- * Version locale : ce que les réponses d'un élève disent de lui. Module pur (pas de
+ * Ce que les réponses d'un élève disent de lui. Module pur (pas de
  * DOM, pas de réseau) : le serveur donne les réponses, ce module en tire l'état de
  * chaque notion, une note de difficulté, et des conseils (cours à relire, exercices).
  *

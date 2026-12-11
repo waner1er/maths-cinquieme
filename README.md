@@ -20,10 +20,14 @@ méthode, exemple, piège), et `/cours` les rassemble tous.
 
 Le site existe en deux versions :
 
-- **en ligne**, 100 % statique (Astro + TypeScript + Tailwind CSS) : rien n'est
-  enregistré, pas de compte ;
-- **locale**, la même plus un petit serveur : comptes, progression, note de difficulté
-  de chaque notion, conseils de cours et d'exercices.
+- **d'essai, en ligne** sur GitHub Pages, pour la faire tester : 100 % statique (Astro +
+  TypeScript + Tailwind CSS). L'élève crée son « jardin » (un pseudo, sans mot de passe) ;
+  sa progression reste dans son navigateur, sur son appareil ;
+- **complète, en local** : la même plus un petit serveur, avec de vrais comptes et une base
+  de données.
+
+Dans les deux, l'élève voit l'état de chaque notion, une note de difficulté et des conseils
+de cours et d'exercices.
 
 ## Installation
 
@@ -50,7 +54,7 @@ npm run local -- --reseau   # aussi pour les autres appareils de la maison (tabl
 ```
 
 L'élève crée son compte depuis « Se connecter » : un pseudo, un mot de passe, un
-porte-bonheur. Sans compte, le site marche comme en ligne. Tout est dans un seul fichier,
+porte-bonheur. Sans compte, le site marche, mais rien n'est enregistré. Tout est dans un seul fichier,
 `donnees/maths5e.sqlite` : pour le sauvegarder, arrêter le site et copier le dossier
 `donnees/`. Il n'est jamais envoyé sur GitHub.
 
@@ -71,7 +75,7 @@ réseau de la maison. Ne pas exposer ce serveur sur Internet.
 npm run build
 ```
 
-Le build produit dans `dist/` **une page par écran** (400), chacune avec son adresse :
+Le build produit dans `dist/` **une page par écran** (403), chacune avec son adresse :
 `/domaine/chapitre/theme/niveau`, par exemple
 `/informatique/boucles/repeter-n-fois/facile`. Elles partagent une feuille de style et
 quelques scripts (`dist/_astro/`). Il faut un serveur : ouvrir un fichier de `dist/`
@@ -101,5 +105,6 @@ construit).
 - `src/lib/catalogue.ts` : tous les thèmes (titres, chapitres, notions) ; `src/lib/domaines/` : générateurs et fiches de chaque domaine
 - `src/lib/lecons/` : les cours, une leçon par thème ; `src/pages/cours.astro` : leur sommaire
 - `src/lib/decors.ts`, `src/components/Decor.astro`, `src/styles/decor.css` : décors (étoiles, cerf-volant, paysage…)
-- `serveur/` : version locale, base SQLite, comptes et API ; `src/local/` : ses pages « Mon compte » et « Mon jardin de maths » ; `src/lib/suivi.ts` : état des notions, difficultés, conseils
+- `serveur/` : version locale, base SQLite, comptes et API ; `src/lib/essai.ts` : la même chose dans le navigateur, pour la version d'essai ; `src/lib/suivi.ts` : état des notions, difficultés, conseils
+- `CREDITS.md` : origine et droits des dessins et des polices
 - `scripts/relatif.mjs` : rend les liens relatifs après le build

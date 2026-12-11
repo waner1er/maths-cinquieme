@@ -1,4 +1,4 @@
-/** Version locale : sur l'accueil d'un élève connecté, le conseil du moment et l'état de chaque fiche. */
+/** Sur l'accueil d'un élève qui a un jardin (un compte, en local) : le conseil du moment et l'état de chaque fiche. */
 import { lieuCours, lieuTheme, type Lieu } from '../lib/navigation';
 import { ETATS, bilanNotions, conseils, etatTheme, themeParId, type Conseil } from '../lib/suivi';
 import { charme } from '../lib/decors';

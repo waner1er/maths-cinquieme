@@ -1,4 +1,5 @@
-// Version locale : la page « Mon compte » (src/local/compte.astro).
+// La page du compte, ou du jardin dans la version d'essai (src/pages/compte.astro).
+import { LOCAL } from '../lib/local';
 import { demarrerEcran } from './ecran';
 import { ErreurApi, adresse, afficherCompte, api, avatarEleve, eleveConnecte, type Eleve } from './suivi';
 
@@ -33,13 +34,8 @@ function envoyer(formulaire: HTMLFormElement, faire: (valeurs: Record<string, st
 
 const versProgression = () => location.assign(adresse('progres'));
 
-function montrerEleve(e: Eleve) {
-  const avatar = $('.avatar-eleve');
-  avatar.innerHTML = avatarEleve(e);
-  $('.pseudo').textContent = e.pseudo;
-  for (const r of document.querySelectorAll<HTMLInputElement>('#porte-bonheur input')) r.checked = r.value === e.avatar;
-  $('.connecte-ici').hidden = false;
-
+/** Version locale : déconnexion et mot de passe. */
+function reglerCompte() {
   const deconnecter = $<HTMLButtonElement>('#deconnexion');
   deconnecter.addEventListener('click', async () => {
     try {
@@ -49,6 +45,22 @@ function montrerEleve(e: Eleve) {
       $('.connecte-ici > .alerte').textContent = (erreur as Error).message;
     }
   });
+  const formulaireMdp = $<HTMLFormElement>('#mot-de-passe');
+  envoyer(formulaireMdp, async ({ ancien, nouveau }) => {
+    $('#mot-de-passe .reussite').textContent = '';
+    await api('compte/mot-de-passe', { ancien, nouveau });
+    formulaireMdp.reset();
+    $('#mot-de-passe .reussite').textContent = 'C’est fait : ton mot de passe est changé.';
+  });
+}
+
+function montrerEleve(e: Eleve) {
+  const avatar = $('.avatar-eleve');
+  avatar.innerHTML = avatarEleve(e);
+  $('.pseudo').textContent = e.pseudo;
+  for (const r of document.querySelectorAll<HTMLInputElement>('#porte-bonheur input')) r.checked = r.value === e.avatar;
+  $('.connecte-ici').hidden = false;
+
   $('#porte-bonheur').addEventListener('change', async (ev) => {
     const alerte = $('#porte-bonheur .alerte');
     alerte.textContent = '';
@@ -62,13 +74,20 @@ function montrerEleve(e: Eleve) {
       alerte.textContent = (erreur as Error).message;
     }
   });
-  const formulaireMdp = $<HTMLFormElement>('#mot-de-passe');
-  envoyer(formulaireMdp, async ({ ancien, nouveau }) => {
-    $('#mot-de-passe .reussite').textContent = '';
-    await api('compte/mot-de-passe', { ancien, nouveau });
-    formulaireMdp.reset();
-    $('#mot-de-passe .reussite').textContent = 'C’est fait : ton mot de passe est changé.';
-  });
+  if (LOCAL) reglerCompte();
+  else {
+    // Pas de serveur : le fichier est fabriqué au moment du clic.
+    const exporter = $<HTMLAnchorElement>('#export');
+    exporter.addEventListener('click', async (ev) => {
+      ev.preventDefault();
+      const url = URL.createObjectURL(new Blob([JSON.stringify(await api('suivi'), null, 1)], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = exporter.download;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+  }
   envoyer($<HTMLFormElement>('#suppression'), async ({ motDePasse }) => {
     await api('compte/supprimer', { motDePasse });
     location.assign(adresse(''));
@@ -80,7 +99,8 @@ $('.attente').remove();
 if (eleve) montrerEleve(eleve);
 else {
   $('.visiteur').hidden = false;
-  envoyer($<HTMLFormElement>('#connexion'), async ({ pseudo, motDePasse }) => {
+  if (LOCAL)
+    envoyer($<HTMLFormElement>('#connexion'), async ({ pseudo, motDePasse }) => {
     await api('connexion', { pseudo, motDePasse });
     versProgression();
   });

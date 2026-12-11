@@ -1,8 +1,11 @@
 /**
- * Version locale : le lien entre le site et le serveur (serveur/api.mjs). Qui est
- * connecté, enregistrement des réponses, lecture de la progression.
+ * La progression de l'élève : qui est là, enregistrement des réponses, lecture. Version
+ * locale : sur le serveur (serveur/api.mjs) ; version d'essai : dans le navigateur
+ * (lib/essai.ts). Le reste du site n'a pas à savoir laquelle.
  */
 import { CHARMES, charme, type Charme } from '../lib/decors';
+import { RefusEssai, lireCarnet, repondre } from '../lib/essai';
+import { LOCAL } from '../lib/local';
 import type { Niveau } from '../lib/types';
 import type { Mode, Ressenti, Suivi } from '../lib/suivi';
 
@@ -18,8 +21,29 @@ export const adresse = (chemin: string) => RACINE + chemin;
 /** Erreur renvoyée par le serveur, avec un message à montrer tel quel. */
 export class ErreurApi extends Error {}
 
-/** Appelle le serveur. Avec un corps : POST ; sinon : GET. */
+/** Où la version d'essai range la progression, dans le navigateur. */
+const CARNET = 'maths5e.carnet';
+function apiEssai(chemin: string, corps: unknown): unknown {
+  let texte: string | null;
+  try {
+    texte = localStorage.getItem(CARNET);
+  } catch {
+    throw new ErreurApi('Ton navigateur refuse de garder ta progression. Essaie hors de la navigation privée.');
+  }
+  try {
+    const { donnees, carnet } = repondre(lireCarnet(texte), chemin, corps, Date.now());
+    const apres = carnet && JSON.stringify(carnet);
+    if (apres === null) localStorage.removeItem(CARNET);
+    else if (corps !== undefined) localStorage.setItem(CARNET, apres);
+    return donnees;
+  } catch (e) {
+    throw new ErreurApi(e instanceof RefusEssai ? e.message : 'Ton navigateur n’a plus de place pour garder ta progression.');
+  }
+}
+
+/** Demande la progression, ou l'enregistre (avec un corps). */
 export async function api<T = unknown>(chemin: string, corps?: unknown): Promise<T> {
+  if (!LOCAL) return apiEssai(chemin, corps) as T;
   let reponse: Response;
   try {
     reponse = await fetch(adresse(`api/${chemin}`), corps === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps), keepalive: true });
@@ -45,7 +69,7 @@ export async function chargerSuivi(): Promise<Suivi | null> {
 
 export const avatarEleve = (e: Eleve, classe = '') => charme((e.avatar in CHARMES ? e.avatar : 'etoile') as Charme, classe);
 
-/** Le bouton du bandeau : « Se connecter », ou l'élève et son avatar. */
+/** Le bouton du bandeau : « Se connecter » (ou « Mon jardin »), puis l'élève et son avatar. */
 export async function afficherCompte() {
   const bouton = document.querySelector<HTMLAnchorElement>('.entete .compte');
   const e = await eleveConnecte();

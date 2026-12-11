@@ -1,0 +1,29 @@
+---
+/** Crédits, licences et vie privée. Le détail est dans CREDITS.md. */
+import Layout from '../layouts/Layout.astro';
+import { LOCAL } from '../lib/local';
+---
+<Layout titre="Crédits" teinte="cours">
+  <div slot="contenu" class="credits">
+    <h1>Crédits</h1>
+    <h2>Les dessins</h2>
+    <p>Le renard, les icônes, les décors et les figures ont été dessinés pour ce site. Il n’utilise aucune photo ni aucune image venue d’ailleurs.</p>
+    <h2>Les polices</h2>
+    <p>
+      Fredoka, par The Fredoka Project Authors (<a href="/licences/fredoka-OFL.txt">licence SIL OFL 1.1</a>), et Nunito, par The Nunito Project Authors (<a href="/licences/nunito-OFL.txt">licence SIL OFL 1.1</a>).
+    </p>
+    <h2>Les outils</h2>
+    <p>Astro, Vite et Tailwind CSS (licence MIT). Les programmes par blocs rappellent ceux de Scratch, une marque de la Scratch Foundation, à laquelle ce site n’est pas lié.</p>
+    <h2>Ta vie privée</h2>
+    <p>
+      {LOCAL
+        ? 'Ton compte et tes réponses restent sur l’ordinateur qui fait tourner le site. Rien n’est envoyé ailleurs.'
+        : 'Pas de compte, pas de publicité, pas de mesure d’audience. Si tu crées un jardin, tes réponses restent dans ton navigateur : le site ne les reçoit pas. Tu peux tout effacer depuis la page « Mon jardin ».'}
+    </p>
+    {!LOCAL && <p>Site personnel, hébergé par GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p>}
+  </div>
+  <script>
+    import { demarrerEcran } from '../scripts/ecran';
+    demarrerEcran();
+  </script>
+</Layout>

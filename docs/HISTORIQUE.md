@@ -1307,7 +1307,7 @@ développement. Aucune dépendance de plus : Node sait lire SQLite (`node:sqlite
 | `serveur/serveur.mjs`, `index.mjs` | le site construit, sur `localhost:4322` |
 | `serveur/gerer.mjs` | `npm run comptes` |
 | `src/lib/suivi.ts` | ce que les réponses disent de l'élève (module pur) |
-| `src/local/` | pages « Mon compte » et « Mon jardin de maths » |
+| `src/pages/compte.astro`, `progres.astro` | pages « Mon compte » et « Mon jardin de maths » |
 
 - **L'état d'une notion** vient des 20 dernières réponses, les plus récentes comptant
   davantage. Il faut trois réponses pour juger, et une réussite au palier Moyen pour
@@ -1319,8 +1319,22 @@ développement. Aucune dépendance de plus : Node sait lire SQLite (`node:sqlite
   pas été vu depuis deux semaines, et un thème nouveau.
 - **Sécurité** : mots de passe et jetons jamais en clair, cookie illisible par les
   scripts, écritures acceptées du site seulement, pause après cinq mots de passe faux.
-- **Le site en ligne** ne contient rien de tout cela : `LOCAL` (`src/lib/local.ts`) y vaut
-  faux et le code est retiré au build.
+- **Le site en ligne** ne contient rien du serveur : `LOCAL` (`src/lib/local.ts`) y vaut faux
+  et le code est retiré au build.
+
+## Version d'essai en ligne, nouveau renard (11 décembre 2026)
+
+**La version d'essai** (décision 10) : GitHub Pages sert à faire tester le site par des
+proches. Il n'y a pas de serveur ; « Mon jardin » garde donc la progression dans le
+navigateur (clé `maths5e.carnet`, 2000 dernières réponses). Un pseudo, pas de mot de passe :
+rien ne quitte l'appareil. `src/lib/essai.ts` répond aux mêmes demandes que le serveur
+local, le reste du site ne fait pas la différence. L'élève peut télécharger ou effacer ses
+données.
+
+**Le renard.** L'ancien était redessiné d'après une image trouvée en ligne, sans licence
+connue : il a été remplacé par un personnage original, et l'image retirée. Ses émotions et
+ses réactions ne changent pas. Origine de chaque dessin et police : `CREDITS.md`, page
+`/credits`.
 
 ## Écarts assumés par rapport à la demande initiale
 

@@ -1,5 +1,5 @@
-/* Version locale : le compte, le conseil de l'accueil, l'état des fiches et « Mon jardin
-   de maths » (src/local/, scripts/suivi.ts, accueil-suivi.ts, compte.ts, progres.ts). */
+/* La progression de l'élève : le compte, le conseil de l'accueil, l'état des fiches et « Mon jardin
+   de maths » (pages/, scripts/suivi.ts, accueil-suivi.ts, compte.ts, progres.ts). */
 
 /* ---------- Le bandeau ---------- */
 .entete .compte.connecte { grid-auto-flow: column; gap: 0.4rem; }

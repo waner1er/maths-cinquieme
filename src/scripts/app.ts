@@ -10,9 +10,8 @@
  *   /automatismes    → mode Automatismes (chronomètre, défi du jour, série mélangée)
  *   Les automatismes eux-mêmes (/automatismes/carres…) se jouent comme des thèmes.
  * Ne pas écrire d'adresse à la main : `lien`, `lienTheme`, `lienChapitre`.
- * En ligne, rien n'est enregistré d'une visite à l'autre : chaque série est indépendante.
- * Version locale (lib/local.ts) : les réponses d'un élève connecté sont enregistrées par
- * le serveur (scripts/suivi.ts), et l'accueil le conseille (scripts/accueil-suivi.ts).
+ * Un élève qui a un jardin (un compte, en local) : ses réponses sont enregistrées
+ * (scripts/suivi.ts), et l'accueil le conseille (scripts/accueil-suivi.ts).
  * Niveaux : decouverte, vert, orange, rouge, defi (voir lib/types.ts).
  */
 import { AUTOMATISMES, theme as trouverTheme, themeDeNotion, voisins } from '../lib/registre';
@@ -28,7 +27,6 @@ import { suggestion } from '../lib/progression';
 import { fiche, exempleFiche, bilanSerie } from '../lib/cours/base';
 import { lecon } from '../lib/lecons/base';
 import { INFOS_THEMES } from '../lib/catalogue';
-import { LOCAL } from '../lib/local';
 import { RESSENTIS, type Ressenti } from '../lib/suivi';
 import { Journal, afficherCompte, coursLu, eleveConnecte, type InfosSerie } from './suivi';
 import { installerSuiviAccueil } from './accueil-suivi';
@@ -280,15 +278,13 @@ function vueCours(t: Theme) {
   empilerFractions(app);
   // Le renard lit avec l'élève.
   reagir('fiche');
-  if (LOCAL) {
-    // Arrivé à la fin : le cours est lu.
-    const guetteur = new IntersectionObserver((vus) => {
-      if (!vus.some((v) => v.isIntersecting)) return;
-      guetteur.disconnect();
-      void coursLu(t.id);
-    });
-    guetteur.observe(fin);
-  }
+  // Arrivé à la fin : le cours est lu.
+  const guetteur = new IntersectionObserver((vus) => {
+    if (!vus.some((v) => v.isIntersecting)) return;
+    guetteur.disconnect();
+    void coursLu(t.id);
+  });
+  guetteur.observe(fin);
 }
 
 // ---------- Vue 3 : exercices ----------
@@ -333,7 +329,7 @@ interface ConfigSerie {
   sansAide?: boolean;
   /** Chronomètre (automatismes, si le réglage est activé) : temps de réponse seulement. */
   chrono?: boolean;
-  /** Version locale : ce qu'est cette série, pour la progression de l'élève. */
+  /** Ce qu'est cette série, pour la progression de l'élève. */
   suivi: Omit<InfosSerie, 'taille'>;
   /** Écran de fin : `zone` reçoit le score et le bilan ; `duree` : temps de réponse (chronomètre). */
   terminer(points: ScoreSerie, zone: HTMLElement, duree?: number): void;
@@ -365,7 +361,7 @@ function jouerSerie(cfg: ConfigSerie) {
   const taille = items.length;
   let index = 0;
   const points = new ScoreSerie();
-  const journal = LOCAL ? new Journal({ ...cfg.suivi, taille }) : null;
+  const journal = new Journal({ ...cfg.suivi, taille });
 
   // Le fil des questions : une perle par question, de la couleur de la réponse.
   const perles = items.map((_, i) => el('li', { class: 'perle' }, String(i + 1)));
@@ -487,7 +483,7 @@ function jouerSerie(cfg: ConfigSerie) {
       // Erreur typique reconnue : son message passe en tête de la correction.
       const piege: Piege | undefined = juste ? undefined : reconnaitrePiege(q, saisie);
       const gagnes = points.repondre(q, juste, demandes, t.id, piege);
-      if (q.notion) journal?.reponse({ notion: q.notion, niveau, points: gagnes, indices: demandes, piege: piege?.id ?? null, duree: performance.now() - debut });
+      if (q.notion) journal.reponse({ notion: q.notion, niveau, points: gagnes, indices: demandes, piege: piege?.id ?? null, duree: performance.now() - debut });
       if (juste) {
         retour.className = 'retour-reponse juste';
         retour.replaceChildren(el('span', { class: 'fleur', html: hanamaru() }), el('strong', {}, gagnes < POINT ? 'C’est juste ! Avec un indice, tu gagnes un demi-point.' : 'Bravo, c’est juste !'));
@@ -666,7 +662,7 @@ function jouerSerie(cfg: ConfigSerie) {
     proposer(() => []);
     chrono?.arreter();
     cfg.terminer(points, zone, chrono?.ecoule());
-    if (LOCAL && journal) void blocRessenti(journal, zone);
+    void blocRessenti(journal, zone);
     reagir(evenementFin(points.score, taille));
     empilerFractions(zone);
     window.scrollTo(0, 0);
@@ -676,7 +672,7 @@ function jouerSerie(cfg: ConfigSerie) {
 }
 
 
-/** Version locale : « C'était comment ? », sous le score. La réponse ajuste les conseils. */
+/** « C'était comment ? », sous le score. La réponse ajuste les conseils. */
 async function blocRessenti(journal: Journal, zone: HTMLElement) {
   if (!(await eleveConnecte())) return;
   const boutons = ([1, 2, 3] as Ressenti[]).map((n) => {
@@ -714,7 +710,7 @@ function blocsScore(points: ScoreSerie, taille: number, duree?: number): Node[] 
   ];
 }
 
-/** Fin d'une série de thème (complète ou ciblée). Rien n'est enregistré. */
+/** Fin d'une série de thème (complète ou ciblée). */
 function finSerie(t: Theme, niveau: Niveau, cible: string | undefined, points: ScoreSerie, taille: number, zone: HTMLElement, duree?: number) {
   const { score, erreurs, detail } = points;
   const rejouer = el('button', { class: 'bouton principal', type: 'button' }, cible ? 'Encore 5 questions' : 'Rejouer');
@@ -1051,7 +1047,7 @@ function vueDefiDuJour() {
   });
 }
 
-/** Fin d'une série mélangée ou du défi du jour. Rien n'est enregistré. */
+/** Fin d'une série mélangée ou du défi du jour. */
 function finAutomatismes(points: ScoreSerie, taille: number, zone: HTMLElement, duree: number | undefined, opts: { niveau?: Niveau; jour?: boolean; palier?: (notion: string) => Niveau; rejouer: () => void }) {
   const { score, erreurs, detail } = points;
   const blocs: Node[] = blocsScore(points, taille, duree);
@@ -1125,9 +1121,7 @@ export function demarrer() {
   // Liens écrits dans la page : absolus, pour rester justes quand l'adresse change.
   for (const a of document.querySelectorAll('a')) a.href = a.href;
   window.addEventListener('popstate', router);
-  if (LOCAL) {
-    void afficherCompte();
-    void installerSuiviAccueil(accueil, lien);
-  }
+  void afficherCompte();
+  void installerSuiviAccueil(accueil, lien);
   router();
 }
